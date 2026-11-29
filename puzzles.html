@@ -13,7 +13,8 @@
 <script src="js/vendor/chess.min.js"></script>
 <link rel="stylesheet" href="css/board-drawing.css?v=13">
 <link rel="stylesheet" href="css/rounded-ui.css?v=11">
-<link rel="stylesheet" href="css/puzzle-tracking.css?v=2">
+<link rel="stylesheet" href="css/puzzle-tracking.css?v=3">
+<script>if(location.hash==="#ca-leaderboard")location.replace("puzzle-leaderboard.html");</script>
 </head>
 <body id="top" data-page="puzzles">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -38,7 +39,7 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg" id="puzzles"><div class="w"><div class="ca-arena-heading"><div><span class="ca-eyebrow">CHESS ANYTIME / TRAINING</span><h1>Puzzle Arena<span class="ca-heading-dot">.</span></h1></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="#ca-workspace" aria-current="page">Train</a><a href="#ca-leaderboard">Leaderboard</a><a href="account.html#ca-puzzle-history">My progress ↗</a></nav></div><div class="pz" id="ca-workspace">
+<main class="pg" id="puzzles"><div class="w"><div class="ca-arena-heading"><div><span class="ca-eyebrow">CHESS ANYTIME / TRAINING</span><h1>Puzzle Arena<span class="ca-heading-dot">.</span></h1></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="puzzles.html?mode=practice" aria-current="page">Train</a><a href="puzzle-leaderboard.html">Leaderboard</a><a href="puzzle-dashboard.html">My progress</a></nav></div><div class="pz" id="ca-workspace">
 <div class="puzzle-board-panel"><div class="board-frame ca-resizable-board"><div id="bd" aria-label="Chess board"></div><button type="button" class="ca-board-resize" aria-label="Resize chessboard" title="Drag to resize board"></button></div><div class="board-drawing-tools" role="group" aria-label="Board drawing tools"><button type="button" data-board-draw-mode aria-pressed="false">Draw: off</button><span class="board-brushes" role="group" aria-label="Drawing colour"><button type="button" data-board-brush="g" aria-label="Green" title="Green" aria-pressed="true"></button><button type="button" data-board-brush="r" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" data-board-brush="b" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" data-board-brush="y" aria-label="Yellow" title="Yellow" aria-pressed="false"></button></span><button type="button" data-board-clear-marks>Clear marks</button><button type="button" data-board-sound aria-pressed="true">Sound: on</button></div>
 <dialog id="promotion-dialog" class="promotion-dialog"><h3>Promote your pawn</h3><div class="promotion-options"><button type="button" data-promotion="q">Queen</button><button type="button" data-promotion="r">Rook</button><button type="button" data-promotion="b">Bishop</button><button type="button" data-promotion="n">Knight</button></div><button type="button" id="promotion-close">Cancel</button></dialog></div>
 <aside class="side" aria-labelledby="puzzle-title"><div class="ca-train-label"><span class="ca-eyebrow">TRAINING ROOM</span><span class="ca-live-dot" aria-hidden="true"></span></div><h2 class="puzzle-heading" id="puzzle-title">Find the best move</h2><p class="sub" id="puzzle-intro">Solve today’s Lichess puzzle.</p>
@@ -53,11 +54,8 @@
 </section>
 <div class="daily-bar"><div><strong>Lichess Daily Puzzle</strong><div class="meta" id="daily-info">Loading today’s puzzle…</div></div><button class="btn" id="daily-load" type="button">Load daily puzzle</button></div>
 <div class="puzzle-status"><div id="st"></div><div class="meta" id="mt"></div>
-<div class="row"><button class="btn g" id="bh" type="button">Hint</button><button class="btn g" id="daily-giveup" type="button" hidden>Give up</button></div><p id="puzzle-themes" hidden></p><p id="puzzle-solution" hidden></p><a id="practice-source" target="_blank" rel="noopener noreferrer" hidden>Analyse on Lichess ↗</a><div class="meta puzzle-credit">Puzzles provided by <a href="https://lichess.org/training/daily" target="_blank" rel="noopener">Lichess</a> · <a href="pgn.html">Study your own PGNs</a></div></div><div class="ca-session-reward"><div class="ca-session-reward-head"><span class="ca-reward-icon" aria-hidden="true">✦</span><div><span class="ca-eyebrow">PUZZLE XP</span><strong id="ca-reward-value">100 XP</strong></div></div><p id="ca-track-status" role="status">Log in with Lichess to save your puzzle progress.</p><a href="account.html#ca-puzzle-history">View my progress →</a></div></aside></div>
-<section id="ca-leaderboard" class="ca-puzzle-panel ca-leaderboard" aria-labelledby="ca-rank-title"><div class="ca-section-head"><div><span class="ca-eyebrow">COMMUNITY / COMPETITION</span><h2 id="ca-rank-title">Puzzle leaderboard</h2><p class="ca-puzzle-note">Every correct solve counts. Climb the ranks at your own pace.</p></div><div class="ca-rank-tabs" role="group" aria-label="Leaderboard period"><button type="button" data-ca-period="weekly" aria-pressed="true">Weekly</button><button type="button" data-ca-period="monthly" aria-pressed="false">Monthly</button><button type="button" data-ca-period="all" aria-pressed="false">All time</button></div></div>
-<div id="ca-rank-profile" class="ca-privacy" hidden><label><input type="checkbox" id="ca-rank-opt"> Show my Lichess username on the leaderboard</label></div>
-<div id="ca-podium" class="ca-podium" hidden></div><p id="ca-rank-message" class="ca-state" role="status"></p><div class="ca-scroll"><table class="ca-puzzle-table"><thead><tr><th>Rank</th><th>Player</th><th>Solved</th><th>XP</th></tr></thead><tbody id="ca-rank-rows"></tbody></table></div>
-<div class="ca-rank-foot"><small>Rankings use IST · Only opted-in players are shown.</small><small>100 XP correct · 50 XP with hint · 0 XP after mistakes or repeat rewards</small></div></section></div></main>
+<div class="row"><button class="btn g" id="bh" type="button">Hint</button><button class="btn g" id="daily-giveup" type="button" hidden>Give up</button></div><p id="puzzle-themes" hidden></p><p id="puzzle-solution" hidden></p><a id="practice-source" target="_blank" rel="noopener noreferrer" hidden>Analyse on Lichess ↗</a><div class="meta puzzle-credit">Puzzles provided by <a href="https://lichess.org/training/daily" target="_blank" rel="noopener">Lichess</a> · <a href="pgn.html">Study your own PGNs</a></div></div><div class="ca-session-reward"><div class="ca-session-reward-head"><span class="ca-reward-icon" aria-hidden="true">✦</span><div><span class="ca-eyebrow">PUZZLE XP</span><strong id="ca-reward-value">100 XP</strong></div></div><p id="ca-track-status" role="status">Log in with Lichess to save your puzzle progress.</p><a href="puzzle-dashboard.html">View my progress →</a></div></aside></div>
+</div></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
@@ -80,12 +78,12 @@
   </div>
 </footer>
 <script src="js/main.js"></script>
-<script src="js/navigation.js"></script>
+<script src="js/navigation.js?v=2"></script>
 <script src="js/header.js"></script>
 <script src="js/puzzle-data.js"></script>
 <script src="js/board-sound.js?v=3"></script><script src="js/puzzles.js?v=9"></script>
 <script src="js/chessboard-v5.js?v=14"></script>
-<script src="js/lichess-login.js"></script>
+<script src="js/lichess-login.js?v=4"></script>
 <script src="js/puzzle-library.js?v=12"></script>
 <script src="js/puzzle-tracking.js?v=2"></script>
 <script src="js/puzzle-training.js?v=12"></script>
