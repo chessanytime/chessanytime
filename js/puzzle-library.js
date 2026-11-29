@@ -1,6 +1,7 @@
 class PuzzleLibrary {
   constructor() {
     this.manifest = null;
+    this.base = "excel/";
     this.cache = new Map();
     this.controller = new AbortController();
   }
@@ -9,7 +10,25 @@ class PuzzleLibrary {
     this.cache.clear();
   }
   async open() {
-    const response = await fetch("excel/manifest.json", {cache:"no-store",signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(30000)])});
+    const primary = "https://pub-84448f2e546a432c823c8c933dd181a1.r2.dev/";
+    try {
+      this.base = primary;
+      const manifest = await this.loadManifest();
+      // Check a playable guest-range batch before selecting the new source.
+      const probe = manifest.chunks.find(c => c.min >= 1000 && c.max <= 1300) || manifest.chunks[0];
+      await this.read(probe);
+      return manifest;
+    } catch (error) {
+      if (this.controller.signal.aborted) throw error;
+      console.warn("Cloudflare puzzle library unavailable; using local backup.", error.message);
+      this.base = "excel/";
+      this.manifest = null;
+      this.cache.clear();
+      return this.loadManifest();
+    }
+  }
+  async loadManifest() {
+    const response = await fetch(this.base + "manifest.json", {cache:"no-store",signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(30000)])});
     if (!response.ok) throw new Error("Puzzle library unavailable (" + response.status + "). Please try again.");
     const manifest = await response.json();
     if (manifest.version !== 1 || !Number.isInteger(manifest.total) || manifest.total < 1 ||
@@ -27,7 +46,7 @@ class PuzzleLibrary {
   }
   async read(chunk) {
     if (this.cache.has(chunk.file)) return this.cache.get(chunk.file);
-    const response = await fetch("excel/library/" + chunk.file, {signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(30000)])});
+    const response = await fetch(this.base + "library/" + chunk.file, {signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(30000)])});
     if (!response.ok) throw new Error("Could not load a puzzle batch (" + response.status + ").");
     const rows = await response.json();
     if (!Array.isArray(rows) || rows.length !== chunk.count || !rows.every(row =>
