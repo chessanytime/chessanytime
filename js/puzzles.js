@@ -1,8 +1,14 @@
 let g,cur,idx=0,sel,last,flip=false,done=false,failed=false,hintSq,themeRevealed=false;
 let boardMarks=[],userBoardMarks=[],activeGesture=null,puzzleWaiting=false,puzzleReplyTimer=null,puzzleGeneration=0,dailyRequest=null;
+let puzzlePremove=null;
+function puzzleCanPremove(){return !!g&&!!cur?.practice&&!done&&puzzleWaiting&&!window.pgnStudy;}
+function puzzleInputPosition(){if(!puzzleCanPremove())return g;const next=new Chess(g.fen()),u=cur.moves[idx];if(!u||!next.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))return null;return next;}
+function puzzleClearPremove(){puzzlePremove=null;}
+function puzzleQueuePremove(from,to,promotion){if(!puzzleCanPremove())return false;const pos=puzzleInputPosition();const legal=pos?.moves({square:from,verbose:true}).filter(m=>m.to===to)||[];if(!legal.length)return false;if(!promotion&&legal.some(m=>m.promotion)){requestPromotion(from,to,legal);return true;}if(!legal.some(m=>(m.promotion||undefined)===(promotion||undefined)))return false;puzzlePremove={from,to,promotion,generation:puzzleGeneration};sel=null;draw();return true;}
 const today=()=>{const t=localDate();let l=0;PUZZLES.forEach((p,i)=>{if(p.date<=t)l=i});return l};
 function load(i){if(!PUZZLES[i])return;cur=PUZZLES[i];startPuzzle()}
 function cancelPuzzle(){
+ puzzleClearPremove();
  window.caPuzzleTracking?.abandon();
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
  dailyRequest?.abort();dailyRequest=null;puzzleWaiting=false;done=false;
@@ -11,6 +17,7 @@ function cancelPuzzle(){
  $('#bd').replaceChildren();
 }
 function startPuzzle(){
+ puzzleClearPremove();
  window.caPuzzleTracking?.start(cur);
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
  document.getElementById('promotion-dialog')?.close();
@@ -74,6 +81,7 @@ function revealPuzzleAnalysis(){
  a.href='https://lichess.org/analysis/standard/'+g.fen().replace(/ /g,'_')+'?color='+(cur.side0==='w'?'white':'black');a.hidden=false;
 }
 function finishPuzzle(won){
+ puzzleClearPremove();
  if(done)return;
  done=true;puzzleWaiting=false;sel=null;hintSq=null;boardMarks=[];
  const hint=document.getElementById('bh');if(hint)hint.disabled=true;const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup)dailyGiveup.disabled=true;
@@ -82,6 +90,7 @@ function finishPuzzle(won){
  document.dispatchEvent(new CustomEvent('puzzle-result',{detail:{won:won&&!failed,solved:won,puzzle:cur}}));
 }
 function giveUpPuzzle(){
+ puzzleClearPremove();
  if(!cur||!g||done)return;
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;puzzleWaiting=false;failed=true;
  revealPuzzleAnalysis();
@@ -104,6 +113,7 @@ function requestPromotion(from,to,moves){
  dialog.showModal();
 }
 function play(from,to,promotion){
+ if(puzzleCanPremove()){puzzleQueuePremove(from,to,promotion);return;}
  if(!g||done||puzzleWaiting||g.turn()!==cur.side0)return;
  const legal=g.moves({square:from,verbose:true}).filter(move=>move.to===to);
  if(!legal.length)return;
@@ -130,12 +140,14 @@ function play(from,to,promotion){
  puzzleReplyTimer=setTimeout(()=>{
   if(generation!==puzzleGeneration||!cur)return;
   const reply=cur.moves[idx],result=g.move({from:reply.slice(0,2),to:reply.slice(2,4),promotion:reply[4]});
-  if(!result){done=true;puzzleWaiting=false;say('Invalid puzzle','no','The stored reply is illegal. Please load another puzzle.');draw();return}
+  if(!result){puzzleClearPremove();done=true;puzzleWaiting=false;say('Invalid puzzle','no','The stored reply is illegal. Please load another puzzle.');draw();return}
   window.boardSound?.(result);
   idx++;last=[result.from,result.to];puzzleWaiting=false;
   if(idx>=cur.moves.length){finishPuzzle(true);return}
+  const queued=puzzlePremove;puzzleClearPremove();
   say('Your turn','','Find the next best move');draw();
- },450);
+  if(queued&&queued.generation===puzzleGeneration&&g.moves({square:queued.from,verbose:true}).some(m=>m.to===queued.to&&(m.promotion||undefined)===(queued.promotion||undefined)))play(queued.from,queued.to,queued.promotion);
+ },320);
 }
 function showPuzzleHint(){
  if(!g||done||puzzleWaiting)return;
@@ -148,6 +160,7 @@ function showPuzzleHint(){
 }
 function say(text,className,message){
  $('#st').textContent=text;$('#st').className=className;$('#mt').textContent=message;
+ const icon=document.getElementById('ca-turn-piece');if(icon){const side=cur?.side0||'w';icon.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+side+'K.svg';}
 }
 document.getElementById('bh')?.addEventListener('click',showPuzzleHint);
 document.getElementById('daily-giveup')?.addEventListener('click',giveUpPuzzle);

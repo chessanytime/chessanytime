@@ -109,11 +109,14 @@ function createDragGhost(sq,e){
  const clone=document.createElement('img');clone.src=im.src;clone.alt='';dragGhost.appendChild(clone);puzzleBoard.appendChild(dragGhost);
  im.parentElement.classList.add('drag-source');puzzleBoard.classList.add('is-grabbing');document.body.classList.add('ca-board-grabbing');moveGhost(e);
 }
+function caInputPosition(){return typeof puzzleInputPosition==='function'?puzzleInputPosition():g;}
+function caCanInput(){return !done&&(!puzzleWaiting||(typeof puzzleCanPremove==='function'&&puzzleCanPremove()));}
+function caLegalFrom(sq){return caInputPosition()?.moves({square:sq,verbose:true})||[];}
 function draw(){
  const bd=puzzleBoard;
  if(!g){bd.replaceChildren();previousBoard=null;boardOrientation=null;return}
  const bo=g.board(),targets={},position={};
- if(sel&&showLegalMoves)g.moves({square:sel,verbose:true}).forEach(m=>targets[m.to]=m.captured?'cap':'dot');
+ if(sel&&showLegalMoves&&!puzzleWaiting)g.moves({square:sel,verbose:true}).forEach(m=>targets[m.to]=m.captured?'cap':'dot');
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=bo[r][f];if(p)position['abcdefgh'[f]+(8-r)]=p.color+p.type;}
  const sameOrientation=boardOrientation===flip,existing=[...bd.querySelectorAll(':scope > .sq')],old=sameOrientation&&existing.length===64?previousBoard:null;
  if(!sameOrientation||existing.length!==64){
@@ -133,9 +136,10 @@ function draw(){
   d.setAttribute('aria-label',sq+(pc?' '+(pc.color==='w'?'white':'black')+' '+({p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'}[pc.type]):' empty')+(targets[sq]?(targets[sq]==='cap'?', legal capture':', legal move'):''));
   d.setAttribute('aria-pressed',String(sel===sq));
   if(last?.includes(sq))d.classList.add('last');
+  if(typeof puzzlePremove!=='undefined'&&puzzlePremove&&(puzzlePremove.from===sq||puzzlePremove.to===sq))d.classList.add('ca-premove');
   if(sel===sq)d.classList.add('sel');if(hintSq===sq)d.classList.add('hint');if(targets[sq])d.classList.add(targets[sq]);
   if(checkSquare===sq)d.classList.add('in-check');
-  if(pc&&!done&&!puzzleWaiting&&pc.color===g.turn()&&pc.color===cur?.side0)d.classList.add('can-grab');
+  if(pc&&caCanInput()&&pc.color===cur?.side0&&(!puzzleWaiting?pc.color===g.turn():true))d.classList.add('can-grab');
   if(activeGesture?.mode==='piece'&&activeGesture.moved&&activeGesture.from===sq)d.classList.add('drag-source');
   let im=d.querySelector('.pc');
   if(im&&(!pc||im.dataset.piece!==position[sq])){im.remove();im=null}
@@ -182,9 +186,10 @@ puzzleBoard.addEventListener('pointerdown',e=>{
  }
  const hadMarks=clearBoardMarks();
  if(hadMarks)paintMarks();
- if(done||puzzleWaiting){if(hadMarks)draw();return}
+ if(!caCanInput()){if(hadMarks)draw();return}
  const p=g.get(sq);
- if(p&&p.color===g.turn()&&p.color===cur.side0){
+ if(p&&p.color===cur.side0&&(!puzzleWaiting?p.color===g.turn():true)){
+  if(typeof puzzleClearPremove==='function')puzzleClearPremove();
   const wasSelected=sel===sq;
   sel=sq;hintSq=null;
   activeGesture={mode:'piece',from:sq,to:sq,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,wasSelected};
@@ -219,15 +224,15 @@ puzzleBoard.addEventListener('pointerup',e=>{
   paintMarks();return;
  }
  if(a.mode==='piece'){
-  if(!g||done||puzzleWaiting){draw();return}
-  if(a.moved&&end&&end!==a.from&&g.moves({square:a.from,verbose:true}).some(m=>m.to===end)){
+  if(!g||!caCanInput()){draw();return}
+  if(a.moved&&end&&end!==a.from&&caLegalFrom(a.from).some(m=>m.to===end)){
    boardMarks=[];skipMoveAnimation=true;play(a.from,end);skipMoveAnimation=false;return;
   }
   if(a.moved){sel=null;draw();return}
   if(to===a.from){if(a.wasSelected)sel=null;draw();return}
-  if(to&&sel===a.from&&g.moves({square:a.from,verbose:true}).some(m=>m.to===to)){boardMarks=[];play(a.from,to);return}
+  if(to&&sel===a.from&&caLegalFrom(a.from).some(m=>m.to===to)){boardMarks=[];play(a.from,to);return}
  }
- if(a.mode==='click'&&to){click(to);if(!done&&!puzzleWaiting)draw();}
+ if(a.mode==='click'&&to){click(to);if(caCanInput())draw();}
 });
 function cancelBoardGesture(e){
  if(!activeGesture||activeGesture.pointerId!==e.pointerId)return;
@@ -239,14 +244,15 @@ puzzleBoard.addEventListener('contextmenu',e=>e.preventDefault());
 function click(sq){
  if(!g)return;
  const hadMarks=clearBoardMarks();if(hadMarks)sel=null;
- if(done||puzzleWaiting){if(hadMarks)draw();return}
+ if(!caCanInput()){if(hadMarks)draw();return}
  const p=g.get(sq);
- if(sel&&sel!==sq&&g.moves({square:sel,verbose:true}).some(m=>m.to===sq)){boardMarks=[];play(sel,sq);return}
- if(p&&p.color===g.turn()&&p.color===cur.side0){sel=sel===sq?null:sq;draw();return}
+ if(sel&&sel!==sq&&caLegalFrom(sel).some(m=>m.to===sq)){boardMarks=[];play(sel,sq);return}
+ if(typeof puzzleClearPremove==='function')puzzleClearPremove();
+ if(p&&p.color===cur.side0&&(!puzzleWaiting?p.color===g.turn():true)){sel=sel===sq?null:sq;draw();return}
  sel=null;draw();
 }
 puzzleBoard.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&g){event.preventDefault();activeGesture=null;clearGhost();clearBoardMarks();setDrawMode(false);draw();return;}
+ if(event.key==='Escape'&&g){event.preventDefault();activeGesture=null;clearGhost();clearBoardMarks();if(typeof puzzleClearPremove==='function')puzzleClearPremove();setDrawMode(false);draw();return;}
  const square=event.target.closest('.sq');if(!square||!g)return;
  const squares=[...puzzleBoard.querySelectorAll('.sq')],index=squares.indexOf(square);
  const offsets={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8};

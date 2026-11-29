@@ -62,3 +62,46 @@ body #puzzles .side{--tx:#17283c;--mut:#526579;--ln:#d7e0e9;--bg2:#fff;--ac:#945
 #puzzles.is-practice .puzzle-status{padding:10px 0 0}#puzzles .puzzle-status .row{margin:10px 0!important}#puzzles .side .puzzle-heading{margin:5px 0!important}#puzzles .practice-summary{margin:5px 0;gap:8px}#puzzles .practice-summary>div{padding:10px;border-radius:8px!important}#puzzles .practice-actions{margin:6px 0}#puzzles .practice-actions:empty{display:none}#puzzles .ca-session-reward{margin-top:auto;padding:12px 14px}#puzzles .ca-session-reward p{margin:6px 0}#puzzles .ca-session-reward .ca-reward-icon{width:36px;height:36px}#puzzles .practice-login-cta{padding:10px 0 12px;margin:0;border:0;background:none}#puzzles .practice-login-cta p{margin:0 0 7px}#puzzles .side #practice-panel{margin-bottom:10px}
 @media(min-width:901px){body #puzzles .pz{--ca-workspace-size:min(var(--ca-user-board-width,var(--ca-default-board-size)),calc((100% - var(--ca-workspace-gap))/2));grid-template-columns:repeat(2,minmax(0,var(--ca-workspace-size)))!important}body #puzzles .side{aspect-ratio:1;overflow:auto;scrollbar-width:thin}body #puzzles .board-frame.ca-resizable-board{width:100%!important}body #puzzles .puzzle-board-panel{width:100%;min-width:0}}
 @media(max-width:900px){body #puzzles .side{width:min(100%,var(--ca-user-board-width,var(--ca-default-board-size)));margin-inline:auto;aspect-ratio:auto;overflow:visible}#puzzles .ca-session-reward{margin-top:10px}}
+
+/* Mobile board-first layout inspired by Lichess: no desktop sidebar scaling. */
+#puzzles .ca-turn-line{display:flex;align-items:center;gap:14px}#puzzles .ca-turn-line>div{min-width:0}#puzzles .ca-turn-line img{width:48px;height:48px;object-fit:contain;flex:none}#puzzles .ca-turn-line img:not([src]){visibility:hidden}
+#puzzles #bd .sq.ca-premove::before{content:"";position:absolute;inset:0;background:rgba(55,130,235,.48);pointer-events:none}
+@media(max-width:900px),(hover:none) and (pointer:coarse) and (max-width:1100px){
+ body[data-page=puzzles]{overflow-x:hidden}
+ body #puzzles{padding:0 0 24px;min-height:0}
+ body #puzzles>.w{width:100%;max-width:none;padding:0;margin:0}
+ body #puzzles .ca-arena-heading{padding:8px 12px;margin:0;border:0;align-items:center;flex-direction:row;gap:8px}
+ #puzzles .ca-arena-heading>div{display:none}
+ #puzzles .ca-arena-nav{width:100%;justify-content:center;gap:5px}
+ #puzzles .ca-arena-nav a{flex:1;text-align:center;padding:9px 4px;font-size:.85rem}
+ body #puzzles .pz{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0;justify-content:stretch}
+ body #puzzles .puzzle-board-panel{width:100%;min-width:0}
+ body #puzzles .board-frame.ca-resizable-board{width:100%!important;max-width:100%!important;margin:0;padding:0!important;border-radius:0!important}
+ body #puzzles #bd{width:100%;aspect-ratio:1;border-radius:0!important;box-shadow:none}
+ body #puzzles .ca-board-resize{display:none!important}
+ #puzzles .board-drawing-tools{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 6px;margin:0;gap:6px;min-height:52px}
+ #puzzles .board-drawing-tools button:not([data-board-brush]){font-size:.78rem;min-height:36px;padding:7px 9px}
+ body #puzzles .side{width:100%;max-width:none;margin:0;aspect-ratio:auto;overflow:visible;border:0;border-radius:0!important;background:transparent;box-shadow:none;padding:0 10px 12px;color:var(--ca-ink);gap:10px}
+ #puzzles .side>.ca-train-label,#puzzles .side>.puzzle-heading,#puzzles .side>.sub{display:none}
+ #puzzles.is-practice .puzzle-status{order:0;background:#fff;border:1px solid #dce4eb;border-radius:12px;padding:18px 16px!important}
+ #puzzles .ca-turn-line img{width:58px;height:58px}
+ #puzzles .side #st{font-size:1.4rem;margin-bottom:5px}#puzzles .side #mt{font-size:1rem;line-height:1.45}
+ #puzzles .side .puzzle-status .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0!important}
+ #puzzles .side .puzzle-status .btn{width:100%;min-height:46px;padding:10px 6px;font-size:.92rem}
+ #puzzles .side #practice-panel{order:1;background:#fff;border:1px solid #dce4eb;border-radius:12px;padding:14px;margin:0}
+ #puzzles .practice-summary strong{font-size:1.22rem}#puzzles .practice-summary span{font-size:.83rem}
+ #puzzles .side .practice-actions .btn{width:100%;min-height:46px}
+ #puzzles .ca-session-reward{order:2;margin:0;padding:16px}
+ #puzzles .practice-login-cta{order:3;background:#fff;border:1px solid #dce4eb;padding:14px;margin:0;border-radius:12px!important}
+ #puzzles .side #lichess-login-message{order:4}
+ #puzzles .board-drawing-tools [data-board-brush]{width:28px;height:28px}
+ body[data-page=puzzles] .whatsapp-floater{display:none}
+}
+@media(max-width:900px) and (prefers-color-scheme:dark){
+ :root:not([data-theme=light]) #puzzles .side :is(.puzzle-status,#practice-panel,.practice-login-cta){background:#182334;border-color:#33455a;color:#e5edf7}
+ :root:not([data-theme=light]) #puzzles .side #st{color:#f1f5fa}
+ :root:not([data-theme=light]) #puzzles .side #st.ok{color:#8ed6a8}
+ :root:not([data-theme=light]) #puzzles .side #st.no{color:#ff9f95}
+ :root:not([data-theme=light]) #puzzles .side #mt,:root:not([data-theme=light]) #puzzles .side .practice-login-cta p,:root:not([data-theme=light]) #puzzles .side #puzzle-themes,:root:not([data-theme=light]) #puzzles .side #puzzle-solution{color:#d2deeb}
+ :root:not([data-theme=light]) #puzzles .side #practice-source{color:#a9cef4;border-color:#52708c}
+}
