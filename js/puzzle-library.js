@@ -61,7 +61,7 @@ class PuzzleLibrary {
   async guest(min,max,excluded){
     const puzzle=await this.choose(min,max,excluded);
     if(puzzle)return puzzle;
-    throw new Error("You have completed the available easy guest puzzles. Log in for personalised training, or start a new guest session.");
+    throw new Error("No fresh easy puzzles are available right now. Log in for a wider personalised selection, or return when the 30-day cooldown expires.");
   }
   async near(rating,excluded){
     for(const width of [125,250,450]){const p=await this.choose(Math.max(0,rating-width),Math.min(4000,rating+width),excluded);if(p)return p;}
@@ -85,6 +85,6 @@ class PuzzleLibrary {
       const row = rows[0];
       return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,boundary:true};
     }
-    throw new Error("You have played every puzzle in this library. Add more CSV files or start a new session.");
+    throw new Error("No eligible puzzles remain in this session and the 30-day cooldown. Try again later when more puzzles are available.");
   }
 }

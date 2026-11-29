@@ -1,6 +1,7 @@
 (() => {
   let mode="practice",library=null,queue=[],seen=new Set(),operation=0,nextTimer=null,active=null,loading=false;
-  let wins=0,losses=0,accountId=null,pendingResult=null,practiceRating=null;
+  let wins=0,losses=0,accountId=null,pendingResult=null,practiceRating=null,recentSolved=new Set();
+  const cooldown=30*24*60*60*1000;
   const guestId="__guest__",guestMin=1000,guestMax=1300;
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
@@ -8,7 +9,28 @@
   function selectionRange(){const target=targetRating();return signedIn()?[Math.max(0,target-125),Math.min(4000,target+125)]:[guestMin,guestMax]}
   function updateLevel(){element("practice-level").textContent=signedIn()?String(Math.round(practiceRating??1500)):"Easy · guest";}
   function updateScore(){element("practice-score").textContent=wins+" solved · "+losses+" missed";}
-  async function choosePuzzle(excluded){if(!signedIn())return library.guest(guestMin,guestMax,excluded);return library.near(targetRating(),excluded);}
+  function localHistory(uid){
+    try{const value=JSON.parse(localStorage.getItem("caPuzzleCooldown:"+uid)||"{}");return Object.fromEntries(Object.entries(value||{}).filter(([id,time])=>/^[A-Za-z0-9]{5,10}$/.test(id)&&Number.isFinite(time)&&time>Date.now()-cooldown));}catch{return {}}
+  }
+  function rememberCorrect(id){
+    recentSolved.add(id);
+    try{const history=localHistory(identity());history[id]=Date.now();localStorage.setItem("caPuzzleCooldown:"+identity(),JSON.stringify(history));}catch{}
+  }
+  async function refreshSelection(token){
+    const uid=identity(),local=Object.keys(localHistory(uid));
+    let profile=null;
+    if(signedIn()){
+      if(!window.caPuzzleTracking?.selection)throw Error("Puzzle history service unavailable. Please refresh.");
+      profile=await window.caPuzzleTracking.selection();
+      if(!Array.isArray(profile.excluded))throw Error("Could not verify recent puzzle history. Please retry.");
+    }
+    if(token!==operation||uid!==identity())return false;
+    recentSolved=new Set([...local,...(profile?.excluded||[])]);
+    if(Number.isFinite(profile?.practice_rating)){practiceRating=profile.practice_rating;updateLevel();}
+    queue=queue.filter(p=>!recentSolved.has(p.id));
+    return true;
+  }
+  async function choosePuzzle(excluded){const blocked=new Set([...excluded,...recentSolved]);if(!signedIn())return library.guest(guestMin,guestMax,blocked);return library.near(targetRating(),blocked);}
   function recordRating(won,rating){if(!signedIn()||!Number.isFinite(practiceRating))return;const expected=1/(1+10**((rating-practiceRating)/400));practiceRating=Math.max(100,Math.min(3500,practiceRating+32*((won?1:0)-expected)));}
   const element=id=>document.getElementById(id);
   function message(text,error=false){
@@ -58,7 +80,7 @@
   async function begin(){
     if(library||loading||mode!=="practice")return;
     loading=true;element("practice-difficulty").disabled=true;const token=++operation;
-    if(accountId!==identity()){wins=0;losses=0;seen.clear();accountId=identity();practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;element("practice-difficulty").value="0";}
+    if(accountId!==identity()){wins=0;losses=0;seen.clear();recentSolved.clear();accountId=identity();practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;element("practice-difficulty").value="0";}
     updateScore();updateLevel();
     element("practice-retry").hidden=true;
     placeholder("Loading puzzle…");message("");
@@ -66,7 +88,7 @@
     const currentLibrary=new PuzzleLibrary();library=currentLibrary;
     try{
       await currentLibrary.open();
-      if(signedIn()&&window.caPuzzleTracking){try{const p=await window.caPuzzleTracking.profile();if(token!==operation)return;practiceRating=p.practice_rating;updateLevel()}catch{}}
+      if(!await refreshSelection(token))return;
       const puzzle=await choosePuzzle(seen);
       if(token!==operation)return;
       activate(puzzle);
@@ -99,11 +121,12 @@
       if(token!==operation||!library||!pendingResult||document.hidden||loading)return;
       loading=true;element("practice-next").disabled=true;element("practice-difficulty").disabled=true;
       try{
+        if(!await refreshSelection(token))return;
         const [min,max]=selectionRange();
-        const eligible=queue.filter(puzzle=>puzzle.rating>=min&&puzzle.rating<=max&&!seen.has(puzzle.id));
+        const eligible=queue.filter(puzzle=>puzzle.rating>=min&&puzzle.rating<=max&&!seen.has(puzzle.id)&&!recentSolved.has(puzzle.id));
         const puzzle=eligible.length?eligible[Math.floor(Math.random()*eligible.length)]:await choosePuzzle(seen);
         if(token!==operation)return;
-        queue=[];renderQueue();activate(puzzle);pendingResult=null;void prefetch(token);
+        queue=eligible.filter(p=>p.id!==puzzle.id);renderQueue();activate(puzzle);pendingResult=null;void prefetch(token);
       }catch(error){
         if(token===operation&&error.name!=="AbortError"){message(error.message,true);element("practice-next").disabled=false}
       }finally{if(token===operation){loading=false;element("practice-difficulty").disabled=false;}}
@@ -112,7 +135,7 @@
     if(mode!=="practice"||!library||event.detail.puzzle!==active||pendingResult)return;
     ++operation;const won=event.detail.won;
     pendingResult={won};
-    if(won)wins++;else losses++;
+    if(won){wins++;rememberCorrect(active.id);}else losses++;
     if(!window.caPuzzleTracking?.ranked())recordRating(won,active.rating);updateLevel();updateScore();
     element("practice-giveup").disabled=true;
     element("practice-next").hidden=false;element("practice-next").disabled=false;
