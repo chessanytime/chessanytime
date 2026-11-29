@@ -12,7 +12,8 @@
 <!-- <link rel="stylesheet" href="css/life-skills.css"> -->
 <link rel="stylesheet" href="css/site-sections.css">
 <link rel="stylesheet" href="css/rounded-ui.css?v=11">
-<link rel="stylesheet" href="css/home-puzzle-leaderboard.css?v=1">
+<link rel="stylesheet" href="css/home-puzzle-leaderboard.css?v=2">
+<link rel="stylesheet" href="css/home-polish.css?v=1">
 </head>
 <body id="top" data-page="home">
 <div id="ca-intro" role="status" aria-label="Welcome to Chess AnyTime"><div class="ca-intro-inner"><div class="ca-intro-knight" aria-hidden="true">♞</div><div class="ca-intro-name">Chess <span>AnyTime</span></div><div class="ca-intro-tag">Learn · Play · Improve</div><button class="ca-intro-skip" id="ca-intro-skip" type="button">Skip intro</button></div></div>
@@ -40,10 +41,9 @@
 </nav></div></header>
 <main class="pg ca-hub" id="home">
 <div class="hub-hero">
-<div class="hub-floating-chess" aria-hidden="true"><span class="hub-floating-piece piece-king"></span><span class="hub-floating-piece piece-knight"></span><span class="hub-floating-piece piece-rook"></span><span class="hub-floating-piece piece-pawn"></span><span class="hub-floating-piece piece-bishop"></span></div>
 <div class="hub-shell hub-hero-grid">
 <div class="hub-copy"><span class="hub-kicker"><i></i> A COMMUNITY BUILT AROUND CHESS</span><h1>64 squares.<br><em>One community.</em></h1><p>Whether you play your first game or your thousandth, there’s a seat for you here. Find opponents, compete, share ideas and enjoy chess together.</p><div class="hub-actions"><a class="hub-btn primary" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join the WhatsApp community <span>↗</span></a><a class="hub-btn secondary" href="events.html">Explore events <span>→</span></a></div><div class="hub-tags"><span>♟ All skill levels</span><span>♜ Online &amp; over the board</span><span>♞ Learn together</span></div></div>
-<div class="hub-hero-photo"><img src="images/academy/handshake.webp" width="800" height="600" alt="Two chess players shaking hands across the chessboard" fetchpriority="high" srcset="images/academy/handshake-400.webp 400w, images/academy/handshake.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 50vw" decoding="async"><div class="hub-photo-note"><span>BEYOND THE 64 SQUARES</span><strong>Good games. Great company.</strong></div></div>
+<div class="hub-hero-photo" id="home-hero-photos" role="img" aria-label="Chess AnyTime community games, meetups and tournament memories"><img class="is-active" src="images/academy/handshake.webp" width="800" height="600" alt="" fetchpriority="high" srcset="images/academy/handshake-400.webp 400w, images/academy/handshake.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 50vw" decoding="async"><div class="hub-photo-note"><span>BEYOND THE 64 SQUARES</span><strong>Good games. Great company.</strong></div></div>
 </div></div>
 <!-- Parked second homepage hero. Restore this section and its stylesheet/script references together.
 <section class="life-skills" id="life-skills" aria-labelledby="life-skills-title">
@@ -76,7 +76,7 @@
 <a href="puzzles.html"><span class="hub-glyph">♟</span><span><b>Challenge yourself</b><small>Personalised chess puzzles</small></span><i>↗</i></a>
 <a href="blog.html"><span class="hub-glyph">♝</span><span><b>Discover</b><small>Ideas &amp; articles</small></span><i>↗</i></a>
 </div>
-<section class="hub-section ca-home-rank" aria-labelledby="home-rank-title"><div class="ca-home-rank-intro"><span class="hub-kicker">CHESS ANYTIME / PUZZLE COMPETITION</span><h2 id="home-rank-title">Weekly puzzle leaders</h2><p>Train your tactics, earn XP and climb the community rankings.</p><div class="hub-actions"><a class="hub-btn primary" href="puzzle-leaderboard.html">Full leaderboard →</a><a class="hub-btn secondary" href="puzzles.html?mode=practice">Start solving →</a></div></div><div class="ca-home-rank-list"><div class="ca-home-rank-top"><strong>Top 5 this week</strong><small>Resets Monday · IST</small></div><div id="home-rank-rows" role="status" aria-live="polite">Loading rankings…</div><a href="puzzle-dashboard.html">My puzzle dashboard →</a></div></section>
+<section class="hub-section ca-home-rank" aria-labelledby="home-rank-title"><div class="ca-home-rank-intro"><span class="hub-kicker">COMMUNITY PUZZLES</span><h2 id="home-rank-title">This week’s<br> sharpest minds.</h2><p>A little practice, every day. Meet the players leading our weekly puzzle rankings.</p><div class="hub-actions"><a class="hub-btn primary" href="puzzles.html?mode=practice">Start solving →</a><a class="ca-rank-link" href="puzzle-leaderboard.html">Full leaderboard ↗</a></div></div><div class="ca-home-rank-list"><div class="ca-home-rank-top"><strong>Weekly top 5</strong><small>Resets Monday · IST</small></div><p id="home-rank-status" role="status" aria-live="polite">Loading rankings…</p><table id="home-rank-table" hidden><caption class="ca-rank-sr">Top five community players by weekly puzzle XP</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">XP</th></tr></thead><tbody id="home-rank-rows"></tbody></table><div class="ca-home-rank-bottom"><span>Practice. Improve. Repeat.</span><a href="puzzle-dashboard.html">My dashboard →</a></div></div></section>
 <section class="event-announcement" aria-labelledby="next-event-title">
   <div><span class="hub-kicker">COMMUNITY EVENT UPDATES</span><h2 id="next-event-title">Be ready for the next event.</h2><p>No next event date is published here yet. Join our WhatsApp community for confirmed dates, formats and joining details.</p></div>
   <div class="hub-actions"><a class="hub-btn primary" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Get event updates ↗</a><a href="events.html">Past events</a></div>
@@ -125,7 +125,8 @@
 <script src="js/home-animation.js"></script>
 <!-- <script src="js/life-skills.js"></script> -->
 <script src="js/init.js"></script>
-<script src="js/home-puzzle-leaderboard.js?v=1" defer></script>
+<script src="js/home-puzzle-leaderboard.js?v=2" defer></script>
+<script src="js/home-hero.js?v=1" defer></script>
 <a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
 <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>
 <span>Join WhatsApp</span></a>
