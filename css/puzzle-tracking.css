@@ -105,3 +105,6 @@ body #puzzles .side{--tx:#17283c;--mut:#526579;--ln:#d7e0e9;--bg2:#fff;--ac:#945
  :root:not([data-theme=light]) #puzzles .side #mt,:root:not([data-theme=light]) #puzzles .side .practice-login-cta p,:root:not([data-theme=light]) #puzzles .side #puzzle-themes,:root:not([data-theme=light]) #puzzles .side #puzzle-solution{color:#d2deeb}
  :root:not([data-theme=light]) #puzzles .side #practice-source{color:#a9cef4;border-color:#52708c}
 }
+
+/* No secondary navigation above the chessboard; keep the header geometry stable. */
+#puzzles .ca-training-links{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:10px}#puzzles .ca-training-links a{display:inline-block;padding:5px 0;font-size:.88rem;color:#f3ce9e!important}#puzzles .ca-training-links a:hover{text-decoration:underline}body[data-page=puzzles] header,body[data-page=puzzles] header *{transition:none!important}body #puzzles{padding-top:18px}@media(max-width:900px),(hover:none) and (pointer:coarse) and (max-width:1100px){body #puzzles{padding-top:0}#puzzles .ca-training-links{justify-content:space-between}}

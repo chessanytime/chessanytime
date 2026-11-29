@@ -13,7 +13,7 @@
 <script src="js/vendor/chess.min.js"></script>
 <link rel="stylesheet" href="css/board-drawing.css?v=13">
 <link rel="stylesheet" href="css/rounded-ui.css?v=11">
-<link rel="stylesheet" href="css/puzzle-tracking.css?v=5">
+<link rel="stylesheet" href="css/puzzle-tracking.css?v=6">
 <script>if(location.hash==="#ca-leaderboard")location.replace("puzzle-leaderboard.html");</script>
 </head>
 <body id="top" data-page="puzzles">
@@ -39,7 +39,7 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg" id="puzzles"><div class="w"><div class="ca-arena-heading"><div><span class="ca-eyebrow">CHESS ANYTIME / TRAINING</span><h1>Puzzle Arena<span class="ca-heading-dot">.</span></h1></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="puzzles.html?mode=practice" aria-current="page">Train</a><a href="puzzle-leaderboard.html">Leaderboard</a><a href="puzzle-dashboard.html">My progress</a></nav></div><div class="pz" id="ca-workspace">
+<main class="pg" id="puzzles"><div class="w"><div class="pz" id="ca-workspace">
 <div class="puzzle-board-panel"><div class="board-frame ca-resizable-board"><div id="bd" aria-label="Chess board"></div><button type="button" class="ca-board-resize" aria-label="Resize chessboard" title="Drag to resize board"></button></div><div class="board-drawing-tools" role="group" aria-label="Board drawing tools"><button type="button" data-board-draw-mode aria-pressed="false">Draw: off</button><span class="board-brushes" role="group" aria-label="Drawing colour"><button type="button" data-board-brush="g" aria-label="Green" title="Green" aria-pressed="true"></button><button type="button" data-board-brush="r" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" data-board-brush="b" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" data-board-brush="y" aria-label="Yellow" title="Yellow" aria-pressed="false"></button></span><button type="button" data-board-clear-marks>Clear marks</button><button type="button" data-board-sound aria-pressed="true">Sound: on</button></div>
 <dialog id="promotion-dialog" class="promotion-dialog"><h3>Promote your pawn</h3><div class="promotion-options"><button type="button" data-promotion="q">Queen</button><button type="button" data-promotion="r">Rook</button><button type="button" data-promotion="b">Bishop</button><button type="button" data-promotion="n">Knight</button></div><button type="button" id="promotion-close">Cancel</button></dialog></div>
 <aside class="side" aria-labelledby="puzzle-title"><div class="ca-train-label"><span class="ca-eyebrow">TRAINING ROOM</span><span class="ca-live-dot" aria-hidden="true"></span></div><h2 class="puzzle-heading" id="puzzle-title">Find the best move</h2><p class="sub" id="puzzle-intro">Improve your tactics, one position at a time.</p>
@@ -55,7 +55,7 @@
   <div class="practice-actions"><button class="btn" id="practice-next" type="button" hidden>Next Puzzle →</button><button class="btn g" id="practice-retry" type="button" hidden>Try loading again</button></div>
 </section>
 
-<div class="ca-session-reward"><div class="ca-session-reward-head"><span class="ca-reward-icon" aria-hidden="true">✦</span><div><span class="ca-eyebrow">PUZZLE XP</span><strong id="ca-reward-value">Play &amp; learn</strong></div></div><p id="ca-track-status" role="status">Log in with Lichess to save your puzzle progress.</p><a href="puzzle-dashboard.html">View my progress →</a></div></aside></div>
+<div class="ca-session-reward"><div class="ca-session-reward-head"><span class="ca-reward-icon" aria-hidden="true">✦</span><div><span class="ca-eyebrow">PUZZLE XP</span><strong id="ca-reward-value">Play &amp; learn</strong></div></div><p id="ca-track-status" role="status">Log in with Lichess to save your puzzle progress.</p><div class="ca-training-links"><a href="puzzle-dashboard.html">My progress →</a><a href="puzzle-leaderboard.html">Leaderboard →</a></div></div></aside></div>
 </div></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
@@ -80,7 +80,7 @@
 </footer>
 <script src="js/main.js?v=2"></script>
 <script src="js/navigation.js?v=3"></script>
-<script src="js/header.js"></script>
+<script src="js/header.js?v=2"></script>
 <script src="js/puzzle-data.js"></script>
 <script src="js/board-sound.js?v=3"></script><script src="js/puzzles.js?v=10"></script>
 <script src="js/chessboard-v5.js?v=15"></script>
