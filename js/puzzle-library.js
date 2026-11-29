@@ -53,7 +53,7 @@ class PuzzleLibrary {
       const rows = (await this.read(chunk)).filter(row => row[3] >= min && row[3] <= max && !excluded.has(row[0]));
       if (rows.length) {
         const row = rows[Math.floor(Math.random() * rows.length)];
-        return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],setup:!!row[5],practice:true};
+        return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true};
       }
     }
     return null;
@@ -83,7 +83,7 @@ class PuzzleLibrary {
       if (!rows.length) continue;
       rows.sort((a,b) => Math.abs(a[3]-rating)-Math.abs(b[3]-rating));
       const row = rows[0];
-      return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],setup:!!row[5],practice:true,boundary:true};
+      return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,boundary:true};
     }
     throw new Error("You have played every puzzle in this library. Add more CSV files or start a new session.");
   }

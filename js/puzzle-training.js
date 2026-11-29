@@ -66,6 +66,7 @@
     const currentLibrary=new PuzzleLibrary();library=currentLibrary;
     try{
       await currentLibrary.open();
+      if(signedIn()&&window.caPuzzleTracking){try{const p=await window.caPuzzleTracking.profile();if(token!==operation)return;practiceRating=p.practice_rating;updateLevel()}catch{}}
       const puzzle=await choosePuzzle(seen);
       if(token!==operation)return;
       activate(puzzle);
@@ -121,12 +122,13 @@
     ++operation;const won=event.detail.won;
     pendingResult={won};
     if(won)wins++;else losses++;
-    recordRating(won,active.rating);updateLevel();updateScore();
+    if(!window.caPuzzleTracking?.ranked())recordRating(won,active.rating);updateLevel();updateScore();
     element("practice-giveup").disabled=true;
     element("practice-next").hidden=false;element("practice-next").disabled=false;
   });
   element("practice-giveup").addEventListener("click",()=>{if(active&&!done)giveUpPuzzle()});
-  element("practice-next").addEventListener("click",()=>void advance(operation));
+  element("practice-next").addEventListener("click",async()=>{const token=operation;await window.caPuzzleTracking?.flush();if(token!==operation)return;void advance(token)});
+  document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel()}});
   element("practice-difficulty").addEventListener("change",()=>{queue=[];++operation;loading=false;element("practice-next").disabled=false;if(library&&active&&!done&&!document.hidden)void prefetch(operation);});
   element("practice-retry").addEventListener("click",()=>{stop();void begin()});
   element("mode-practice").addEventListener("click",()=>setMode("practice"));

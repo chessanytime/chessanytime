@@ -3,6 +3,7 @@ let boardMarks=[],userBoardMarks=[],activeGesture=null,puzzleWaiting=false,puzzl
 const today=()=>{const t=localDate();let l=0;PUZZLES.forEach((p,i)=>{if(p.date<=t)l=i});return l};
 function load(i){if(!PUZZLES[i])return;cur=PUZZLES[i];startPuzzle()}
 function cancelPuzzle(){
+ window.caPuzzleTracking?.abandon();
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
  dailyRequest?.abort();dailyRequest=null;puzzleWaiting=false;done=false;
  document.getElementById('promotion-dialog')?.close();
@@ -10,6 +11,7 @@ function cancelPuzzle(){
  $('#bd').replaceChildren();
 }
 function startPuzzle(){
+ window.caPuzzleTracking?.start(cur);
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
  document.getElementById('promotion-dialog')?.close();
  g=new Chess(cur.fen);idx=0;sel=null;last=null;done=false;failed=false;hintSq=null;themeRevealed=false;
@@ -83,6 +85,7 @@ function giveUpPuzzle(){
  if(!cur||!g||done)return;
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;puzzleWaiting=false;failed=true;
  revealPuzzleAnalysis();
+ window.caPuzzleTracking?.event('giveup');
  const san=[];while(idx<cur.moves.length){const u=cur.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;san.push(m.san);last=[m.from,m.to];idx++}
  const el=document.getElementById('puzzle-solution');if(el){el.textContent='Remaining solution: '+san.join(' ');el.hidden=false}
  finishPuzzle(false);
@@ -111,7 +114,8 @@ function play(from,to,promotion){
  if(!move)return;
  last=[from,to];
  const uci=from+to+(move.promotion||''),expected=cur.moves[idx];
- if(uci!==expected&&!g.in_checkmate()){
+ window.caPuzzleTracking?.event('move',uci);
+ if(uci!==expected&&(!g.in_checkmate()||window.caPuzzleTracking?.ranked())){
   g.undo();failed=true;last=previousLast;revealPuzzleAnalysis();
   say('That’s not the move!','no','Try something else');
   $('#bd').classList.remove('shake');void $('#bd').offsetWidth;$('#bd').classList.add('shake');
@@ -138,6 +142,7 @@ function showPuzzleHint(){
  if(window.pgnStudy){window.pgnStudy.hint();return}
  const expected=cur.moves[idx];
  if(!expected)return;
+ window.caPuzzleTracking?.event('hint');
  sel=null;hintSq=expected.slice(0,2);boardMarks=[];revealPuzzleThemes();
  say('Hint','','Find the best move with the highlighted piece.');draw();
 }
