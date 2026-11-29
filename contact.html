@@ -9,6 +9,16 @@
 <link rel="icon" type="image/svg+xml" href="header-logo-favicon.svg"><link rel="apple-touch-icon" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238"><link rel="stylesheet" href="css/site-layout.css">
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
+<style>
+#contact .contact-team{margin:36px 0 40px}
+#contact .contact-team h3{margin-bottom:6px}
+#contact .contact-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:20px}
+#contact .contact-person{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;padding:26px 16px;background:#fff;color:#172844;border:1px solid #dbe3ec;border-radius:14px;box-shadow:0 5px 18px #1424380a}
+#contact .contact-avatar{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;background:#edf2f7;color:#294d77;font:700 2rem Poppins,sans-serif;margin-bottom:14px}
+#contact .contact-person h4{font:600 1.1rem Poppins,sans-serif;margin:0 0 5px;color:inherit}
+#contact .contact-person p{font-size:.86rem;color:#64748b;margin:0}
+@media(max-width:560px){#contact .contact-team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#contact .contact-person{padding:18px 8px}#contact .contact-avatar{width:60px;height:60px;font-size:1.5rem}#contact .contact-person p{font-size:.75rem}}
+</style>
 </head>
 <body id="top" data-page="contact">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -34,7 +44,15 @@
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
 <main class="pg" id="contact"><div class="w"><h2>Get in touch</h2><p class="sub">For community activities, events, collaborations or academy enquiries, Email <a href="mailto:sos.shubham@gmail.com">sos.shubham@gmail.com</a> or call <a href="tel:+919911966706">+91 99119 66706</a>. You can also write to <a href="mailto:chessanytime@yahoo.com">chessanytime@yahoo.com</a>.</p>
-<div class="band" style="margin:24px 0 30px"><div><h3>Connect with the community</h3><p class="sub" style="margin:0">Join our WhatsApp community for chess discussions and event updates.</p></div><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join WhatsApp community ↗</a></div><h3>Academy enrolment</h3><form id="cf"><input id="cn" placeholder="Student name" required><select id="cp"><option>Beginner Foundation</option><option>Intermediate Tactics</option><option>Championship Masterclass</option></select><button class="btn" type="submit">Send on WhatsApp</button></form></div></main>
+<div class="band" style="margin:24px 0 30px"><div><h3>Connect with the community</h3><p class="sub" style="margin:0">Join our WhatsApp community for chess discussions and event updates.</p></div><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join WhatsApp community ↗</a></div><section class="contact-team" aria-labelledby="contact-team-title"><h3 id="contact-team-title">Meet the team</h3><p class="sub">The people behind Chess AnyTime.</p><div class="contact-team-grid">
+<article class="contact-person" id="team-shubham"><div class="contact-avatar" aria-hidden="true">S</div><h4>Shubham</h4><p>Profile details coming soon</p></article>
+<article class="contact-person" id="team-akash"><div class="contact-avatar" aria-hidden="true">A</div><h4>Akash</h4><p>Profile details coming soon</p></article>
+<article class="contact-person" id="team-abhishek"><div class="contact-avatar" aria-hidden="true">A</div><h4>Abhishek</h4><p>Profile details coming soon</p></article>
+<article class="contact-person" id="team-sahil"><div class="contact-avatar" aria-hidden="true">S</div><h4>Sahil</h4><p>Profile details coming soon</p></article>
+<article class="contact-person" id="team-rishabh"><div class="contact-avatar" aria-hidden="true">R</div><h4>Rishabh</h4><p>Profile details coming soon</p></article>
+<article class="contact-person" id="team-divyansh"><div class="contact-avatar" aria-hidden="true">D</div><h4>Divyansh</h4><p>Profile details coming soon</p></article>
+<article class="contact-person" id="team-vijay"><div class="contact-avatar" aria-hidden="true">V</div><h4>Vijay</h4><p>Profile details coming soon</p></article>
+</div></section><h3>Academy enrolment</h3><form id="cf"><input id="cn" placeholder="Student name" required><select id="cp"><option>Beginner Foundation</option><option>Intermediate Tactics</option><option>Championship Masterclass</option></select><button class="btn" type="submit">Send on WhatsApp</button></form></div></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
