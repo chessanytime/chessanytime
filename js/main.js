@@ -31,5 +31,6 @@ function updateNavigation(){
  if(active)a.closest('details')?.classList.add('is-current');
 });
 }
+document.querySelectorAll('a[href="puzzles.html"]').forEach(a=>{if(/^daily puzzle$/i.test(a.textContent.trim())){a.textContent="Puzzle Arena";a.href="puzzles.html?mode=practice";if(a.closest(".resources-dropdown"))a.removeAttribute("data-p");}});
 updateNavigation();
 if(currentPage==='home')document.querySelector('header .brand')?.setAttribute('aria-current','page');

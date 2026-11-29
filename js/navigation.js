@@ -5,7 +5,7 @@
   const primary = header?.querySelector(".primary-navigation");
   if (!header || !menu || !toggle || !primary) return;
   const dropdown=menu.querySelector(".resources-dropdown");
-  const daily=dropdown?.querySelector('a[href="puzzles.html"]');
+  const daily=dropdown?.querySelector('a[href="puzzles.html"],a[href="puzzles.html?mode=practice"]');
   if(daily){for(const [href,label] of [["puzzle-dashboard.html","Puzzle dashboard"],["puzzle-leaderboard.html","Puzzle leaderboard"]]){if(!dropdown.querySelector('a[href="'+href+'"]')){const a=document.createElement("a");a.href=href;a.textContent=label;a.dataset.p=href.replace(".html","");daily.after(a);}}if(typeof updateNavigation==="function")updateNavigation();}
   const mobile = matchMedia("(max-width: 820px)");
   function closeNavigation() {

@@ -1,5 +1,5 @@
 (() => {
-  let mode="daily",library=null,queue=[],seen=new Set(),operation=0,nextTimer=null,active=null,loading=false;
+  let mode="practice",library=null,queue=[],seen=new Set(),operation=0,nextTimer=null,active=null,loading=false;
   let wins=0,losses=0,accountId=null,pendingResult=null,practiceRating=null;
   const guestId="__guest__",guestMin=1000,guestMax=1300;
   const identity=()=>me?.id||guestId;
@@ -85,24 +85,15 @@
     element("practice-next").hidden=true;element("practice-next").disabled=false;
     renderQueue();cancelPuzzle();
   }
-  function setMode(next){
-    stop();mode=next;
-    const practice=mode==="practice";
-    element("puzzles").classList.toggle("is-practice",practice);
-    element("mode-practice").setAttribute("aria-pressed",String(practice));
-    element("mode-daily").setAttribute("aria-pressed",String(!practice));
-    element("practice-signin").hidden=!practice||!!me;
-    element("practice-panel").hidden=!practice;
-    element("practice-difficulty-wrap").hidden=!practice||!me;
-    document.querySelector(".daily-bar").hidden=practice;
-    const status=document.querySelector(".puzzle-status"),side=document.querySelector(".side");
-    side.insertBefore(status,practice?element("practice-panel"):document.querySelector(".daily-bar").nextSibling);
-    status.hidden=false;
-    element("puzzle-intro").textContent=practice?(me?"A fresh challenge, adapted to your level.":"Enjoy easy puzzles without an account."):"Solve today’s Lichess puzzle.";
-    if(practice)side.append(element("practice-signin"));
-    const url=new URL(location.href);url.searchParams.set("mode",mode);history.replaceState(null,"",url);updateNavigation();
-    if(!practice){element("bd").classList.remove("is-empty");loadDaily()}
-    else void begin();
+  function setMode(){
+    stop();mode="practice";
+    element("puzzles").classList.add("is-practice");
+    element("practice-signin").hidden=!!me;
+    element("practice-panel").hidden=false;
+    element("practice-difficulty-wrap").hidden=!me;
+    element("puzzle-intro").textContent=me?"A fresh challenge, adapted to your level.":"Enjoy easy puzzles without an account.";
+    const url=new URL(location.href);url.searchParams.set("mode","practice");history.replaceState(null,"",url);updateNavigation();
+    void begin();
   }
   async function advance(token){
       if(token!==operation||!library||!pendingResult||document.hidden||loading)return;
@@ -131,8 +122,6 @@
   document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel()}});
   element("practice-difficulty").addEventListener("change",()=>{queue=[];++operation;loading=false;element("practice-next").disabled=false;if(library&&active&&!done&&!document.hidden)void prefetch(operation);});
   element("practice-retry").addEventListener("click",()=>{stop();void begin()});
-  element("mode-practice").addEventListener("click",()=>setMode("practice"));
-  element("mode-daily").addEventListener("click",()=>setMode("daily"));
   document.addEventListener("lichess-session-change",()=>{
     if(mode!=="practice")return;
     if(accountId!==identity())setMode("practice");
@@ -149,5 +138,5 @@
   });
   addEventListener("pagehide",stop);
   addEventListener("pageshow",event=>{if(event.persisted)setMode(mode)});
-  lichessReady.then(()=>setMode(new URLSearchParams(location.search).get("mode")==="practice"?"practice":"daily"));
+  lichessReady.then(()=>setMode());
 })();
