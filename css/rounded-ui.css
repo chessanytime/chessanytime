@@ -1,6 +1,6 @@
 /* Chess AnyTime — rounded visual system, inspired by the user's Lichess reference.
    Loaded last on every public page; only geometry changes, not content or colour. */
-:root{--ca-round-board:clamp(12px,2.1vw,23px);--ca-round-panel:20px;--ca-round-control:12px;--ca-round-small:9px}
+:root{--ca-round-board:clamp(6px,1vw,10px);--ca-round-panel:20px;--ca-round-control:12px;--ca-round-small:9px}
 /* Controls and links styled as buttons. Keep native checkbox/radio shapes. */
 body button:not(.sq):not(.editor-square):not(.mind-square):not(.ca-board-resize):not([data-board-brush]),
 body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
@@ -35,17 +35,17 @@ body #bd .sq,body #pgn-editor-board .editor-square,body #home .mind-square,body 
 body #bd .pc,body .editor-square img,body #bd .drag-ghost img{border-radius:0!important}
 /* Inset the handle along the rounded silhouette rather than clipping it. */
 body #puzzles .ca-board-resize,body #pgn .ca-board-resize,body .pgn-editor-dialog .editor-board-frame .ca-board-resize{
- right:3px!important;bottom:3px!important;width:24px!important;height:24px!important;border-radius:0 0 10px 0!important;
+ right:3px!important;bottom:3px!important;width:24px!important;height:24px!important;border-radius:0 0 6px 0!important;
 }
 /* Keep circles, piece palette, and decorative dots intentional. */
 body .board-brushes [data-board-brush]{border-radius:50%!important}
 body .pgn-editor-dialog #pgn-editor-palette button[data-brush]:not([data-brush=move]):not([data-brush=erase]){border-radius:8px!important}
 body :is(.dash-history-stats,.dash-history-stats .dash-metric){border-radius:var(--ca-round-control)!important}
-@media(max-width:600px){:root{--ca-round-panel:17px;--ca-round-control:11px;--ca-round-board:15px}}
+@media(max-width:600px){:root{--ca-round-panel:17px;--ca-round-control:11px;--ca-round-board:7px}}
 
-/* Board sizing v10: match the 526px board in the desktop reference.
+/* Board sizing v10: match the 579px board in the desktop reference.
    Manual resize values take precedence; narrow screens fit the available space. */
-:root{--ca-default-board-size:526px}
+:root{--ca-default-board-size:579px}
 body #puzzles .pz{--puzzle-board-size:min(var(--ca-default-board-size),max(240px,calc(100svh - 132px)))}
 body #puzzles .board-frame.ca-resizable-board{border:0!important}
 @media(min-width:901px){

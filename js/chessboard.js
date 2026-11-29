@@ -52,6 +52,7 @@ function gestureColour(e){
  return red&&blue?'y':red?'r':blue?'b':drawMode?selectedBrush:'g';
 }
 function clearGhost(){
+ puzzleBoard.classList.remove('is-marking');document.body.classList.remove('ca-board-marking');
  if(dragGhost){dragGhost.remove();dragGhost=null}
  puzzleBoard.classList.remove('is-grabbing');document.body.classList.remove('ca-board-grabbing');
  puzzleBoard.querySelectorAll('.drag-source').forEach(x=>x.classList.remove('drag-source'));
@@ -175,6 +176,7 @@ puzzleBoard.addEventListener('pointerdown',e=>{
  if(e.button===2||(e.button===0&&(drawMode||e.shiftKey))){
   sel=null;hintSq=null;boardMarks=[];
   activeGesture={mode:'mark',from:sq,to:sq,pointerId:e.pointerId,col:colour};
+  puzzleBoard.classList.add('is-marking');document.body.classList.add('ca-board-marking');
   draw();
   return;
  }

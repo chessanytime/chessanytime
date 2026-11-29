@@ -1,7 +1,8 @@
 /* Shared puzzle and PGN drawing controls */
 #bd .marks line{stroke-width:.115;stroke-linecap:round}
 #bd .marks circle{stroke-width:.085}
-#bd.drawing-mode,#bd.drawing-mode .sq{cursor:crosshair}
+#bd.drawing-mode,#bd.drawing-mode .sq{cursor:pointer}
+#bd.is-marking,#bd.is-marking *,body.ca-board-marking,body.ca-board-marking *{cursor:pointer!important}
 .board-drawing-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 3px}
 .board-drawing-tools button{border:1px solid #aebed0;border-radius:8px;background:#f5f8fc;color:#294d77;padding:7px 10px;min-height:36px;font:600 .78rem Figtree,sans-serif;cursor:pointer}
 .board-drawing-tools button[data-board-draw-mode][aria-pressed=true]{background:#294d77;color:white}
@@ -27,19 +28,19 @@
 #bd .sq.dot:hover::after,#bd .sq.cap:hover::after{inset:0;width:100%;height:100%;border-radius:0;background:rgba(20,85,30,.27)}
 #bd .pc{width:100%;height:100%;z-index:3;object-fit:contain}
 #bd .sq.drag-source .pc{opacity:.28}
-#bd .co{font:700 clamp(9px,1.6vw,14px)/1 sans-serif;z-index:4}
+#bd .co{font:700 clamp(12px,1.9vw,18px)/1 sans-serif;z-index:4}
 #bd .co.r{top:3px;left:3px;right:auto}#bd .co.f{bottom:3px;right:3px;left:auto}
 #bd .sq.l .co{color:#946e4e}#bd .sq.d .co{color:#f0d9b5}
 #bd .marks line{stroke-width:.156;stroke-linecap:round}
 #bd .marks circle{stroke-width:.09}
 #bd .drag-ghost{filter:none}
-#bd.drawing-mode .sq{cursor:crosshair}
+#bd.drawing-mode .sq{cursor:pointer}
 #pgn .board-frame,#puzzles .board-frame{padding:0;border-radius:3px;background:transparent;box-shadow:none}
 #pgn #bd{border-radius:2px}
 
 /* Lichess-inspired held-piece feedback and corner resize handle. */
 #bd:not(.drawing-mode) .sq.can-grab,#bd:not(.drawing-mode) .sq.dot,#bd:not(.drawing-mode) .sq.cap{cursor:pointer}
-#bd.is-grabbing,#bd.is-grabbing .sq,body.ca-board-grabbing,body.ca-board-grabbing *{cursor:move!important}
+#bd.is-grabbing,#bd.is-grabbing .sq,body.ca-board-grabbing,body.ca-board-grabbing *{cursor:pointer!important}
 #bd .sq.drag-source .pc{opacity:.3}
 #bd .drag-ghost{filter:none;z-index:12}
 #bd .sq.hint::before{content:"";position:absolute;inset:0;background:rgba(20,85,30,.42)}

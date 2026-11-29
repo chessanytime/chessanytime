@@ -14,7 +14,7 @@
     const focused=root.classList.contains("pgn-focused"),desktop=innerWidth>900&&!focused,tablet=innerWidth>700&&!desktop&&!focused;
     const limit=Math.max(64,width-(desktop?328:tablet?174:0)),fit=Math.min(limit,available);
     const percent=Number(element("pgn-size").value);
-    const defaultSize=parseFloat(getComputedStyle(root).getPropertyValue('--ca-default-board-size'))||526;
+    const defaultSize=parseFloat(getComputedStyle(root).getPropertyValue('--ca-default-board-size'))||579;
     const baseline=Math.min(defaultSize,fit);
     const requested=cornerBoardWidth===null?(fitScreen?fit:Math.round(baseline*percent/100)):Math.max(64,cornerBoardWidth),actual=Math.min(limit,requested),canPin=innerWidth>700&&actual<=available;
     const remaining=width-actual-(desktop?8:4);
