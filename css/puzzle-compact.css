@@ -229,3 +229,67 @@ body #puzzles .board-drawing-tools button:not([data-board-brush]){border:1px sol
 @media(max-width:390px){body #puzzles .ca-puzzle-account .ca-training-links{grid-template-columns:1fr}}
 :root[data-theme="light"] body #puzzles .side #st.ok{color:#23724a}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]) body #puzzles .side #st.ok{color:#23724a}}
+
+/* Typography and spacing refinement: a single divider, not an enclosing frame. */
+body #puzzles .ca-workspace-split .side{gap:20px}
+body #puzzles .side #practice-panel{margin:0!important;padding:0!important;border:0!important;min-width:0;box-shadow:none}
+body #puzzles .side .ca-training-filter{
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ padding:0!important;margin:0!important;gap:15px;min-width:0;
+}
+body #puzzles .side .ca-training-title{
+ font:700 1.24rem/1.4 Figtree,Roboto,sans-serif!important;
+ margin:0!important;padding:17px 0 0;border-top:1px solid var(--pw-line);
+ letter-spacing:-.015em;
+}
+body #puzzles .side .ca-training-grid{gap:15px}
+body #puzzles .side .ca-training-grid label{
+ font:600 .96rem/1.45 Figtree,Roboto,sans-serif!important;gap:7px;padding:0;
+}
+body #puzzles .side .ca-training-grid select{
+ font:500 1.05rem/1.4 Figtree,Roboto,sans-serif!important;
+ padding:12px 14px;min-height:50px;
+}
+body #puzzles .side #st{font:700 1.65rem/1.23 Figtree,Roboto,sans-serif!important}
+body #puzzles .side #mt{font:400 1rem/1.5 Figtree,Roboto,sans-serif!important}
+body #puzzles .side .ca-turn-line{min-height:0}
+body #puzzles .side .puzzle-status .row{margin:17px 0 0!important;gap:10px}
+body #puzzles .side :is(#bh,#practice-giveup,#practice-retry){
+ font:600 1rem/1.35 Figtree,Roboto,sans-serif!important;padding:12px 9px;min-height:52px;
+}
+body #puzzles .side :is(#ca-apply-filter,#practice-next){
+ font:700 1.1rem/1.4 Figtree,Roboto,sans-serif!important;margin:0;min-height:54px;padding:13px 10px;
+}
+body #puzzles .side #ca-filter-note{
+ display:block;color:var(--pw-muted);font:400 .9rem/1.5 Figtree,Roboto,sans-serif!important;
+ padding:0;margin:0;overflow-wrap:anywhere;
+}
+body #puzzles .side #ca-filter-note[hidden]{display:none!important}
+body #puzzles .side #library-status:not(:empty){margin:12px 0 0;font-size:.9rem;line-height:1.5}
+body #puzzles .ca-puzzle-panel-heading h2{font:700 1.24rem/1.4 Figtree,Roboto,sans-serif!important}
+body #puzzles .ca-panel-kicker{font-size:.92rem;line-height:1.5}
+body #puzzles .ca-puzzle-account .practice-summary span{font-size:.9rem}
+body #puzzles .ca-puzzle-account .practice-summary strong{font-size:1.05rem}
+body #puzzles .ca-puzzle-account .ca-session-reward p{font-size:.95rem;line-height:1.55}
+body #puzzles .ca-puzzle-account .ca-training-links a{font-size:1rem;line-height:1.4}
+@media(min-width:1120px){
+ body #puzzles .ca-workspace-split :is(.side,.ca-puzzle-account){align-self:start;min-height:0}
+ body #puzzles .ca-puzzle-account .ca-training-links{margin-top:0}
+}
+body[data-page=puzzles] header .header-utility{align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+body[data-page=puzzles] header .header-utility .ca-header-account{
+ max-width:clamp(110px,17vw,230px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font:700 .95rem/1.3 Figtree,Roboto,sans-serif!important;padding:10px 14px;
+}
+body[data-page=puzzles] header .header-utility .ca-header-logout{
+ display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;
+ border:1px solid #b8c4d1;border-radius:9px;background:transparent;color:inherit;
+ font:600 .9rem/1.3 Figtree,Roboto,sans-serif;cursor:pointer;white-space:nowrap;
+}
+body[data-page=puzzles] header .header-utility .ca-header-logout:hover{background:#8c9eb51c}
+body[data-page=puzzles] header .header-utility .ca-header-logout:focus-visible{outline:3px solid #74a6d8;outline-offset:3px}
+@media(max-width:820px){
+ body[data-page=puzzles] header .header-utility{justify-content:flex-end;max-width:100%}
+ body[data-page=puzzles] header .header-utility .ca-header-account{max-width:180px;padding:8px 10px}
+ body[data-page=puzzles] header .header-utility .ca-header-logout{padding:7px 10px;min-height:36px;font-size:.85rem}
+}

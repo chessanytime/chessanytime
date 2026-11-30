@@ -5,9 +5,24 @@ const LICHESS_SESSION_KEY="caLichessSession",LICHESS_ACCOUNT_KEY="caLichessAccou
 function renderMe(){
  const header=document.getElementById('tl');if(!header)return;
  const link=document.createElement('a');link.href=me?'account.html':'login.html';
- link.textContent=me?'My games':'Log in';
+ const puzzlePage=document.body.dataset.page==='puzzles';
+ link.textContent=me?(puzzlePage?me.username:'My games'):'Log in';
  link.setAttribute('aria-label',me?me.username+': view your games':'Log in with Lichess');
  header.replaceChildren(link);
+ if(me&&puzzlePage){
+  link.className='ca-header-account';
+  link.title=me.username+' — My account';
+  link.setAttribute('aria-label',me.username+': open account');
+  const logout=document.createElement('button');
+  logout.type='button';logout.className='ca-header-logout';logout.textContent='Log out';
+  logout.setAttribute('aria-label','Log out of Chess AnyTime');
+  logout.addEventListener('click',async()=>{
+   if(typeof logoutLichess!=='function')return;
+   logout.disabled=true;
+   try{await logoutLichess();}finally{if(logout.isConnected)logout.disabled=false;}
+  });
+  header.append(logout);
+ }
  const admins=new Set(['chess-anytime','shubham-singh','sahilchauhan','timeisdead']);
  if(me&&admins.has(String(me.id).toLowerCase())&&document.body.dataset.page!=='community-admin'){
   const admin=document.createElement('a');admin.href='community-admin.html';admin.textContent='Control Centre';admin.title='Community Control Centre';admin.className='ca-admin-link';header.append(admin);
