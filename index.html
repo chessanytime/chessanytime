@@ -17,53 +17,86 @@
 <link rel="stylesheet" href="css/platform-refresh.css?v=2">
 
 <style id="ca-home-contrast">
-/* Homepage-only visual treatment. Existing content and scripts are unchanged. */
+/* Homepage-only chapter layout. Content grows naturally on narrow and short screens. */
 body[data-page="home"]{background:#faf8f3;color:#172536}
-#home.ca-hub{--home-ivory:#faf8f3;--home-navy:#111a2b;--home-gold:#e2b977;--home-gutter:clamp(18px,6vw,100px);--home-inset:max(var(--home-gutter),calc((100% - 1480px)/2));--home-space:clamp(46px,6vw,92px);--hub-gold:var(--home-gold);--bg:#faf8f3;--bg2:#fff;--tx:#172536;--mut:#526173;--ln:#dedbd4;--ac:#875d28;width:100%;max-width:none;margin:0;padding:0;background:var(--home-ivory);color:var(--tx)}
-#home.ca-hub .hub-hero{--tx:#f7f4ed;--mut:#c6cedb;--ac:#e2b977;--hub-muted:#c6cedb;background:radial-gradient(ellipse at 85% 20%,#25364c 0%,#172438 38%,#111a2b 76%);color:var(--tx);padding-block:var(--home-space)}
-#home .hub-hero>.hub-shell{width:100%;max-width:1480px;margin-inline:auto;padding-inline:var(--home-gutter)}
-#home.ca-hub .hub-copy h1{font-size:clamp(2.65rem,5.4vw,5.8rem)!important;line-height:1.04}
-#home .hub-copy>p{font-size:clamp(1.06rem,1.3vw,1.22rem);line-height:1.7}
-#home .hub-hero-photo{box-shadow:0 22px 55px #0005;border:1px solid #ffffff25}
-#home .hub-btn.primary{background:var(--home-gold);color:#172536!important}
-#home .hub-kicker{color:var(--ac);opacity:1}
+#home.ca-hub{--home-ivory:#faf8f3;--home-navy:#111a2b;--home-gold:#e2b977;--home-gutter:clamp(18px,6vw,96px);--home-inset:max(var(--home-gutter),calc((100% - 1440px)/2));--home-space:clamp(44px,5.6vw,88px);--hub-gold:var(--home-gold);width:100%;max-width:none;margin:0;padding:0;background:var(--home-ivory);color:#172536}
+#home.ca-hub::before{content:none}
 #home > .hub-shell{width:100%;max-width:none;margin:0;padding:0}
-#home > .hub-shell > :is(.ca-platform-intro,.ca-platform-quick,.hub-section,.event-announcement){width:100%;max-width:none;margin:0;padding-inline:var(--home-inset);border:0;border-radius:0!important;box-shadow:none;color:var(--tx)}
-#home > .hub-shell > :is(.hub-section,.event-announcement){padding-block:var(--home-space)}
-#home > .hub-shell > .ca-platform-intro{background:var(--home-ivory);padding-top:var(--home-space);padding-bottom:20px}
-#home > .hub-shell > .ca-platform-quick{background:var(--home-ivory);padding-top:0;padding-bottom:var(--home-space);gap:14px}
-#home .ca-platform-quick a{color:var(--tx);background:#fff;border:1px solid #e3ddd1;box-shadow:0 5px 18px #17253606;padding:clamp(14px,2vw,25px)}
-#home .ca-platform-quick a:hover{background:#fff9ed;border-color:#c8a66d}
-#home .ca-platform-quick .hub-glyph{color:#92662d}
-#home > .hub-shell > :is(.ca-home-rank,.hub-section:has(.hub-feature-grid),.hub-section:has(.hub-resource-grid)){--bg:#111a2b;--bg2:#1c283b;--tx:#f7f4ed;--mut:#c4cddd;--ln:#ffffff22;--ac:#e2b977;background:#111a2b;color:var(--tx)}
-#home > .hub-shell > :is(.event-announcement,.hub-activity,.hub-academy){--bg:#faf8f3;--bg2:#fff;--tx:#172536;--mut:#526173;--ln:#dedbd4;--ac:#875d28;background:var(--home-ivory);color:var(--tx)}
-#home :is(.hub-heading h2,.ca-platform-intro h2,.hub-activity h2,.hub-academy h2,.ca-home-rank h2){color:var(--tx)!important;font-size:clamp(1.95rem,3.4vw,3.35rem)!important;line-height:1.13}
-#home .hub-heading{margin-bottom:clamp(22px,3vw,36px)}
-#home :is(.hub-heading p,.hub-activity p,.hub-academy p,.ca-home-rank p,.event-announcement p){color:var(--mut);font-size:clamp(1rem,1.18vw,1.12rem);line-height:1.7}
-#home .event-announcement h2{color:var(--tx);font-size:clamp(1.8rem,2.8vw,2.6rem)!important}
-#home .event-announcement .hub-actions{flex:0 1 auto}
-#home .event-announcement::after{content:none}
-#home .hub-feature-grid,#home .hub-resource-grid{gap:clamp(16px,2vw,30px)}
-#home :is(.hub-feature,.hub-resource-grid>a){color:var(--tx);background:var(--bg2);border:1px solid var(--ln);box-shadow:0 8px 25px #00000012}
-#home :is(.hub-feature h3,.hub-resource-grid h3){color:var(--tx);font-size:clamp(1.25rem,2vw,1.65rem)!important}
+#home.ca-hub .ca-home-panel{box-sizing:border-box;position:relative;width:100%;max-width:none;margin:0;padding:var(--home-space) var(--home-inset);border:0;border-radius:0!important;box-shadow:none;color:var(--tx);background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,3vw,42px);scroll-margin-top:82px}
+#home .ca-home-light{--bg:#faf8f3;--bg2:#fff;--tx:#172536;--mut:#526173;--ln:#dedbd4;--ac:#875d28;--hub-muted:#526173;--chapter-shadow:0 10px 34px #1725360a}
+#home .ca-home-dark{--bg:#111a2b;--bg2:#1c283b;--tx:#f7f4ed;--mut:#c4cddd;--ln:#ffffff24;--ac:#e2b977;--hub-muted:#c4cddd;--chapter-shadow:0 12px 32px #0003}
+@media(min-width:900px){#home.ca-hub .ca-home-panel{min-height:calc(100vh - 78px);min-height:calc(100svh - 78px)}}
+#home .hub-hero.ca-home-panel{background:radial-gradient(ellipse at 85% 15%,#efe2cd 0%,#faf8f3 65%)}
+#home .hub-hero>.hub-shell{width:100%;max-width:none;margin:0;padding:0}
+#home .hub-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
+#home.ca-hub .hub-copy h1{color:var(--tx);font-size:clamp(2.65rem,5.4vw,5.8rem)!important;line-height:1.04}
+#home.ca-hub .hub-copy h1 em{color:var(--ac)}
+#home .hub-copy>p{color:var(--mut);font-size:clamp(1.06rem,1.3vw,1.22rem);line-height:1.7}
+#home .hub-tags{color:var(--mut)}
+#home .hub-hero-photo{box-shadow:0 22px 55px #17253625;border:1px solid #d5c5ad}
+#home .hub-btn.primary{background:var(--home-gold);color:#172536!important}
+#home .hub-btn.secondary{color:var(--tx)!important}
+#home .hub-kicker{color:var(--ac);opacity:1;font-size:.78rem}
+#home :is(.hub-heading h2,.ca-platform-intro h2,.hub-activity h2,.hub-academy h2,.ca-home-rank h2){color:var(--tx)!important;font-size:clamp(2.15rem,4vw,4.15rem)!important;line-height:1.08;margin:10px 0 0}
+#home :is(.hub-heading p,.ca-platform-intro p,.hub-activity p,.hub-academy p,.ca-home-rank p,.event-announcement p){color:var(--mut);font-size:clamp(1.02rem,1.22vw,1.16rem);line-height:1.65}
+#home .hub-heading{margin:0}
+#home .ca-platform-intro{margin:0;display:block}
+#home .ca-platform-intro p{margin:12px 0 0}
+#home .ca-platform-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin:0;background:none;border:0;box-shadow:none;overflow:visible}
+#home .ca-platform-quick a{min-height:clamp(110px,13vh,150px);color:var(--tx);background:var(--bg2);border:1px solid var(--ln);box-shadow:var(--chapter-shadow);padding:clamp(16px,2.5vw,34px);gap:clamp(12px,1.7vw,23px)}
+#home .ca-platform-quick a:hover{background:#29394e;border-color:var(--ac)}
+#home .ca-platform-quick .hub-glyph{font-size:clamp(2rem,3.5vw,3.7rem);color:var(--ac)}
+#home .ca-platform-quick b{font-size:clamp(1.05rem,1.55vw,1.45rem);line-height:1.2;margin-bottom:7px}
+#home .ca-platform-quick small{color:var(--mut);font-size:clamp(.84rem,1.12vw,1rem)!important;line-height:1.4}
+#home .ca-platform-quick i{color:var(--ac)}
+#home .ca-home-rank-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end}
+#home .ca-home-rank-intro>.hub-kicker,#home .ca-home-rank-intro>h2,#home .ca-home-rank-intro>p{grid-column:1}
+#home .ca-home-rank-intro>.hub-actions{grid-column:2;grid-row:2/4;justify-content:flex-end;align-self:end}
+#home .ca-home-rank p{max-width:none;margin:12px 0 0}
+#home .ca-rank-link{color:var(--ac);font-size:1rem}
+#home .ca-home-rank-list{width:100%;max-width:none;min-width:0;background:var(--bg2);color:var(--tx);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--chapter-shadow);padding:0 clamp(16px,3vw,48px)}
+#home .ca-home-rank-top{padding:clamp(17px,2vw,27px) 0;border-color:var(--ln)}
+#home .ca-home-rank-top strong{font-size:clamp(1.15rem,1.9vw,1.65rem);font-weight:750}
+#home .ca-home-rank-top small,#home .ca-home-rank-bottom{color:var(--mut);font-size:clamp(.83rem,1.15vw,1rem)}
+#home #home-rank-status{padding:32px 0;font-size:1.05rem}
+#home #home-rank-table{width:100%;margin:0;table-layout:fixed}
+#home #home-rank-table th{padding:15px 0 10px;font-size:.84rem;color:var(--mut)}
+#home #home-rank-table th:first-child{width:18%}
+#home #home-rank-table th:last-child{width:22%}
+#home #home-rank-table td{padding:clamp(12px,1.7vh,22px) 0;border-color:var(--ln);font-size:clamp(1rem,1.65vw,1.45rem)}
+#home #home-rank-table a{color:var(--tx);font-weight:650}
+#home #home-rank-table td:last-child{color:var(--ac);font-weight:750}
+#home #home-rank-table tr[data-rank="1"] td{background:#f8f0e0}
+#home #home-rank-table tr[data-rank="1"] td:first-child{border-radius:10px 0 0 10px}
+#home #home-rank-table tr[data-rank="1"] td:last-child{border-radius:0 10px 10px 0;padding-right:10px}
+#home .ca-rank-number{width:clamp(34px,4vw,48px);height:clamp(34px,4vw,48px);border-radius:11px;background:#f0f2f5;color:var(--mut);font-size:clamp(.95rem,1.35vw,1.18rem);margin-left:8px}
+#home tr[data-rank="1"] .ca-rank-number{background:var(--home-gold);color:#172536}
+#home .ca-home-rank-bottom{padding:18px 0;border-color:var(--ln)}
+#home .ca-home-rank-bottom a{color:var(--ac)}
+#home .hub-feature-grid,#home .hub-resource-grid{gap:clamp(16px,2vw,30px);align-items:stretch}
+#home :is(.hub-feature,.hub-resource-grid>a){color:var(--tx);background:var(--bg2);border:1px solid var(--ln);box-shadow:var(--chapter-shadow)}
+#home :is(.hub-feature h3,.hub-resource-grid h3){color:var(--tx);font-size:clamp(1.35rem,2vw,1.8rem)!important}
+#home :is(.hub-feature p,.hub-resource-grid p){color:var(--mut);font-size:clamp(.98rem,1.16vw,1.09rem)}
 #home :is(.hub-feature b,.hub-resource-grid b){color:var(--ac)}
-#home :is(.hub-feature,.hub-resource-grid>a):hover{border-color:#e2b97788;box-shadow:0 14px 34px #0004}
+#home :is(.hub-feature,.hub-resource-grid>a):hover{border-color:var(--ac);box-shadow:0 14px 34px #0003}
+#home .hub-feature img{aspect-ratio:4/3;max-height:340px;object-fit:cover}
 #home .hub-feature>div,#home .hub-resource-grid>a{padding:clamp(20px,2.2vw,34px)}
-#home .hub-activity .hub-kicker,#home .hub-academy .hub-kicker{color:var(--ac)}
-#home .hub-feed a{background:#fff;color:var(--tx);border:1px solid #e3ddd1;box-shadow:0 5px 18px #17253606}
+#home .hub-resource-grid>a{display:flex;flex-direction:column;min-height:240px;justify-content:flex-start}
+#home .hub-resource-grid>a>span{font-size:clamp(2.8rem,4vw,4.5rem);line-height:1;margin-bottom:15px}
+#home .hub-resource-grid>a>b{margin-top:auto;padding-top:12px}
+#home .ca-home-events .event-announcement{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;margin:0;padding:clamp(22px,3vw,40px);border:1px solid var(--ln);border-radius:16px!important;background:#fff;box-shadow:var(--chapter-shadow);color:var(--tx)}
+#home .event-announcement h2{color:var(--tx);font-size:clamp(1.65rem,2.6vw,2.5rem)!important}
+#home .event-announcement p{max-width:65ch;margin:8px 0 0}
+#home .event-announcement::after{content:none}
+#home .event-announcement .hub-actions{flex:0 0 auto}
+#home .event-announcement .hub-actions>a:not(.hub-btn),#home .hub-academy .hub-actions>a:not(.hub-btn){color:var(--ac)}
+#home .ca-home-events .hub-activity{width:100%;margin:0;padding:0;background:transparent;border:0;border-radius:0!important;color:var(--tx);box-shadow:none;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+#home .hub-feed a{background:var(--bg2);color:var(--tx);border:1px solid var(--ln);box-shadow:var(--chapter-shadow);padding:clamp(15px,1.8vw,26px)}
 #home .hub-feed a:hover{background:#fff9ed;border-color:#c8a66d}
 #home .hub-feed a>span{color:var(--ac)}
 #home .hub-feed a>small{color:var(--mut)}
-#home .hub-academy-art{color:#b18a50;text-shadow:0 10px 30px #b18a5030}
-#home .hub-academy .hub-btn.secondary{color:var(--tx)!important}
-#home .ca-home-rank .hub-kicker,#home .ca-rank-link{color:var(--ac)}
-#home .ca-home-rank-list{background:#1c283b;color:#f7f4ed;border:1px solid #ffffff25;box-shadow:0 8px 28px #0002;padding-inline:clamp(14px,2.3vw,30px)}
-#home .ca-home-rank-top,#home .ca-home-rank-bottom,#home #home-rank-table td{border-color:#ffffff20}
-#home .ca-home-rank-top small,#home .ca-home-rank-bottom,#home #home-rank-table th{color:#c4cddd}
-#home #home-rank-table a{color:#f7f4ed}
-#home #home-rank-table td:last-child,#home .ca-home-rank-bottom a{color:var(--home-gold)}
-#home .ca-rank-number{background:#344157;color:#e3e9f0}
-#home tr[data-rank="1"] .ca-rank-number{background:var(--home-gold);color:#172536}
+#home.ca-hub .hub-academy.ca-home-panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center}
+#home .hub-academy-art{color:#b18a50;text-shadow:0 10px 30px #b18a5030;font-size:clamp(7rem,18vw,17rem)}
 #home :is(.hub-activity,.hub-academy).ca-reveal{opacity:1!important;transform:none!important;transition:none!important}
 #home a:focus-visible,#home button:focus-visible{outline:3px solid var(--ac);outline-offset:4px}
 body[data-page="home"] header,body[data-page="home"] header.is-scrolled{background:rgba(255,255,255,.98);color:#172536;border-bottom-color:#e3ddd1;box-shadow:0 5px 20px #1725360d}
@@ -79,8 +112,10 @@ body[data-page="home"] header.is-scrolled .resources-dropdown a{color:#24354b}
 body[data-page="home"] header.is-scrolled .resources-dropdown :is(a:hover,a:focus-visible,a[aria-current="page"]){color:#704b1e;background:#f6efdf}
 body[data-page="home"] footer.academy-footer{background:#101827}
 @media(max-width:820px){body[data-page="home"] header.is-scrolled .primary-navigation{background:#fff;border-color:#e3ddd1}body[data-page="home"] header.is-scrolled .primary-navigation .resources-dropdown{background:#faf8f3;border-color:#e3ddd1}}
-@media(max-width:700px){#home.ca-hub{--home-gutter:18px;--home-space:44px}#home .hub-hero-grid{grid-template-columns:minmax(0,1fr);gap:28px}#home .ca-platform-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#home .ca-platform-quick a{padding:14px 10px;gap:8px}#home .ca-platform-quick a>span:nth-child(2){min-width:0;overflow-wrap:anywhere}#home .hub-feature-grid,#home .hub-resource-grid{grid-template-columns:1fr}#home .hub-heading{gap:12px}#home .hub-activity,#home .hub-academy{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:380px){#home .ca-platform-quick{grid-template-columns:1fr}}
+
+@media(max-width:899px){#home.ca-hub{--home-gutter:clamp(18px,5vw,42px);--home-space:clamp(45px,8vw,65px)}#home .ca-home-rank-intro{display:block}#home .ca-home-rank-intro>.hub-actions{justify-content:flex-start;margin-top:18px}#home .ca-platform-quick{grid-template-columns:repeat(2,minmax(0,1fr))}#home .ca-home-events .event-announcement{align-items:flex-start;flex-direction:column}#home .hub-feature-grid,#home .hub-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#home .ca-home-events .hub-activity{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#home .hub-hero-grid,#home.ca-hub .hub-academy.ca-home-panel{grid-template-columns:minmax(0,1fr)}#home .hub-heading{gap:12px}#home .hub-feature-grid,#home .hub-resource-grid{grid-template-columns:minmax(0,1fr)}#home .ca-platform-quick{gap:10px}#home .ca-platform-quick a{padding:16px 10px;gap:9px;min-height:104px}#home .ca-platform-quick a>span:nth-child(2){min-width:0;overflow-wrap:anywhere}#home .hub-resource-grid>a{min-height:180px}#home #home-rank-table th:first-child{width:20%}#home #home-rank-table th:last-child{width:24%}#home .ca-rank-number{margin-left:0}#home .ca-home-rank-list{padding-inline:13px}#home .ca-home-rank-top small{font-size:.75rem}}
+@media(max-width:380px){#home .ca-platform-quick{grid-template-columns:1fr}#home .ca-platform-quick a{min-height:85px}}
 @media(prefers-reduced-motion:reduce){#home :is(.hub-btn,.hub-feature,.hub-resource-grid>a,.ca-platform-quick a){transition:none;transform:none}}
 </style>
 </head>
@@ -109,7 +144,7 @@ body[data-page="home"] footer.academy-footer{background:#101827}
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
 <main class="pg ca-hub" id="home">
-<div class="hub-hero">
+<div class="hub-hero ca-home-panel ca-home-light" id="home-welcome">
 <div class="hub-shell hub-hero-grid">
 <div class="hub-copy"><span class="hub-kicker"><i></i> A COMMUNITY BUILT AROUND CHESS</span><h1>64 squares.<br><em>One community.</em></h1><p>Whether you play your first game or your thousandth, there’s a seat for you here. Find opponents, compete, share ideas and enjoy chess together.</p><div class="hub-actions"><a class="hub-btn primary" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join the WhatsApp community <span>↗</span></a><a class="hub-btn secondary" href="puzzles.html?mode=practice">Solve puzzles <span>→</span></a></div><div class="hub-tags"><span>♟ All skill levels</span><span>♜ Online &amp; over the board</span><span>♞ Learn together</span></div></div>
 <div class="hub-hero-photo" id="home-hero-photos" role="group" aria-label="Chess AnyTime community photo slideshow"><img class="is-active" src="images/academy/handshake.webp" width="800" height="600" alt="" fetchpriority="high" srcset="images/academy/handshake-400.webp 400w, images/academy/handshake.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 50vw" decoding="async"><div class="hub-photo-note"><span>BEYOND THE 64 SQUARES</span><strong>Good games. Great company.</strong></div><div class="ca-photo-controls"><button type="button" data-photo-prev aria-label="Previous photograph">←</button><span data-photo-count aria-live="off">1 / 12</span><button type="button" data-photo-next aria-label="Next photograph">→</button><button type="button" data-photo-pause aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button></div></div>
@@ -139,32 +174,31 @@ body[data-page="home"] footer.academy-footer{background:#101827}
 </section>
 -->
 <div class="hub-shell">
-<section class="ca-platform-intro" aria-label="Explore the platform"><div><span class="hub-kicker">YOUR NEXT MOVE</span><h2>Play, practise and connect.</h2><p>Everything you need to enjoy chess, in one place.</p></div></section><div class="hub-quick ca-platform-quick" aria-label="Explore Chess AnyTime">
+<section class="ca-home-panel ca-home-dark ca-home-explore" id="home-explore" aria-label="Explore the platform"><div class="ca-platform-intro"><div><span class="hub-kicker">YOUR NEXT MOVE</span><h2>Play, practise and connect.</h2><p>Everything you need to enjoy chess, in one place.</p></div></div><div class="hub-quick ca-platform-quick" aria-label="Explore Chess AnyTime">
 <a href="events.html"><span class="hub-glyph">♜</span><span><b>Compete</b><small>Tournaments &amp; events</small></span><i>↗</i></a>
 <a href="community.html"><span class="hub-glyph">♞</span><span><b>Connect</b><small>Meetups &amp; practice</small></span><i>↗</i></a>
 <a href="puzzles.html"><span class="hub-glyph">♟</span><span><b>Challenge yourself</b><small>Personalised chess puzzles</small></span><i>↗</i></a>
 <a href="pgn.html"><span class="hub-glyph">♝</span><span><b>PGN Studio</b><small>Replay and analyse games</small></span><i>↗</i></a><a href="puzzle-leaderboard.html"><span class="hub-glyph">♛</span><span><b>Rankings</b><small>Community puzzle XP</small></span><i>↗</i></a><a href="academy.html"><span class="hub-glyph">♔</span><span><b>Learn</b><small>Structured coaching</small></span><i>↗</i></a>
-</div>
-<section class="hub-section ca-home-rank" aria-labelledby="home-rank-title"><div class="ca-home-rank-intro"><span class="hub-kicker">COMMUNITY PUZZLES</span><h2 id="home-rank-title">This week’s<br> sharpest minds.</h2><p>A little practice, every day. Meet the players leading our weekly puzzle rankings.</p><div class="hub-actions"><a class="hub-btn primary" href="puzzles.html?mode=practice">Start solving →</a><a class="ca-rank-link" href="puzzle-leaderboard.html">Full leaderboard ↗</a></div></div><div class="ca-home-rank-list"><div class="ca-home-rank-top"><strong>Weekly top 5</strong><small>Resets Monday · IST</small></div><p id="home-rank-status" role="status" aria-live="polite">Loading rankings…</p><table id="home-rank-table" hidden><caption class="ca-rank-sr">Top five community players by weekly puzzle XP</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">XP</th></tr></thead><tbody id="home-rank-rows"></tbody></table><div class="ca-home-rank-bottom"><span>Practice. Improve. Repeat.</span><a href="puzzle-dashboard.html">My dashboard →</a></div></div></section>
-<section class="event-announcement" aria-labelledby="next-event-title">
-  <div><span class="hub-kicker">COMMUNITY EVENT UPDATES</span><h2 id="next-event-title">Be ready for the next event.</h2><p>No next event date is published here yet. Join our WhatsApp community for confirmed dates, formats and joining details.</p></div>
-  <div class="hub-actions"><a class="hub-btn primary" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Get event updates ↗</a><a href="events.html">Past events</a></div>
-</section>
-<section class="hub-section"><div class="hub-heading"><div><span class="hub-kicker">THE COMMUNITY IN ACTION</span><h2>There’s always a next move.</h2></div><p>From online tournaments to friendly café games, find your way to be part of the chess community.</p></div>
+</div></section>
+<section class="hub-section ca-home-rank ca-home-panel ca-home-light" id="home-leaderboard" aria-labelledby="home-rank-title"><div class="ca-home-rank-intro"><span class="hub-kicker">COMMUNITY PUZZLES</span><h2 id="home-rank-title">This week’s sharpest minds.</h2><p>A little practice, every day. Meet the players leading our weekly puzzle rankings.</p><div class="hub-actions"><a class="hub-btn primary" href="puzzles.html?mode=practice">Start solving →</a><a class="ca-rank-link" href="puzzle-leaderboard.html">Full leaderboard ↗</a></div></div><div class="ca-home-rank-list"><div class="ca-home-rank-top"><strong>Weekly top 5</strong><small>Resets Monday · IST</small></div><p id="home-rank-status" role="status" aria-live="polite">Loading rankings…</p><table id="home-rank-table" hidden><caption class="ca-rank-sr">Top five community players by weekly puzzle XP</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">XP</th></tr></thead><tbody id="home-rank-rows"></tbody></table><div class="ca-home-rank-bottom"><span>Practice. Improve. Repeat.</span><a href="puzzle-dashboard.html">My dashboard →</a></div></div></section>
+<section class="hub-section ca-home-panel ca-home-dark" id="home-community"><div class="hub-heading"><div><span class="hub-kicker">THE COMMUNITY IN ACTION</span><h2>There’s always a next move.</h2></div><p>From online tournaments to friendly café games, find your way to be part of the chess community.</p></div>
 <div class="hub-feature-grid">
 <a class="hub-feature" href="events.html"><img src="images/academy/clock-game.webp" width="600" height="800" alt="Players competing with a chess clock" loading="lazy" srcset="images/academy/clock-game-400.webp 400w, images/academy/clock-game.webp 600w" sizes="(max-width: 680px) calc(100vw - 36px), 33vw" decoding="async"><div><span>PLAY &amp; COMPETE</span><h3>Tournaments</h3><p>Swiss events, practice matches and competitive chess.</p><b>Explore events ↗</b></div></a>
 <a class="hub-feature" href="community.html"><img src="images/academy/park-game.webp" width="800" height="600" alt="Two players enjoying chess outdoors" loading="lazy" srcset="images/academy/park-game-400.webp 400w, images/academy/park-game.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 33vw" decoding="async"><div><span>MEET &amp; CONNECT</span><h3>Over-the-board meetups</h3><p>Play a game, meet someone new and share your love of chess.</p><b>Meet the community ↗</b></div></a>
 <a class="hub-feature" href="community.html"><img src="images/academy/table-game.webp" width="800" height="600" alt="Two players studying a chess position" loading="lazy" srcset="images/academy/table-game-400.webp 400w, images/academy/table-game.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 33vw" decoding="async"><div><span>PRACTISE &amp; SHARE</span><h3>Games and discussions</h3><p>Find practice partners, explore positions and learn from one another.</p><b>Get involved ↗</b></div></a></div></section>
-<section class="hub-section hub-activity"><div><span class="hub-kicker">FROM THE EVENT ARCHIVE</span><h2>Chess brings us together.</h2><p>Explore past events and get involved in the next one. Event announcements are shared in our WhatsApp community.</p><a class="hub-btn primary" href="events.html">View events &amp; results ↗</a></div><div class="hub-feed">
+<section class="ca-home-panel ca-home-light ca-home-events" id="home-events" aria-label="Community events"><section class="event-announcement" aria-labelledby="next-event-title">
+  <div><span class="hub-kicker">COMMUNITY EVENT UPDATES</span><h2 id="next-event-title">Be ready for the next event.</h2><p>No next event date is published here yet. Join our WhatsApp community for confirmed dates, formats and joining details.</p></div>
+  <div class="hub-actions"><a class="hub-btn primary" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Get event updates ↗</a><a href="events.html">Past events</a></div>
+</section><section class="hub-section hub-activity"><div><span class="hub-kicker">FROM THE EVENT ARCHIVE</span><h2>Chess brings us together.</h2><p>Explore past events and get involved in the next one. Event announcements are shared in our WhatsApp community.</p><a class="hub-btn primary" href="events.html">View events &amp; results ↗</a></div><div class="hub-feed">
 <a href="events.html"><span>24–26 NOV 2026</span><b>World Championship Swiss series</b><small>Online rapid chess · Event archive</small><i>→</i></a>
 <a href="events.html"><span>SEPT 2026</span><b>Classical practice Swiss</b><small>Community practice · Event archive</small><i>→</i></a>
 <a href="community.html"><span>COMMUNITY</span><b>Meetups &amp; friendly games</b><small>Photos and shared memories</small><i>→</i></a>
-</div></section>
-<section class="hub-section"><div class="hub-heading"><div><span class="hub-kicker">OPEN TO EVERYONE</span><h2>Your chess toolbox.</h2></div><p>Explore chess at your own pace, whether or not you take lessons with us.</p></div><div class="hub-resource-grid">
+</div></section></section>
+<section class="hub-section ca-home-panel ca-home-dark" id="home-resources"><div class="hub-heading"><div><span class="hub-kicker">OPEN TO EVERYONE</span><h2>Your chess toolbox.</h2></div><p>Explore chess at your own pace, whether or not you take lessons with us.</p></div><div class="hub-resource-grid">
 <a href="puzzles.html"><span>♞</span><h3>Puzzle Arena</h3><p>Train tactics, earn XP and compete on the leaderboard.</p><b>Solve a puzzle →</b></a>
 <a href="blog.html"><span>✦</span><h3>Chess articles</h3><p>Explore strategies, ideas and stories about the game.</p><b>Read the blog →</b></a>
 <a href="videos.html"><span>▷</span><h3>Video library</h3><p>Discover free chess videos and learning resources.</p><b>Watch &amp; learn →</b></a></div></section>
-<section class="hub-section hub-academy"><div><span class="hub-kicker">ONE PART OF THE COMMUNITY</span><h2>Chess AnyTime Academy</h2><p>Want structured guidance? Our academy offers personalised coaching, game analysis and a four-level curriculum. Explore the learning path whenever you are ready.</p><div class="hub-actions"><a class="hub-btn primary" href="academy.html#coach-profile">Meet the coach →</a><a class="hub-btn secondary" href="curriculum.html">View curriculum</a><a href="academy.html#academy-faq">Read the FAQ</a></div></div><div class="hub-academy-art" aria-hidden="true">♞<span>LEARN · PRACTISE · PROGRESS</span></div></section>
+<section class="hub-section hub-academy ca-home-panel ca-home-light" id="home-academy"><div><span class="hub-kicker">ONE PART OF THE COMMUNITY</span><h2>Chess AnyTime Academy</h2><p>Want structured guidance? Our academy offers personalised coaching, game analysis and a four-level curriculum. Explore the learning path whenever you are ready.</p><div class="hub-actions"><a class="hub-btn primary" href="academy.html#coach-profile">Meet the coach →</a><a class="hub-btn secondary" href="curriculum.html">View curriculum</a><a href="academy.html#academy-faq">Read the FAQ</a></div></div><div class="hub-academy-art" aria-hidden="true">♞<span>LEARN · PRACTISE · PROGRESS</span></div></section>
 </div></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
