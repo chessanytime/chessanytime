@@ -3,7 +3,7 @@
   let streak=0, trainingFilter={mode:"adaptive"}, wins=0,losses=0,accountId=null,pendingResult=null,practiceRating=null,recentSolved=new Set();
   const cooldown=30*24*60*60*1000;
   const guestId="__guest__";let appliedDifficulty=0,loginReady=false,prefetching=null;
-  let reconnectTimer=null,reconnectDelay=1500,wantsNext=false,recoveryBusy=false;
+  let reconnectTimer=null,reconnectDelay=1500,wantsNext=false,recoveryBusy=false,nextBusy=false;
   const conn=()=>window.caPuzzleConnection;
   function clearReconnect(){clearTimeout(reconnectTimer);reconnectTimer=null;}
   function scheduleReconnect(){clearReconnect();if(navigator.onLine===false||document.hidden)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;void reconnect();},reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2);}
@@ -12,7 +12,7 @@
   async function reconnect(){if(!loginReady||recoveryBusy||loading||document.hidden||navigator.onLine===false)return;recoveryBusy=true;try{if(!library)await begin();if(wantsNext&&library&&pendingResult)await requestNext();else if(library)await reconnectOnline();}finally{recoveryBusy=false;if(wantsNext&&pendingResult&&navigator.onLine!==false)scheduleReconnect();}}
   addEventListener("offline",()=>{saveState();clearReconnect();conn()?.report("library","reconnecting");});
   addEventListener("online",()=>{reconnectDelay=1500;conn()?.report("library","reconnecting");void reconnectOnline();});
-  async function reconnectOnline(){if(!loginReady)return; if(library&&!wantsNext&&!loading){const token=operation;try{if(await refreshSelection(token)){if(token!==operation)return;connected();void prefetch(token);}}catch(error){if(token===operation){if(!networkFailure(error))message(error.message,true);}}}else void reconnect();}
+  async function reconnectOnline(){if(!loginReady)return; if(library&&!wantsNext&&!loading){const token=operation;try{if(!signedIn()){const response=await fetch("header-logo-favicon.svg",{cache:"no-store",signal:AbortSignal.timeout(9000)});if(!response.ok){const error=Error("Connection check failed ("+response.status+")");error.status=response.status;throw error;}}if(await refreshSelection(token)){if(token!==operation)return;connected();void prefetch(token);}}catch(error){if(token===operation){if(!networkFailure(error)){conn()?.report("library","online");message(error.message,true);}}}}else void reconnect();}
   const guestRange=()=>appliedDifficulty<0?[1000,1300]:appliedDifficulty>0?[1600,1900]:[1300,1600];
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
@@ -110,7 +110,6 @@
   }
   async function begin(){
     if(library||loading||mode!=="practice")return;
-    if(navigator.onLine===false){conn()?.report("library","reconnecting");if(!active)placeholder("Offline. Waiting for connection…");return;}
     conn()?.report("library","connecting");
     loading=true;element("practice-difficulty").disabled=true;const token=++operation;
     if(accountId!==identity()){wins=0;losses=0;streak=0;seen.clear();recentSolved.clear();accountId=identity();practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;appliedDifficulty=signedIn()?0:-300;element("practice-difficulty").value=String(appliedDifficulty);}
@@ -122,6 +121,7 @@
     const currentLibrary=new PuzzleLibrary();library=currentLibrary;
     try{
       if(saved)activate(saved.puzzle,saved);
+      if(navigator.onLine===false)throw new TypeError("Network offline");
       // Library download and authenticated history check are independent: run both at once.
       const [manifest,ready]=await Promise.all([currentLibrary.open(),refreshSelection(token)]);currentLibrary.filter={...trainingFilter};
       if(token!==operation||!ready)return;
@@ -141,7 +141,7 @@
     }catch(error){
       if(token!==operation||error.name==="AbortError")return;
       currentLibrary.close();library=null;
-      if(networkFailure(error)){if(!active)placeholder("Waiting for connection…");}else{message(error.message,true);element("practice-retry").hidden=false;if(!active)placeholder("Puzzle loading stopped. Try again below.");}
+      if(networkFailure(error)){if(!active)placeholder("Waiting for connection…");}else{wantsNext=false;conn()?.report("library","online");message(error.message,true);element("practice-retry").hidden=false;if(!active)placeholder("Puzzle loading stopped. Try again below.");}
     }finally{if(token===operation){loading=false;element("practice-difficulty").disabled=false;}}
   }
   function stop(){
@@ -187,9 +187,10 @@
   });
   element("practice-giveup").addEventListener("click",()=>{if(active&&!done)giveUpPuzzle()});
   async function requestNext(){
-    if(loading||!pendingResult)return;
+    if(loading||nextBusy||!pendingResult)return;
     wantsNext=true;const token=operation;
     if(navigator.onLine===false){conn()?.report("library","reconnecting");message("Offline. Next puzzle will load when connected.");return;}
+    nextBusy=true;try{
     element("practice-next").disabled=true;
     const synced=await window.caPuzzleTracking?.flush();
     if(token!==operation)return;
@@ -197,6 +198,7 @@
     if(!library)await begin();
     if(!library){element("practice-next").disabled=false;scheduleReconnect();return;}
     await advance(operation);
+    }finally{nextBusy=false;}
   }
   element("practice-next").addEventListener("click",()=>void requestNext());
   document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel();saveState()}});
@@ -209,7 +211,7 @@
   });
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){saveState();return;}
-    if(!library||wantsNext)void reconnect();else if(active&&!done&&library?.manifest)void prefetch(operation);
+    if(!library||wantsNext||reconnectTimer!==null)void reconnect();else if(active&&!done&&library?.manifest)void prefetch(operation);
   });
   addEventListener("pagehide",()=>saveState());
   addEventListener("pageshow",event=>{if(event.persisted&&active&&!done&&library?.manifest)void prefetch(operation);});
