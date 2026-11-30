@@ -101,18 +101,48 @@ function giveUpPuzzle(){
  const el=document.getElementById('puzzle-solution');if(el){el.textContent='Remaining solution: '+san.join(' ');el.hidden=false}
  finishPuzzle(false);
 }
+// Place the choice on the destination file, extending inward from the promotion rank.
+function positionPromotionChooser(dialog,to){
+ const board=document.getElementById('bd'),square=board?.querySelector('.sq[data-s="'+to+'"]');
+ if(!square)return false;
+ const rect=square.getBoundingClientRect(),bounds=board.getBoundingClientRect(),size=rect.width;
+ const fromBottom=rect.top>bounds.top+bounds.height/2;
+ dialog.style.setProperty('--promotion-size',size+'px');
+ dialog.style.left=rect.left+'px';
+ dialog.style.top=(fromBottom?rect.bottom-size*4:rect.top)+'px';
+ dialog.classList.toggle('from-bottom',fromBottom);
+ return size>0;
+}
 function requestPromotion(from,to,moves){
  const dialog=document.getElementById('promotion-dialog');
  if(!dialog){say('Promotion required','no','This board is missing its promotion control.');return}
- const generation=puzzleGeneration;
- dialog.querySelectorAll('[data-promotion]').forEach(button=>{
-  button.disabled=!moves.some(move=>move.promotion===button.dataset.promotion);
+ if(dialog.open)return;
+ const generation=puzzleGeneration,color=moves[0]?.color||cur?.side0||g.turn();
+ if(!positionPromotionChooser(dialog,to))return;
+ dialog.dataset.destination=to;
+ const names={q:'Queen',n:'Knight',r:'Rook',b:'Bishop'};
+ for(const button of dialog.querySelectorAll('[data-promotion]')){
+  const piece=button.dataset.promotion;
+  button.disabled=!moves.some(move=>move.promotion===piece);
+  const image=document.createElement('img');image.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+color+piece.toUpperCase()+'.svg';image.alt='';image.draggable=false;
+  button.replaceChildren(image);button.setAttribute('aria-label','Promote to '+names[piece]);button.title=names[piece];
   button.onclick=()=>{
    dialog.close();
-   if(generation===puzzleGeneration)play(from,to,button.dataset.promotion);
+   if(generation===puzzleGeneration)play(from,to,piece);
   };
- });
+ }
  dialog.showModal();
+}
+const promotionDialog=document.getElementById('promotion-dialog');
+if(promotionDialog){
+ promotionDialog.addEventListener('click',event=>{
+  if(event.target!==promotionDialog)return;
+  const rect=promotionDialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>=rect.right||event.clientY<rect.top||event.clientY>=rect.bottom)promotionDialog.close();
+ });
+ const reposition=()=>{if(promotionDialog.open&&!positionPromotionChooser(promotionDialog,promotionDialog.dataset.destination))promotionDialog.close();};
+ addEventListener('resize',reposition);
+ addEventListener('scroll',reposition,{capture:true,passive:true});
 }
 function play(from,to,promotion){
  if(puzzleCanPremove()){puzzleQueuePremove(from,to,promotion);return;}
@@ -176,4 +206,4 @@ function say(text,className,message){
 document.getElementById('bh')?.addEventListener('click',showPuzzleHint);
 document.getElementById('daily-giveup')?.addEventListener('click',giveUpPuzzle);
 document.getElementById('daily-load')?.addEventListener('click',loadDaily);
-document.getElementById('promotion-close')?.addEventListener('click',()=>document.getElementById('promotion-dialog').close());
+

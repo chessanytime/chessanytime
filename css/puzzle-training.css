@@ -46,3 +46,13 @@
 #puzzles .practice-login-cta .btn{display:block;text-align:center;width:100%;box-sizing:border-box}
 #puzzles .practice-difficulty{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.83rem;margin:10px 0}
 #puzzles .practice-difficulty select{min-height:36px;min-width:120px;padding:6px 10px;background:#eef1f5;color:#20364f;border:1px solid #d6dfe7}
+
+/* On-board promotion: destination square first, then three squares inward. */
+body dialog.ca-board-promotion{position:fixed!important;inset:auto;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;width:var(--promotion-size)!important;height:calc(4 * var(--promotion-size))!important;max-width:none!important;max-height:none!important;overflow:visible!important;background:transparent!important;box-shadow:0 3px 14px #0006;z-index:1000}
+body dialog.ca-board-promotion::backdrop{background:transparent!important}
+body dialog.ca-board-promotion .promotion-options{display:flex;flex-direction:column;gap:0;margin:0;padding:0}
+body dialog.ca-board-promotion.from-bottom .promotion-options{flex-direction:column-reverse}
+body dialog.ca-board-promotion .promotion-options button{box-sizing:border-box;display:grid;place-items:center;flex:none;width:var(--promotion-size)!important;height:var(--promotion-size)!important;min-height:0!important;min-width:0!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:radial-gradient(ellipse at center,#fff 0%,#eee 65%,#d6d6d6 100%)!important;cursor:pointer;outline:none}
+body dialog.ca-board-promotion .promotion-options button img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+body dialog.ca-board-promotion .promotion-options button:hover,body dialog.ca-board-promotion .promotion-options button:focus-visible{background:#b3ce9b!important;box-shadow:inset 0 0 0 2px #658b4a}
+body dialog.ca-board-promotion .promotion-options button:disabled{opacity:.45}

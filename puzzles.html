@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Figtree:wght@400;500;600&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/chess-experience.css?v=8">
-<link rel="stylesheet" href="css/puzzle-training.css?v=11">
+<link rel="stylesheet" href="css/puzzle-training.css?v=12">
 <link rel="icon" type="image/svg+xml" href="header-logo-favicon.svg"><link rel="apple-touch-icon" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238"><link rel="stylesheet" href="css/site-layout.css">
 
 <script src="js/vendor/chess.min.js"></script>
@@ -43,7 +43,7 @@
 </nav></div></header>
 <main class="pg" id="puzzles"><div class="w"><div class="ca-arena-header"><h1>Puzzle Arena</h1><span id="ca-library-label" role="status" hidden></span></div><div class="pz" id="ca-workspace">
 <div class="puzzle-board-panel"><div class="board-frame ca-resizable-board"><div id="bd" aria-label="Chess board"></div><button type="button" class="ca-board-resize" aria-label="Resize chessboard" title="Drag to resize board"></button></div><div class="board-drawing-tools" role="group" aria-label="Board drawing tools"><button type="button" data-board-draw-mode aria-pressed="false">Draw: off</button><span class="board-brushes" role="group" aria-label="Drawing colour"><button type="button" data-board-brush="g" aria-label="Green" title="Green" aria-pressed="true"></button><button type="button" data-board-brush="r" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" data-board-brush="b" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" data-board-brush="y" aria-label="Yellow" title="Yellow" aria-pressed="false"></button></span><button type="button" data-board-clear-marks>Clear marks</button><button type="button" data-board-sound aria-pressed="true">Sound: on</button></div>
-<dialog id="promotion-dialog" class="promotion-dialog"><h3>Promote your pawn</h3><div class="promotion-options"><button type="button" data-promotion="q">Queen</button><button type="button" data-promotion="r">Rook</button><button type="button" data-promotion="b">Bishop</button><button type="button" data-promotion="n">Knight</button></div><button type="button" id="promotion-close">Cancel</button></dialog></div>
+<dialog id="promotion-dialog" class="promotion-dialog ca-board-promotion" aria-label="Choose a promotion piece"><div class="promotion-options"><button type="button" data-promotion="q" aria-label="Promote to Queen">Queen</button><button type="button" data-promotion="n" aria-label="Promote to Knight">Knight</button><button type="button" data-promotion="r" aria-label="Promote to Rook">Rook</button><button type="button" data-promotion="b" aria-label="Promote to Bishop">Bishop</button></div></dialog></div>
 <aside class="side" aria-labelledby="puzzle-title"><h2 class="ca-visually-hidden" id="puzzle-title">Find the best move</h2><p class="ca-visually-hidden" id="puzzle-intro"></p>
 
 <p id="lichess-login-message" class="training-message" role="status" aria-live="polite"></p>
@@ -84,7 +84,7 @@
 <script src="js/navigation.js?v=3"></script>
 <script src="js/header.js?v=2"></script>
 <script src="js/puzzle-data.js"></script>
-<script src="js/board-sound.js?v=4"></script><script src="js/puzzles.js?v=11"></script>
+<script src="js/board-sound.js?v=4"></script><script src="js/puzzles.js?v=12"></script>
 <script src="js/chessboard-v5.js?v=15"></script>
 <script src="js/lichess-login.js?v=4"></script>
 <script src="js/puzzle-library.js?v=19"></script>
