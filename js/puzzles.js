@@ -17,6 +17,7 @@ function cancelPuzzle(){
  $('#bd').replaceChildren();
 }
 function startPuzzle(resume=false){
+ window.caPuzzleLayout?.reset();
  puzzleClearPremove();
  window.caPuzzleTracking?.start(cur,resume);
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
@@ -203,6 +204,7 @@ function showPuzzleHint(){
 function puzzleCheckpoint(){if(cur?.practice&&!window.pgnStudy)document.dispatchEvent(new CustomEvent('ca-puzzle-checkpoint'));}
 function say(text,className,message){
  $('#st').textContent=text;$('#st').className=className;$('#mt').textContent=message;
+ window.caPuzzleLayout?.render();
  const icon=document.getElementById('ca-turn-piece');if(icon){const side=cur?.side0||'w';icon.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+side+'K.svg';}
 }
 document.getElementById('bh')?.addEventListener('click',showPuzzleHint);
