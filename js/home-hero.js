@@ -16,7 +16,7 @@
       current.classList.remove("is-active");next.classList.add("is-active");
       [current,next]=[next,current];index=(index+1)%photos.length;
       prepare();
-    },2000);
+    },4000);
   }
   function prepare(){
     clearTimeout(prepareTimer);

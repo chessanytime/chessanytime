@@ -220,6 +220,10 @@
       say("Next move: "+move.san,"","The arrow shows the move from this PGN.");draw();
     }
   };
+  element("pgn-paste-import").addEventListener("click",()=>{const text=element("pgn-paste-text").value.trim();if(!text){status("Paste PGN notation first.");return;}status("Importing pasted PGN…");worker.postMessage({type:"import",files:[new File([text],"Pasted games.pgn",{type:"application/x-chess-pgn"})]});element("pgn-paste-text").value="";});
+  element("pgn-first").addEventListener("click",()=>{if(active)seek(0,false)});
+  element("pgn-last").addEventListener("click",()=>{if(active)seek(active.moves.length,false)});
+  element("pgn-lichess-analysis").addEventListener("click",()=>{const fen=window.pgnStudy.getFen();window.open("https://lichess.org/analysis/standard/"+encodeURI(fen.replace(/ /g,"_")),"_blank","noopener,noreferrer")});
   element("pgn-files").addEventListener("change",event=>{
     const files=[...event.target.files];
     if(!files.length)return;

@@ -23,7 +23,7 @@ function enqueue(a,body,after){
 }
 function abandon(){const a=current;if(a&&!a.finished){a.finished=true;enqueue(a,{action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:"abandon"});}current=null;}
 function start(p){
- abandon();const token=session(),id=identity();if(!token||!id||!p?.id){status("Guest practice · log in to earn XP");return}
+ abandon();if(p?.unranked){status("Focused training · 0 XP");return;}const token=session(),id=identity();if(!token||!id||!p?.id){status("Guest practice · log in to earn XP");return}
  const a={id:crypto.randomUUID(),token,user:id,finished:false,error:false};current=a;status("Connecting puzzle to your account…");
  enqueue(a,{action:"start",attempt_id:a.id,puzzle_id:p.id,mode:p.daily?"daily":"practice",chunk:p.chunk,fen:p.fen},()=>{if(current===a)status("Ranked puzzle · 100 XP available");});
 }

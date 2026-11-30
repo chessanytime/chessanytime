@@ -1,0 +1,30 @@
+/* Chess AnyTime platform refresh: page-scoped, board engine unchanged. */
+.ca-platform-intro,.ca-arena-header,.ca-event-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:clamp(20px,3vw,40px) 0 14px}
+.ca-platform-intro h2,.ca-arena-header h1,.ca-event-toolbar h2{font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.12;margin:6px 0}
+.ca-platform-intro p,.ca-arena-header p{margin:6px 0;color:var(--mut)}
+.ca-platform-stat{padding:14px 22px;border:1px solid var(--ln);border-radius:16px;background:var(--bg2);min-width:170px}
+.ca-platform-stat strong,.ca-platform-stat span{display:block}.ca-platform-stat strong{font-size:1.8rem;color:var(--ac)}.ca-platform-stat span{font-size:.85rem;color:var(--mut)}
+#home .ca-platform-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:transparent;border:0;overflow:visible;margin:0 0 24px}
+#home .ca-platform-quick a{border:1px solid var(--ln);border-radius:14px;background:var(--bg2);padding:clamp(14px,2vw,24px);transition:transform .18s,background .18s}
+#home .ca-platform-quick a:hover{transform:translateY(-2px);background:#e9b77f20}
+#home .hub-hero-grid{align-items:center}#home .hub-hero-photo{border-radius:20px!important;overflow:hidden}#home .hub-copy>p{font-size:clamp(1rem,1.25vw,1.15rem)}
+.ca-arena-header{margin:12px 0 20px}.ca-arena-links,.ca-community-nav{display:flex;gap:8px;flex-wrap:wrap}
+.ca-arena-links a,.ca-community-nav a{padding:10px 14px;border:1px solid var(--ln);border-radius:10px;text-decoration:none;font-weight:600;font-size:.9rem;color:inherit}
+#puzzles .pz{align-items:start;gap:clamp(16px,2vw,30px)}#puzzles .side{border:1px solid var(--ln);border-radius:18px;padding:clamp(14px,2vw,24px)}
+#puzzles .practice-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#puzzles .practice-summary>div{min-width:0;padding:10px;background:var(--bg2);border-color:var(--ln)}
+#puzzles .practice-summary span,#puzzles .practice-summary strong{color:inherit;overflow-wrap:anywhere}
+.ca-training-filter{display:grid;gap:7px;margin:12px 0 16px;padding:14px;border:1px solid var(--ln);border-radius:13px;background:var(--bg2)}
+.ca-training-filter label{font-size:.82rem;font-weight:700}.ca-training-filter select,.ca-event-toolbar select{min-width:0;max-width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:inherit;font:inherit;font-size:.88rem}
+.ca-training-filter small{font-size:.78rem;line-height:1.5;color:var(--mut)}
+#puzzles .ca-training-filter .btn{width:100%;margin:4px 0}
+.ca-community-nav{margin:20px 0}.ca-community-nav a:hover,.ca-arena-links a:hover{border-color:var(--ac)}
+#community .community-intro{border-radius:22px;padding:clamp(18px,3vw,44px)}#community .community-album{scroll-margin-top:110px}
+#community .album-grid figure,#tournaments .event-photos figure{border-radius:14px;overflow:hidden}
+#tournaments .event-announcement{border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,3vw,30px)}
+#tournaments .hub-event-grid article{border-radius:16px;padding:clamp(16px,2vw,25px)}#tournaments .hub-event-grid article[hidden]{display:none!important}
+.ca-event-toolbar label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+#pgn #pgn-paste-text{display:block;box-sizing:border-box;width:100%;resize:vertical;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:inherit;font:inherit;margin:6px 0}
+#pgn #pgn-paste-import{margin:6px 0;width:100%}#pgn .pgn-toolbar{flex-wrap:wrap}
+@media(max-width:700px){.ca-platform-intro,.ca-arena-header,.ca-event-toolbar{align-items:flex-start;flex-direction:column;gap:12px}.ca-platform-stat{width:100%;box-sizing:border-box}#home .ca-platform-quick{grid-template-columns:repeat(2,minmax(0,1fr))}#home .ca-platform-quick a{gap:8px;padding:12px 9px}#puzzles .side{padding:14px}.ca-arena-header h1{font-size:1.8rem}}
+@media(prefers-reduced-motion:reduce){#home .ca-platform-quick a{transition:none}}
