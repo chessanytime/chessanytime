@@ -11,6 +11,19 @@
 <link rel="icon" type="image/svg+xml" href="header-logo-favicon.svg"><link rel="apple-touch-icon" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238"><link rel="stylesheet" href="css/site-layout.css">
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
+<style>
+#about .ca-academy-coaches{margin-top:clamp(40px,6vw,84px);scroll-margin-top:90px}
+#about .ca-academy-coaches>h2{font-family:'Bricolage Grotesque',Figtree,sans-serif;font-size:clamp(2rem,3.5vw,3.4rem);margin:10px 0 24px}
+#about .ca-coach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);align-items:stretch}
+#about .ca-coach-grid .coach-profile{margin:0;display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:clamp(18px,2.5vw,32px);min-width:0}
+#about .ca-coach-grid .coach-avatar{width:82px;height:82px;font-size:3rem}
+#about .ca-coach-grid .coach-profile>div:last-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#about .ca-coach-grid h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;font-size:clamp(1.5rem,2.2vw,2rem);margin:10px 0}
+#about .ca-coach-grid .hub-actions{margin-top:auto;padding-top:14px}
+#about .ca-coach-grid .hub-btn{font-size:.9rem}
+@media(max-width:1000px){#about .ca-coach-grid{grid-template-columns:1fr}#about .ca-coach-grid .coach-profile{display:grid;grid-template-columns:82px minmax(0,1fr)}}
+@media(max-width:520px){#about .ca-coach-grid .coach-profile{display:flex}#about .ca-coach-grid .coach-avatar{width:64px;height:64px;font-size:2.4rem}}
+</style>
 </head>
 <body id="top" data-page="about">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -36,7 +49,7 @@
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
 <main class="pg" id="about"><div class="w"><div class="hub-page-intro academy-overview">
-  <div class="academy-overview-copy"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h1>Grow your game with guidance.</h1><p>Our academy is the structured learning arm of Chess AnyTime. Coach Shubham works with players rated below 2100 using positions from their own games.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="curriculum.html">Explore the curriculum</a></div></div>
+  <div class="academy-overview-copy"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h1>Grow your game with guidance.</h1><p>Our academy is the structured learning arm of Chess AnyTime. Explore personalised coaching, game analysis and a structured learning path.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="curriculum.html">Explore the curriculum</a></div></div>
   <section class="academy-benefits" id="chess-benefits" aria-labelledby="academy-benefits-title">
     <div class="academy-benefits-heading"><h2 id="academy-benefits-title">Beyond the board</h2><span class="academy-benefit-counter" id="academy-benefit-counter">01 / 06</span></div>
     <div class="academy-benefit-detail" id="academy-benefit-detail" role="status" aria-live="polite" aria-atomic="true"><span class="academy-benefit-symbol" id="academy-benefit-symbol" aria-hidden="true">♞</span><h3 id="academy-benefit-title">Sharper memory</h3><p id="academy-benefit-description">Remember piece patterns, tactical ideas and details from positions you have seen before.</p></div>
@@ -51,13 +64,6 @@
     <button type="button" class="academy-benefit-playback" id="academy-benefit-playback" hidden>Pause rotation</button>
   </section>
 </div><div class="grid"><div class="card"><h3>Personalised lessons</h3><p class="m">One-to-one lessons at your level.</p></div><div class="card"><h3>Game analysis</h3><p class="m">Find the turning point in your last game.</p></div><div class="card"><h3>Endgames and strategy</h3><p class="m">Practise finishes you can use in a game.</p></div></div>
-<section class="coach-profile" id="coach-profile" aria-labelledby="coach-profile-title">
-  <div class="coach-avatar" aria-hidden="true">♞</div>
-  <div><span class="hub-kicker">PERSONALISED CHESS GUIDANCE</span><h2 id="coach-profile-title">Meet Coach Shubham</h2><p>Coach Shubham works with players rated below 2100 through one-to-one lessons and analysis of their own games. The focus is on understanding turning points, practising tactics and building practical endgame and strategy skills.</p>
-    <div class="coach-focus" aria-label="Coaching focus"><span>Your own games</span><span>Tactics &amp; calculation</span><span>Endgames &amp; strategy</span><span>Four learning levels</span></div>
-    <div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div>
-  </div>
-</section>
 <section class="academy-faq" id="academy-faq" aria-labelledby="academy-faq-title">
   <h2 id="academy-faq-title">Before you join</h2><p>A few practical answers about coaching and the community.</p>
   <details><summary>Which level should I choose?</summary><p>The curriculum has Beginner, Intermediate, Advanced 1 and Advanced 2 levels. Ask the academy team to help choose a suitable starting point based on your current experience. See the <a href="curriculum.html">course curriculum</a> for each level's learning objectives.</p></details>
@@ -68,7 +74,13 @@
 </section>
 </div>
 
-<div class="w"><div class="band"><div><h3>Explore the learning path</h3><p>Four levels, structured lessons and practice.</p></div><a class="btn" href="curriculum.html">View curriculum</a></div></div></main>
+<div class="w"><div class="band"><div><h3>Explore the learning path</h3><p>Four levels, structured lessons and practice.</p></div><a class="btn" href="curriculum.html">View curriculum</a></div></div><section class="w ca-academy-coaches" id="coach-profile" aria-labelledby="coach-profile-title"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h2 id="coach-profile-title">Meet our coaches</h2><div class="ca-coach-grid"><article class="coach-profile" aria-labelledby="coach-profile-shubham">
+  <div class="coach-avatar" aria-hidden="true">♞</div>
+  <div><span class="hub-kicker">PERSONALISED CHESS GUIDANCE</span><h3 id="coach-profile-shubham">Coach Shubham</h3><p>Coach Shubham works with players rated below 2100 through one-to-one lessons and analysis of their own games. The focus is on understanding turning points, practising tactics and building practical endgame and strategy skills.</p>
+    <div class="coach-focus" aria-label="Coaching focus"><span>Your own games</span><span>Tactics &amp; calculation</span><span>Endgames &amp; strategy</span><span>Four learning levels</span></div>
+    <div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div>
+  </div>
+</article><article class="coach-profile" aria-labelledby="coach-profile-akash"><div class="coach-avatar" aria-hidden="true">♞</div><div><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h3 id="coach-profile-akash">Coach Akash</h3><p>Coach profile details coming soon.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div></div></article><article class="coach-profile" aria-labelledby="coach-profile-vijay"><div class="coach-avatar" aria-hidden="true">♞</div><div><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h3 id="coach-profile-vijay">Coach Vijay</h3><p>Coach profile details coming soon.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div></div></article></div></section></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
