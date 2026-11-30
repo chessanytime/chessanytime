@@ -41,7 +41,7 @@ async function lichessRequest(path, options = {}, token = lichessToken) {
     signal: options.signal || AbortSignal.timeout(30000)
   });
   if (!response.ok) {
-    if (response.status === 401 && token === lichessToken) {
+    if (response.status === 401 && path === "/api/account" && token && token === lichessToken) {
       clearLichessSession();
       updateLichessView();
       lichessMessage("lichess-login-message", "Your Lichess session has expired. Please log in again.", true);
@@ -280,7 +280,7 @@ async function finishLichessLogin() {
       throw new Error("Lichess returned an incomplete profile. Please try again.");
     }
     me = account;
-    saveLichessSession();
+    saveLichessSession(Number.isFinite(authorization.expires_in)&&authorization.expires_in>0?Date.now()+authorization.expires_in*1000:null);
     renderLichessProfile();
     updateLichessView();
     lichessMessage("lichess-login-message", "");
@@ -308,32 +308,42 @@ async function finishLichessLogin() {
 document.getElementById("lichess-login")?.addEventListener("click", startLichessLogin);
 document.getElementById("lichess-logout")?.addEventListener("click", logoutLichess);
 document.getElementById("lichess-refresh")?.addEventListener("click", loadLichessGames);
-function saveLichessSession(){
-  sessionStorage.setItem(LICHESS_SESSION_KEY,JSON.stringify({token:lichessToken,expiresAt:Date.now()+8*60*60*1000}));
+function saveLichessSession(providerExpiresAt=null){
+  sessionStorage.setItem(LICHESS_SESSION_KEY,JSON.stringify({token:lichessToken,providerExpiresAt,verifiedAt:Date.now()}));
   sessionStorage.setItem(LICHESS_ACCOUNT_KEY,JSON.stringify({id:me.id,username:me.username,perfs:me.perfs}));
 }
-async function restoreLichessSession(){
-  try{
-    const session=JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||"null");
-    if(!session||typeof session.token!=="string"||!session.token||!Number.isFinite(session.expiresAt)||session.expiresAt<=Date.now()){
-      clearLichessSession(true);
-      return;
-    }
-    lichessToken=session.token;
-    const response=await lichessRequest("/api/account",{headers:{Accept:"application/json"}});
-    const account=await response.json();
-    if(typeof account.id!=="string"||!account.id||typeof account.username!=="string"||!account.username){
-      throw new Error("Lichess returned an incomplete account. Please log in again.");
-    }
-    me=account;
-    sessionStorage.setItem(LICHESS_ACCOUNT_KEY,JSON.stringify({id:me.id,username:me.username,perfs:me.perfs}));
-    updateLichessView();
-    renderLichessProfile();
-    if(currentPage==="portal")await loadLichessGames();
-  }catch(error){
-    clearLichessSession(true);
-    lichessMessage("lichess-login-message",error.message,true);
+let restoringLichess=null;
+function restoreLichessSession(){
+ if(restoringLichess)return restoringLichess;
+ restoringLichess=restoreAccount().finally(()=>{restoringLichess=null;});
+ return restoringLichess;
+}
+async function restoreAccount(){
+ let savedToken=null;
+ try{
+  const session=JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||"null");
+  if(!session||typeof session.token!=="string"||!session.token||(Number.isFinite(session.providerExpiresAt)&&session.providerExpiresAt<=Date.now())){
+   clearLichessSession(true);return;
   }
+  savedToken=session.token;lichessToken=savedToken;
+  const cached=JSON.parse(sessionStorage.getItem(LICHESS_ACCOUNT_KEY)||"null");
+  const valid=cached&&typeof cached.id==="string"&&cached.id&&typeof cached.username==="string"&&cached.username;
+  if(valid)me=cached;
+  const fresh=valid&&Number.isFinite(session.verifiedAt)&&Date.now()-session.verifiedAt>=0&&Date.now()-session.verifiedAt<300000;
+  if(fresh&&currentPage!=="portal"){updateLichessView();return;}
+  const response=await lichessRequest("/api/account",{headers:{Accept:"application/json"}},savedToken);
+  const account=await response.json();
+  if(lichessToken!==savedToken)return;
+  if(typeof account.id!=="string"||!account.id||typeof account.username!=="string"||!account.username)throw new Error("Lichess returned an incomplete account. Please retry.");
+  me=account;saveLichessSession(session.providerExpiresAt??null);
+  updateLichessView();renderLichessProfile();
+  if(currentPage==="portal")await loadLichessGames();
+ }catch(error){
+  if(savedToken&&lichessToken===savedToken){
+   if(me){updateLichessView();renderLichessProfile();}
+   lichessMessage("lichess-login-message","Login retained. Could not refresh Lichess data: "+error.message,true);
+  }else if(!savedToken){lichessMessage("lichess-login-message",error.message,true);}
+ }
 }
 const lichessReady=new URLSearchParams(location.search).has("code")||new URLSearchParams(location.search).has("error")?
   finishLichessLogin():restoreLichessSession();

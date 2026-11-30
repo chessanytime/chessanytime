@@ -16,7 +16,7 @@ function renderMe(){
 try{
  const session=JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||'null');
  const account=JSON.parse(sessionStorage.getItem(LICHESS_ACCOUNT_KEY)||'null');
- if(session&&typeof session.token==='string'&&Number.isFinite(session.expiresAt)&&session.expiresAt>Date.now()&&
+ if(session&&typeof session.token==='string'&&(!Number.isFinite(session.providerExpiresAt)||session.providerExpiresAt>Date.now())&&
     account&&typeof account.id==='string'&&account.id&&typeof account.username==='string'&&account.username)me=account;
  else{sessionStorage.removeItem(LICHESS_SESSION_KEY);sessionStorage.removeItem(LICHESS_ACCOUNT_KEY)}
 }catch(error){console.error('Could not restore the tab account:',error)}
