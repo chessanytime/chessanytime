@@ -34,7 +34,7 @@ function event(type,uci){
  else if(type==="hint"&&current===a)status("Hint used · maximum 50 XP");
  });
 }
-window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>pending,profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"})};
+window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>pending,profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
 function td(tr,value){const d=document.createElement("td");d.textContent=String(value??"—");tr.append(d);return d}
 function row(parent){const tr=document.createElement("tr");parent.append(tr);return tr}
 function msg(id,t){if(el(id))el(id).textContent=t}

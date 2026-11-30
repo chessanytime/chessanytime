@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <link rel="stylesheet" href="css/puzzle-tracking.css?v=4">
 <script>if(location.hash==="#ca-puzzle-history"&&!new URLSearchParams(location.search).has("code")&&!new URLSearchParams(location.search).has("error"))location.replace("puzzle-dashboard.html");</script>
-</head>
+<link rel="stylesheet" href="css/performance-report.css?v=1"></head>
 <body id="top" data-page="portal">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
@@ -41,8 +41,8 @@
 <div id="lichess-account-signin" class="dash-signin"><span class="dash-kicker">PLAYER HUB</span><h1>Your chess journey starts here.</h1><p>Connect your Lichess account to explore your ratings, games and progress.</p><a class="dash-primary" href="login.html">Continue with Lichess →</a></div>
 <p id="lichess-login-message" class="lichess-message" role="status" aria-live="polite"></p>
 <div id="lichess-account-content" hidden>
-<section class="dash-hero"><div class="dash-hero-main"><div class="lichess-identity"><span id="lichess-avatar" aria-hidden="true">♞</span><div><span class="dash-kicker">PLAYER DASHBOARD · CONNECTED TO LICHESS</span><h1 id="pw">Your Lichess account</h1><p id="dash-profile-meta">Your chess journey, all in one place.</p></div></div><div class="dash-hero-actions"><a id="lichess-profile" target="_blank" rel="noopener noreferrer">Lichess profile ↗</a><button id="lichess-logout" type="button">Log out</button></div></div><div class="dash-quick"><a href="puzzles.html?mode=practice">♞ <span>Train puzzles</span> →</a><a href="pgn.html">♜ <span>Study games</span> →</a><a href="events.html">♛ <span>Join events</span> →</a></div></section>
-<nav class="dash-nav" aria-label="Dashboard sections"><a href="puzzle-dashboard.html">Puzzle performance</a><a href="#dash-overview">Overview</a><a href="#dash-history">Rating history</a><a href="#dash-performance">Performance</a><a href="#dash-repertoire-section">Repertoire</a><a href="#dash-events">Tournaments</a><a href="#dash-recent">Game archive</a></nav>
+<section class="dash-hero"><div class="dash-hero-main"><div class="lichess-identity"><span id="lichess-avatar" aria-hidden="true">♞</span><div><span class="dash-kicker">PLAYER DASHBOARD · CONNECTED TO LICHESS</span><h1 id="pw">Your Lichess account</h1><p id="dash-profile-meta">Your chess journey, all in one place.</p></div></div><div class="dash-hero-actions"><button type="button" class="ca-report-button" data-performance-report>Download performance report (PDF)</button><a id="lichess-profile" target="_blank" rel="noopener noreferrer">Lichess profile ↗</a><button id="lichess-logout" type="button">Log out</button></div></div><div class="dash-quick"><a href="puzzles.html?mode=practice">♞ <span>Train puzzles</span> →</a><a href="pgn.html">♜ <span>Study games</span> →</a><a href="events.html">♛ <span>Join events</span> →</a></div></section>
+<p data-report-status class="ca-report-status" role="status"></p><nav class="dash-nav" aria-label="Dashboard sections"><a href="puzzle-dashboard.html">Puzzle performance</a><a href="#dash-overview">Overview</a><a href="#dash-history">Rating history</a><a href="#dash-performance">Performance</a><a href="#dash-repertoire-section">Repertoire</a><a href="#dash-events">Tournaments</a><a href="#dash-recent">Game archive</a></nav>
 <section class="dash-panel ca-dashboard-link"><div><span class="dash-kicker">CHESS ANYTIME / TRAINING</span><h2>Puzzle performance</h2><p class="dash-note">Your XP, tactical analysis and puzzle history now have a dedicated home.</p></div><a class="dash-primary" href="puzzle-dashboard.html">Open puzzle dashboard →</a><a class="dash-secondary" href="puzzle-leaderboard.html">Leaderboard ↗</a></section>
 <section id="dash-overview" class="dash-section"><div class="dash-heading"><div><span class="dash-kicker">01 / OVERVIEW</span><h2>Your chess numbers</h2></div><span>Lifetime figures supplied by Lichess</span></div><div id="dash-lifetime" class="dash-metrics"></div><div class="dash-heading dash-subhead"><h3>Ratings by format</h3><span>? = provisional rating</span></div><div id="lichess-ratings" class="dash-ratings"></div></section>
 <section id="dash-history" class="dash-section"><div class="dash-heading"><div><span class="dash-kicker">02 / PROGRESS</span><h2>Rating history</h2></div><div class="dash-filters"><label>Format<select id="dash-history-format" aria-label="Rating history format"></select></label><label>Period<select id="dash-history-period"><option value="90">Last 90 days</option><option value="365">Last year</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label></div></div><div class="dash-panel"><div id="dash-history-stats" class="dash-history-stats"></div><div id="dash-chart" role="region" aria-label="Rating history graph"></div><p id="dash-history-message" class="dash-note" role="status">Rating history loads after your recent games.</p></div></section>
@@ -73,7 +73,7 @@
     </div>
   </div>
 </footer>
-<script src="js/main.js?v=2"></script>
+<script src="js/main.js?v=3"></script>
 <script src="js/navigation.js?v=3"></script>
 <script src="js/header.js"></script>
 <script src="js/player-dashboard.js?v=2"></script><script src="js/lichess-login.js?v=5"></script>
@@ -81,4 +81,4 @@
 <a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
 <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>
 <span>Join WhatsApp</span></a>
-</body></html>
+<script src="js/performance-report.js?v=1"></script></body></html>

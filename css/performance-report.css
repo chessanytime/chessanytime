@@ -1,0 +1,15 @@
+.ca-puzzle-destination .ca-arena-heading h1{color:#f2f5fa!important;font-size:clamp(1.5rem,2.5vw,2.1rem)!important;letter-spacing:-.025em}
+.ca-puzzle-destination .ca-arena-heading .ca-eyebrow,.ca-puzzle-destination .ca-history-status,.ca-puzzle-destination #ca-rank-message{color:#b9c9da!important}
+.ca-puzzle-destination .ca-arena-nav a{color:#dce6f2;border:1px solid #526177}
+.ca-puzzle-destination .ca-arena-nav a[aria-current=page]{background:#e9b77f;color:#15263a;border-color:#e9b77f}
+.ca-puzzle-destination .ca-arena-nav a:hover{background:#e4ebf1;color:#17283c}
+#puzzle-dashboard .ca-perf-hero{padding:20px 24px;gap:16px}
+#puzzle-dashboard .ca-perf-hero h2{font-size:clamp(1.35rem,2vw,1.8rem)!important}
+#puzzle-dashboard .ca-perf-hero p{margin:5px 0 0;font-size:.88rem}
+#puzzle-dashboard .ca-perf-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ca-report-button{border:1px solid #e9b77f!important;background:#e9b77f!important;color:#13263a!important;font:700 .86rem Figtree,sans-serif;padding:10px 14px;cursor:pointer}
+.ca-report-button:disabled{opacity:.65;cursor:wait}
+.ca-report-status{color:#cbd8e6;font-size:.84rem;margin:8px 0}
+.ca-report-status:empty{display:none}
+.ca-puzzle-destination .ca-privacy{color:#435569}
+@media(max-width:700px){#puzzle-dashboard .ca-perf-hero{padding:16px}#puzzle-dashboard .ca-perf-actions{width:100%}.ca-report-button{min-height:40px}}

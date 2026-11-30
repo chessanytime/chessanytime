@@ -8,6 +8,10 @@ function renderMe(){
  link.textContent=me?'My games':'Log in';
  link.setAttribute('aria-label',me?me.username+': view your games':'Log in with Lichess');
  header.replaceChildren(link);
+ const admins=new Set(['chess-anytime','shubham-singh','sahilchauhan','timeisdead']);
+ if(me&&admins.has(String(me.id).toLowerCase())&&document.body.dataset.page!=='community-admin'){
+  const admin=document.createElement('a');admin.href='community-admin.html';admin.textContent='Control Centre';admin.title='Community Control Centre';admin.className='ca-admin-link';header.append(admin);
+ }
 }
 try{
  const session=JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||'null');

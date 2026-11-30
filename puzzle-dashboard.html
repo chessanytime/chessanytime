@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/player-dashboard.css?v=2">
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <link rel="stylesheet" href="css/puzzle-tracking.css?v=4">
-</head>
+<link rel="stylesheet" href="css/performance-report.css?v=1"></head>
 <body id="top" data-page="puzzle-dashboard">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
@@ -36,8 +36,8 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg ca-puzzle-destination" id="puzzle-dashboard"><div class="w"><div class="ca-arena-heading"><div><span class="ca-eyebrow">CHESS ANYTIME / PERSONAL TRAINING</span><h1>My puzzle dashboard<span class="ca-heading-dot">.</span></h1></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="puzzles.html?mode=practice">Train</a><a href="puzzle-leaderboard.html">Leaderboard</a><a href="puzzle-dashboard.html" aria-current="page">My progress</a></nav></div><p id="lichess-login-message" class="lichess-message" role="status"></p><div id="lichess-account-signin" class="dash-signin"><span class="dash-kicker">YOUR TRAINING</span><h2>Track every move.</h2><p>Log in with Lichess to view your XP, puzzle history and performance.</p><a class="dash-primary" href="login.html?next=puzzle-dashboard.html">Continue with Lichess →</a></div><div id="lichess-account-content" hidden><section id="ca-puzzle-history" class="dash-section ca-puzzle-panel ca-performance"><div class="ca-perf-hero"><div><span class="ca-eyebrow">CHESS ANYTIME / YOUR TRAINING</span><h2>Puzzle performance<span class="ca-heading-dot">.</span></h2><p>See your progress, discover your strengths and train smarter.</p></div><div class="ca-perf-actions"><a href="puzzles.html?mode=practice">Start training →</a><a href="puzzle-leaderboard.html">Leaderboard ↗</a></div></div>
-<p id="ca-history-status" class="ca-history-status" role="status">Loading your training data…</p><div id="ca-history-metrics" class="ca-metrics"></div>
+<main class="pg ca-puzzle-destination" id="puzzle-dashboard"><div class="w"><div class="ca-arena-heading"><div><h1>My puzzle dashboard</h1></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="puzzles.html?mode=practice">Train</a><a href="puzzle-leaderboard.html">Leaderboard</a><a href="puzzle-dashboard.html" aria-current="page">My progress</a></nav></div><p id="lichess-login-message" class="lichess-message" role="status"></p><div id="lichess-account-signin" class="dash-signin"><span class="dash-kicker">YOUR TRAINING</span><h2>Track every move.</h2><p>Log in with Lichess to view your XP, puzzle history and performance.</p><a class="dash-primary" href="login.html?next=puzzle-dashboard.html">Continue with Lichess →</a></div><div id="lichess-account-content" hidden><section id="ca-puzzle-history" class="dash-section ca-puzzle-panel ca-performance"><div class="ca-perf-hero"><div><h2>Puzzle performance</h2><p>Saved training activity and tactical progress.</p></div><div class="ca-perf-actions"><button type="button" class="ca-report-button" data-performance-report>Download performance report (PDF)</button><a href="puzzles.html?mode=practice">Start training →</a><a href="puzzle-leaderboard.html">Leaderboard ↗</a></div></div>
+<p data-report-status role="status" class="ca-report-status"></p><p id="ca-history-status" class="ca-history-status" role="status">Loading your training data…</p><div id="ca-history-metrics" class="ca-metrics"></div>
 <div class="ca-analysis-grid"><article class="ca-insight"><div class="ca-section-head"><div><span class="ca-eyebrow">CONSISTENCY</span><h3>Training activity</h3></div><span class="ca-period-label">Last 90 days · IST</span></div><div id="ca-activity" class="ca-activity"></div><div class="ca-heat-legend">Less <i></i><i></i><i></i><i></i><i></i> More</div></article>
 <article class="ca-insight"><span class="ca-eyebrow">QUALITY OF SOLVES</span><h3>Results breakdown</h3><div id="ca-results" class="ca-results"></div></article>
 <article class="ca-insight ca-theme-insight"><div class="ca-section-head"><div><span class="ca-eyebrow">TACTICAL PROFILE</span><h3>Performance by theme</h3></div><span class="ca-period-label">Correct / attempted</span></div><div id="ca-themes" class="ca-bars"></div></article></div>
@@ -65,13 +65,13 @@
     </div>
   </div>
 </footer>
-<script src="js/main.js?v=2"></script>
+<script src="js/main.js?v=3"></script>
 <script src="js/navigation.js?v=3"></script>
 <script src="js/header.js"></script>
 <script src="js/lichess-login.js?v=4"></script>
-<script src="js/puzzle-tracking.js?v=4"></script>
+<script src="js/puzzle-tracking.js?v=6"></script>
 <script src="js/init.js"></script>
 <a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
 <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>
 <span>Join WhatsApp</span></a>
-</body></html>
+<script src="js/performance-report.js?v=1"></script></body></html>
