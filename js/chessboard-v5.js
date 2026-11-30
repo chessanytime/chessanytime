@@ -291,8 +291,15 @@ syncDrawingControls();
  frame.classList.add('ca-resizable-board');
  const handle=frame.querySelector('.ca-board-resize')||document.createElement('button');handle.type='button';handle.className='ca-board-resize';handle.setAttribute('aria-label','Resize chessboard with arrow keys or drag');handle.title='Resize board';if(!handle.parentElement)frame.append(handle);handle.dataset.ready='true';
  const root=main.querySelector('.pz')||frame.parentElement;
- const clamp=n=>Math.max(Math.min(240,max()),Math.min(max(),n));
- function max(){if(main.id==='puzzles'&&innerWidth>900)return Math.max(1,root.clientWidth-300-34);if(main.id==='pgn'){const layout=main.querySelector('.pgn-layout'),focused=main.classList.contains('pgn-focused');return Math.max(1,layout.clientWidth-(focused?0:innerWidth>900?328:innerWidth>700?174:0))}return Math.max(1,root.clientWidth)}
+ const clamp=n=>{const limit=max(),minimum=main.id==='puzzles'&&root.classList.contains('ca-workspace-split')?360:240;return Math.max(Math.min(minimum,limit),Math.min(limit,n));};
+ function max(){if(main.id==='puzzles'&&innerWidth>900){
+  if(root.classList.contains('ca-workspace-split')){
+   const gap=parseFloat(getComputedStyle(root).columnGap)||16;
+   const available=root.clientWidth-(innerWidth>=1120?500+2*gap:300+gap);
+   return Math.max(1,Math.min(720,Math.floor(available)));
+  }
+  return Math.max(1,root.clientWidth-300-34);
+ }if(main.id==='pgn'){const layout=main.querySelector('.pgn-layout'),focused=main.classList.contains('pgn-focused');return Math.max(1,layout.clientWidth-(focused?0:innerWidth>900?328:innerWidth>700?174:0))}return Math.max(1,root.clientWidth)}
  function setWidth(n){const width=Math.round(clamp(n));if(main.id==='pgn'){main.dispatchEvent(new CustomEvent('ca-board-resize',{detail:{width}}));}else main.style.setProperty('--ca-user-board-width',width+'px');return width}
  let resize=null;
  handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();resize={x:e.clientX,y:e.clientY,size:puzzleBoard.getBoundingClientRect().width,id:e.pointerId};handle.setPointerCapture(e.pointerId);document.body.classList.add('ca-board-resizing')});

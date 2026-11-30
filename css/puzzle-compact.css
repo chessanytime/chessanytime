@@ -87,7 +87,7 @@ body #puzzles.is-practice .puzzle-status{border-top:0;padding:0}
  body #puzzles .ca-arena-header{width:100%;margin:0 0 14px}
  body #puzzles .pz.ca-workspace-split{
   --ca-split-gap:clamp(12px,1.5vw,22px);
-  --ca-split-board:min(var(--ca-user-board-width,var(--ca-default-board-size,579px)),calc(100% - 500px - 2 * var(--ca-split-gap)));
+  --ca-split-board:min(clamp(360px,var(--ca-user-board-width,var(--ca-default-board-size,579px)),720px),max(0px,calc(100% - 500px - 2 * var(--ca-split-gap))));
   grid-template-columns:minmax(250px,1fr) minmax(0,var(--ca-split-board)) minmax(250px,1fr)!important;
   gap:var(--ca-split-gap);justify-content:center;align-items:start;
  }
@@ -99,7 +99,7 @@ body #puzzles.is-practice .puzzle-status{border-top:0;padding:0}
  #puzzles .side .ca-training-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:901px) and (max-width:1119px){
- body #puzzles .pz.ca-workspace-split{grid-template-columns:minmax(0,min(var(--ca-user-board-width,var(--ca-default-board-size,579px)),calc(100% - 322px))) minmax(300px,1fr)!important;gap:16px;align-items:start}
+ body #puzzles .pz.ca-workspace-split{grid-template-columns:minmax(0,min(clamp(360px,var(--ca-user-board-width,var(--ca-default-board-size,579px)),720px),max(0px,calc(100% - 316px)))) minmax(300px,1fr)!important;gap:16px;align-items:start}
  #puzzles .ca-workspace-split .puzzle-board-panel{grid-column:1;grid-row:1}
  #puzzles .ca-workspace-split .side{grid-column:2;grid-row:1/3}
  #puzzles .ca-workspace-split .ca-puzzle-account{grid-column:1;grid-row:2}
@@ -293,3 +293,6 @@ body[data-page=puzzles] header .header-utility .ca-header-logout:focus-visible{o
  body[data-page=puzzles] header .header-utility .ca-header-account{max-width:180px;padding:8px 10px}
  body[data-page=puzzles] header .header-utility .ca-header-logout{padding:7px 10px;min-height:36px;font-size:.85rem}
 }
+
+/* Emphasize the player's current training rating. */
+body #puzzles .ca-puzzle-account #practice-level{font:800 clamp(2rem,3vw,2.75rem)/1.15 Figtree,Roboto,sans-serif!important;letter-spacing:-.035em;font-variant-numeric:tabular-nums}

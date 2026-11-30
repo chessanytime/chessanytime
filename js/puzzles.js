@@ -81,7 +81,10 @@ function revealPuzzleThemes(){
 }
 function revealPuzzleAnalysis(){
  const a=document.getElementById('practice-source');if(!a||!cur||!g)return;
- a.href='https://lichess.org/analysis/standard/'+cur.fen.replace(/ /g,'_')+'?color='+(cur.side0==='w'?'white':'black');a.hidden=false;
+ // Library and daily puzzles retain their original Lichess puzzle ID.
+ const id=String(cur.id||'');
+ a.href=/^[A-Za-z0-9]{5}$/.test(id)?'https://lichess.org/training/'+encodeURIComponent(id):'https://lichess.org/analysis/standard/'+cur.fen.replace(/ /g,'_')+'?color='+(cur.side0==='w'?'white':'black');
+ a.hidden=false;
 }
 function finishPuzzle(won){
  puzzleClearPremove();
