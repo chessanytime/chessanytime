@@ -1,8 +1,8 @@
-.ca-puzzle-destination .ca-arena-heading h1{color:#f2f5fa!important;font-size:clamp(1.5rem,2.5vw,2.1rem)!important;letter-spacing:-.025em}
-.ca-puzzle-destination .ca-arena-heading .ca-eyebrow,.ca-puzzle-destination .ca-history-status,.ca-puzzle-destination #ca-rank-message{color:#b9c9da!important}
-.ca-puzzle-destination .ca-arena-nav a{color:#dce6f2;border:1px solid #526177}
-.ca-puzzle-destination .ca-arena-nav a[aria-current=page]{background:#e9b77f;color:#15263a;border-color:#e9b77f}
-.ca-puzzle-destination .ca-arena-nav a:hover{background:#e4ebf1;color:#17283c}
+#puzzle-dashboard .ca-arena-heading h1{color:#f2f5fa!important;font-size:clamp(1.5rem,2.5vw,2.1rem)!important;letter-spacing:-.025em}
+#puzzle-dashboard .ca-arena-heading .ca-eyebrow,#puzzle-dashboard .ca-history-status{color:#b9c9da!important}
+#puzzle-dashboard .ca-arena-nav a{color:#dce6f2;border:1px solid #526177}
+#puzzle-dashboard .ca-arena-nav a[aria-current=page]{background:#e9b77f;color:#15263a;border-color:#e9b77f}
+#puzzle-dashboard .ca-arena-nav a:hover{background:#e4ebf1;color:#17283c}
 #puzzle-dashboard .ca-perf-hero{padding:20px 24px;gap:16px}
 #puzzle-dashboard .ca-perf-hero h2{font-size:clamp(1.35rem,2vw,1.8rem)!important}
 #puzzle-dashboard .ca-perf-hero p{margin:5px 0 0;font-size:.88rem}
@@ -13,3 +13,24 @@
 .ca-report-status:empty{display:none}
 .ca-puzzle-destination .ca-privacy{color:#435569}
 @media(max-width:700px){#puzzle-dashboard .ca-perf-hero{padding:16px}#puzzle-dashboard .ca-perf-actions{width:100%}.ca-report-button{min-height:40px}}
+
+/* Report is a secondary action, not the primary CTA. */
+body #portal .dash-hero-actions .ca-report-button,body #puzzle-dashboard .ca-perf-actions .ca-report-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#ffffff0b!important;border:1px solid #ffffff40!important;color:#edf3fa!important;font:600 .83rem Figtree,sans-serif!important;padding:8px 12px!important;min-height:36px;border-radius:8px!important;white-space:nowrap}
+body #portal .dash-hero-actions .ca-report-button:hover,body #puzzle-dashboard .ca-perf-actions .ca-report-button:hover{background:#ffffff20!important;border-color:#ffffff70!important}
+#portal .ca-report-status{color:#29445b}
+body #portal .dash-hero{padding:clamp(20px,2.6vw,32px);border-radius:16px!important}
+body #portal .dash-hero h1{font-size:clamp(1.5rem,2.8vw,2.35rem)!important}
+#portal .dash-hero p{margin:3px 0 5px}
+#portal .dash-quick{margin-top:16px;gap:8px}
+#portal .dash-hero-actions{gap:7px}
+#portal .dash-hero-actions a,#portal .dash-hero-actions button,#portal .dash-quick a{padding:8px 12px;font-size:.83rem}
+#portal .dash-nav{margin:12px 0 18px;padding:5px;gap:3px}
+#portal .dash-nav a{padding:9px 12px;font-size:.83rem}
+#portal .ca-dashboard-link{padding:16px 20px;margin:0 0 22px;border-left:3px solid #bd8c50;border-radius:12px!important;background:linear-gradient(110deg,#fff,#f8f6f1)}
+#portal .ca-dashboard-link h2{font-size:clamp(1.25rem,2vw,1.65rem)!important;color:#172b42!important}
+#portal .ca-dashboard-link p{margin:5px 0}
+#portal .ca-dashboard-link .dash-primary,#portal .ca-dashboard-link .dash-secondary{font-size:.8rem;padding:9px 12px}
+#portal .dash-heading h2{font-size:clamp(1.3rem,2vw,1.75rem)!important}
+#portal .dash-heading{margin-bottom:12px}
+body #portal .dash-metric,body #portal .dash-rating{padding:15px;border-radius:12px!important}
+@media(max-width:560px){#portal .ca-dashboard-link{padding:14px}#portal .dash-hero-actions{width:100%}}

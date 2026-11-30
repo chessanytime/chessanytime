@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="css/player-dashboard.css?v=2">
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <link rel="stylesheet" href="css/puzzle-tracking.css?v=4">
-<link rel="stylesheet" href="css/puzzle-leaderboard.css?v=1">
-<link rel="stylesheet" href="css/performance-report.css?v=1"></head>
+<link rel="stylesheet" href="css/puzzle-leaderboard.css?v=2">
+<link rel="stylesheet" href="css/performance-report.css?v=2"></head>
 <body id="top" data-page="puzzle-leaderboard">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
@@ -37,10 +37,10 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg ca-puzzle-destination" id="puzzle-leaderboard"><div class="w"><div class="ca-arena-heading"><div><span class="ca-eyebrow">CHESS ANYTIME / COMPETITION</span><h1>Puzzle leaderboard<span class="ca-heading-dot">.</span></h1></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="puzzles.html?mode=practice">Train</a><a href="puzzle-leaderboard.html" aria-current="page">Leaderboard</a><a href="puzzle-dashboard.html">My progress</a></nav></div><p id="lichess-login-message" class="lichess-message" role="status"></p><section id="ca-leaderboard" class="ca-puzzle-panel ca-leaderboard" aria-labelledby="ca-rank-title"><div class="ca-section-head"><div><span class="ca-eyebrow">COMMUNITY / COMPETITION</span><h2 id="ca-rank-title">Community rankings</h2><p class="ca-puzzle-note">Every correct solve counts. Climb the ranks at your own pace.</p></div><div class="ca-rank-tabs" role="group" aria-label="Leaderboard period"><button type="button" data-ca-period="weekly" aria-pressed="true">Weekly</button><button type="button" data-ca-period="monthly" aria-pressed="false">Monthly</button><button type="button" data-ca-period="all" aria-pressed="false">All time</button></div></div>
-<div class="ca-privacy" id="lichess-account-signin" hidden><span>Sign in to compete in the puzzle rankings.</span><a class="dash-primary" href="login.html?next=puzzle-leaderboard.html">Log in with Lichess →</a></div>
+<main class="pg ca-puzzle-destination" id="puzzle-leaderboard"><div class="w"><div class="ca-arena-heading"><div><h1>Puzzle leaderboard</h1><p class="ca-leader-intro">Solve. Earn XP. Climb the ranks.</p></div><nav aria-label="Puzzle navigation" class="ca-arena-nav"><a href="puzzles.html?mode=practice">Train</a><a href="puzzle-leaderboard.html" aria-current="page">Leaderboard</a><a href="puzzle-dashboard.html">My progress</a></nav></div><p id="lichess-login-message" class="lichess-message" role="status"></p><section id="ca-leaderboard" class="ca-puzzle-panel ca-leaderboard" aria-labelledby="ca-rank-title"><div class="ca-section-head"><div><h2 id="ca-rank-title">Community rankings</h2></div><div class="ca-rank-tabs" role="group" aria-label="Leaderboard period"><button type="button" data-ca-period="weekly" aria-pressed="true">Weekly</button><button type="button" data-ca-period="monthly" aria-pressed="false">Monthly</button><button type="button" data-ca-period="all" aria-pressed="false">All time</button></div></div>
+
 <div id="ca-podium" class="ca-podium" hidden></div><p id="ca-rank-message" class="ca-state" role="status"></p><div class="ca-scroll"><table class="ca-puzzle-table"><thead><tr><th>Rank</th><th>Player</th><th>Solved</th><th>XP</th></tr></thead><tbody id="ca-rank-rows"></tbody></table></div>
-<div class="ca-rank-foot"><small>Rankings use IST.</small><small>100 XP correct · 50 XP with hint · 0 XP after mistakes or repeat rewards</small></div></section></div></main>
+<div class="ca-privacy" id="lichess-account-signin" hidden><span>Sign in to compete in the puzzle rankings.</span><a class="dash-primary" href="login.html?next=puzzle-leaderboard.html">Log in with Lichess →</a></div><div class="ca-rank-foot"><small>Rankings use IST.</small><small>100 XP correct · 50 XP with hint · 0 XP after mistakes or repeat rewards</small></div></section></div></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
@@ -66,7 +66,7 @@
 <script src="js/navigation.js?v=3"></script>
 <script src="js/header.js"></script>
 <script src="js/lichess-login.js?v=4"></script>
-<script src="js/puzzle-tracking.js?v=4"></script>
+<script src="js/puzzle-tracking.js?v=7"></script>
 <script src="js/init.js"></script>
 <a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
 <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>

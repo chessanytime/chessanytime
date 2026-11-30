@@ -39,7 +39,22 @@ function td(tr,value){const d=document.createElement("td");d.textContent=String(
 function row(parent){const tr=document.createElement("tr");parent.append(tr);return tr}
 function msg(id,t){if(el(id))el(id).textContent=t}
 function playerLink(p){const a=document.createElement("a");a.textContent=p.username;a.href="https://lichess.org/@/"+encodeURIComponent(p.username);a.target="_blank";a.rel="noopener noreferrer";return a}
-function podium(rows){const target=el("ca-podium");if(!target)return;target.replaceChildren();target.hidden=!rows.length;for(const p of rows.slice(0,3)){const card=document.createElement("article");card.className="ca-podium-card";card.dataset.place=p.rank;const medal=document.createElement("span");medal.className="ca-podium-medal";medal.textContent="#"+p.rank;const copy=document.createElement("div");copy.className="ca-podium-copy";const xp=document.createElement("strong");xp.textContent=Number(p.xp).toLocaleString()+" XP";const solved=document.createElement("small");solved.textContent=p.solved+" rewarded solves";copy.append(playerLink(p),xp,solved);card.append(medal,copy);target.append(card)}}
+function podium(rows){
+ const target=el("ca-podium");if(!target)return;target.replaceChildren();target.hidden=!rows.length;
+ const top=rows.slice(0,3);target.dataset.count=String(top.length);
+ for(const p of top){
+  const place=String(p.rank),card=document.createElement("article");card.className="ca-podium-card";card.dataset.place=place;
+  const copy=document.createElement("div");copy.className="ca-podium-copy";
+  const avatar=document.createElement("span");avatar.className="ca-podium-avatar";avatar.textContent=String(p.username||"?").slice(0,1).toUpperCase();avatar.setAttribute("aria-hidden","true");
+  const xp=document.createElement("strong");xp.textContent=Number(p.xp).toLocaleString()+" XP";
+  const solved=document.createElement("small");solved.textContent=p.solved+" rewarded solves";
+  copy.append(avatar,playerLink(p),xp,solved);
+  const medal=document.createElement("div");medal.className="ca-podium-medal";medal.setAttribute("aria-label","Rank "+place);
+  const rank=document.createElement("strong");rank.textContent=place;
+  const label=document.createElement("span");label.textContent=({"1":"GOLD","2":"SILVER","3":"BRONZE"})[place]||"RANK";
+  medal.append(rank,label);card.append(copy,medal);target.append(card);
+ }
+}
 async function loadRank(){
  const target=el("ca-rank-rows");if(!target)return;const v=++rankVersion;msg("ca-rank-message","Loading rankings…");
  try{const d=await api({action:"leaderboard",period},null);if(v!==rankVersion)return;target.replaceChildren();podium(d.rows);for(const p of d.rows){const tr=row(target);td(tr,"#"+p.rank);const c=td(tr,"");c.append(playerLink(p));if(identity()&&p.username.toLowerCase()===identity().toLowerCase()){tr.className="ca-my-row";const you=document.createElement("span");you.className="ca-you";you.textContent="You";c.append(you)}td(tr,p.solved);td(tr,Number(p.xp).toLocaleString())}msg("ca-rank-message",d.rows.length?"":"No ranked players yet. Be the first!");}catch{if(v===rankVersion){target.replaceChildren();podium([]);msg("ca-rank-message","Leaderboard unavailable. Select a period to retry.")}}
