@@ -8,7 +8,7 @@ const identity=()=>typeof me!=="undefined"?me?.id:null;
 const session=()=>typeof lichessToken!=="undefined"?lichessToken:null;
 async function api(body,token=session()){
  const headers={"Content-Type":"application/json",apikey:key};if(token)headers["x-lichess-token"]=token;
- const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(20000)});
+ const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",keepalive:body.action==="start"||body.action==="event",signal:AbortSignal.timeout(20000)});
  const data=await response.json();if(!response.ok||data.error)throw Error(data.error||"Puzzle service unavailable");return data;
 }
 const status=t=>{if(el("ca-track-status"))el("ca-track-status").textContent=t;const value=el("ca-reward-value");if(value){const match=t.match(/\+(\d+) XP/);value.textContent=match?"+"+match[1]+" XP":t.includes("0 XP")?"0 XP":t.includes("50 XP")?"50 XP":t.includes("Guest")||t.includes("Log in")?"Play & learn":t.includes("could not")?"Not saved":"100 XP";}};
@@ -21,18 +21,35 @@ function enqueue(a,body,after){
  });
  return pending;
 }
-function abandon(){const a=current;if(a&&!a.finished){a.finished=true;enqueue(a,{action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:"abandon"});}current=null;}
-function start(p){
- abandon();if(p?.unranked){status("Focused training · 0 XP");return;}const token=session(),id=identity();if(!token||!id||!p?.id){status("Guest practice · log in to earn XP");return}
- const a={id:crypto.randomUUID(),token,user:id,finished:false,error:false};current=a;status("Connecting puzzle to your account…");
- enqueue(a,{action:"start",attempt_id:a.id,puzzle_id:p.id,mode:p.daily?"daily":"practice",chunk:p.chunk,fen:p.fen},()=>{if(current===a)status("Ranked puzzle · 100 XP available");});
+const journalKey=uid=>"caPuzzleAttempt:v1:"+uid;
+function journal(a){try{sessionStorage.setItem(journalKey(a.user),JSON.stringify({id:a.id,puzzle:a.puzzle,requests:a.requests,finished:a.finished}));}catch{}}
+function clearJournal(a){try{const saved=JSON.parse(sessionStorage.getItem(journalKey(a.user))||"null");if(saved?.id===a.id)sessionStorage.removeItem(journalKey(a.user));}catch{}}
+function abandon(){const a=current;if(a&&!a.finished){a.finished=true;const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:"abandon"};a.requests.push(body);journal(a);enqueue(a,body,()=>clearJournal(a));}else if(a)clearJournal(a);current=null;}
+function acceptResult(a,r,type){
+ if(r.status!=="active"){a.finished=true;if(current===a){journal(a);status(r.xp?"Saved · +"+r.xp+" XP":"Saved · 0 XP");}if(Number.isFinite(r.rating)&&current===a)document.dispatchEvent(new CustomEvent("ca-puzzle-rating",{detail:{rating:r.rating,id:a.user}}));void loadRank();}
+ else if(type==="hint"&&current===a)status("Hint used · maximum 50 XP");
+}
+function start(p,resume=false){
+ if(resume)current=null;else abandon();
+ if(p?.unranked){status("Focused training · 0 XP");return;}
+ const token=session(),id=identity();if(!token||!id||!p?.id){status("Guest practice · log in to earn XP");return;}
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(journalKey(id))||"null");}catch{}
+ if(resume){
+  if(saved?.puzzle!==p.id||!Array.isArray(saved.requests)||!saved.requests.length){status("Progress could not be restored. This puzzle is unranked.");return;}
+  const a={id:saved.id,token,user:id,puzzle:p.id,requests:saved.requests,finished:!!saved.finished,error:false};current=a;
+  status("Restoring saved attempt…");
+  for(const body of a.requests)enqueue(a,body,r=>{if(body.action==="start"){if(current===a)status("Ranked puzzle · 100 XP available");}else acceptResult(a,r,body.event);});
+  return;
+ }
+ const a={id:crypto.randomUUID(),token,user:id,puzzle:p.id,requests:[],finished:false,error:false};current=a;
+ status("Connecting puzzle to your account…");
+ const body={action:"start",attempt_id:a.id,puzzle_id:p.id,mode:p.daily?"daily":"practice",chunk:p.chunk,fen:p.fen};
+ a.requests.push(body);journal(a);enqueue(a,body,()=>{if(current===a)status("Ranked puzzle · 100 XP available");});
 }
 function event(type,uci){
  const a=current;if(!a||a.finished)return;if(type==="giveup")a.finished=true;
- enqueue(a,{action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:type,uci},r=>{
- if(r.status!=="active"){a.finished=true;if(current===a)status(r.xp?"Saved · +"+r.xp+" XP":"Saved · 0 XP");if(Number.isFinite(r.rating))document.dispatchEvent(new CustomEvent("ca-puzzle-rating",{detail:{rating:r.rating,id:a.user}}));void loadRank();}
- else if(type==="hint"&&current===a)status("Hint used · maximum 50 XP");
- });
+ const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:type,uci};
+ a.requests.push(body);journal(a);enqueue(a,body,r=>acceptResult(a,r,type));
 }
 window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>pending,profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
 function td(tr,value){const d=document.createElement("td");d.textContent=String(value??"—");tr.append(d);return d}

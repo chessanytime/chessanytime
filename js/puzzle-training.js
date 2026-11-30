@@ -6,6 +6,11 @@
   const guestRange=()=>appliedDifficulty<0?[1000,1300]:appliedDifficulty>0?[1600,1900]:[1300,1600];
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
+  const storageKey=uid=>"caPuzzleActive:v1:"+uid;
+  function readSaved(){try{const s=JSON.parse(sessionStorage.getItem(storageKey(identity()))||"null");return s?.puzzle?.id&&Array.isArray(s.puzzle.moves)&&s.uid===identity()?s:null;}catch{return null;}}
+  function clearSaved(){try{sessionStorage.removeItem(storageKey(identity()));}catch{}}
+  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintSq,themeRevealed,flip,fen:done?g.fen():null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
+  document.addEventListener("ca-puzzle-checkpoint",saveState);
   const targetRating=()=>Math.max(100,Math.min(3500,Math.round((practiceRating??1500)+appliedDifficulty)));
   function selectionRange(){const target=targetRating();return signedIn()?[Math.max(0,target-125),Math.min(4000,target+125)]:guestRange()}
   function updateLevel(){element("practice-level").textContent=signedIn()?String(Math.round(practiceRating??1500)):"Guest";}
@@ -56,15 +61,27 @@
     }
     return {...puzzle,fen,moves};
   }
-  function activate(puzzle){
-    const prepared=prepare(puzzle);
+  function activate(puzzle,saved=null){
+    const prepared=saved?{...puzzle,setup:false}:prepare(puzzle);
     seen.add(puzzle.id);active=prepared;cur=prepared;
     element("bd").classList.remove("is-empty");
-    startPuzzle();
+    startPuzzle(!!saved);
+    if(saved){
+      const count=Math.max(0,Math.min(prepared.moves.length,Number(saved.idx)||0));
+      for(let i=0;i<count;i++){const u=prepared.moves[i],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)throw Error("Could not restore the saved puzzle position.");last=[m.from,m.to];idx++;}
+      if(!saved.done&&g.turn()!==prepared.side0&&idx<prepared.moves.length){const u=prepared.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m){last=[m.from,m.to];idx++;}}
+      failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||idx>=prepared.moves.length;
+      if(saved.themeRevealed)revealPuzzleThemes();
+      if(done&&saved.fen){const terminal=new Chess(saved.fen);g=terminal;}
+      if(saved.solution){const node=element("puzzle-solution");node.textContent=saved.solution;node.hidden=false;}
+      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;revealPuzzleAnalysis();say(failed?"Review puzzle":"Puzzle complete!",failed?"no":"ok","Review or continue when ready.");}
+      else {if(failed)revealPuzzleAnalysis();say(hintSq?"Hint":failed?"Try again":"Your turn",failed?"no":"","Continue your saved puzzle.");}
+      draw();
+    }
     updateLevel();
-    element("practice-giveup").disabled=false;
-    element("practice-next").hidden=true;element("practice-next").disabled=false;
-    message(puzzle.boundary?"No nearby rating match was available. This is the closest eligible puzzle.":"");
+    element("practice-giveup").disabled=done;
+    element("practice-next").hidden=!done;element("practice-next").disabled=false;
+    message(puzzle.boundary?"No nearby rating match was available. This is the closest eligible puzzle.":"");saveState();
   }
   async function prefetch(token){
     try{
@@ -82,16 +99,20 @@
     if(library||loading||mode!=="practice")return;
     loading=true;element("practice-difficulty").disabled=true;const token=++operation;
     if(accountId!==identity()){wins=0;losses=0;streak=0;seen.clear();recentSolved.clear();accountId=identity();practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;appliedDifficulty=signedIn()?0:-300;element("practice-difficulty").value=String(appliedDifficulty);}
+    const saved=readSaved();
+    if(saved){trainingFilter=saved.filter||{mode:"adaptive",value:"mix"};appliedDifficulty=Number(saved.difficulty)||0;element("practice-difficulty").value=String(appliedDifficulty);element("ca-theme").value=trainingFilter.value||"mix";element("ca-filter-note").hidden=trainingFilter.mode==="adaptive";wins=Number(saved.wins)||0;losses=Number(saved.losses)||0;streak=Number(saved.streak)||0;seen=new Set(saved.seen||[]);if(Number.isFinite(saved.rating))practiceRating=saved.rating;}
     updateScore();updateLevel();
     element("practice-retry").hidden=true;
     placeholder("Loading puzzle…");message("");
     say("Loading your challenge…","","");
     const currentLibrary=new PuzzleLibrary();library=currentLibrary;
     try{
+      if(saved)activate(saved.puzzle,saved);
       // Library download and authenticated history check are independent: run both at once.
       const [manifest,ready]=await Promise.all([currentLibrary.open(),refreshSelection(token)]);currentLibrary.filter={...trainingFilter};
       if(token!==operation||!ready)return;
       const label=()=>{const node=element("ca-library-label");node.hidden=currentLibrary.base!=="excel/";node.textContent=node.hidden?"":"Backup library active ("+currentLibrary.fallbackReason+")";node.title=node.hidden?"":"Primary Cloudflare library failed. Reload to retry the primary connection.";};label();
+      if(saved){if(!done)void prefetch(token);return;}
       let puzzle;
       try{puzzle=await choosePuzzle(seen);}catch(error){
         if(token!==operation||currentLibrary.controller.signal.aborted)throw error;
@@ -106,7 +127,7 @@
       if(token!==operation||error.name==="AbortError")return;
       currentLibrary.close();library=null;
       message(error.message,true);element("practice-retry").hidden=false;
-      placeholder("Puzzle loading stopped. Try again below.");
+      if(!active)placeholder("Puzzle loading stopped. Try again below.");
     }finally{if(token===operation){loading=false;element("practice-difficulty").disabled=false;}}
   }
   function stop(){
@@ -135,33 +156,33 @@
         const eligible=queue.filter(puzzle=>puzzle.rating>=min&&puzzle.rating<=max&&!seen.has(puzzle.id)&&!recentSolved.has(puzzle.id));
         const puzzle=eligible.length?eligible[Math.floor(Math.random()*eligible.length)]:await choosePuzzle(seen);
         if(token!==operation)return;
-        queue=eligible.filter(p=>p.id!==puzzle.id);renderQueue();activate(puzzle);pendingResult=null;void prefetch(token);
+        queue=eligible.filter(p=>p.id!==puzzle.id);renderQueue();pendingResult=null;activate(puzzle);void prefetch(token);
       }catch(error){
         if(token===operation&&error.name!=="AbortError"){message(error.message,true);element("practice-next").disabled=false}
       }finally{if(token===operation){loading=false;element("practice-difficulty").disabled=false;}}
   }
   document.addEventListener("puzzle-result",event=>{
-    if(mode!=="practice"||!library||event.detail.puzzle!==active||pendingResult)return;
+    if(mode!=="practice"||event.detail.puzzle!==active||pendingResult)return;
     ++operation;const won=event.detail.won;
     pendingResult={won};
     if(won){wins++;streak++;rememberCorrect(active.id);}else{losses++;streak=0;}
     if(!active.unranked&&!window.caPuzzleTracking?.ranked())recordRating(won,active.rating);updateLevel();updateScore();
     element("practice-giveup").disabled=true;
-    element("practice-next").hidden=false;element("practice-next").disabled=false;
+    element("practice-next").hidden=false;element("practice-next").disabled=false;saveState();
   });
   element("practice-giveup").addEventListener("click",()=>{if(active&&!done)giveUpPuzzle()});
-  element("practice-next").addEventListener("click",async()=>{const token=operation;await window.caPuzzleTracking?.flush();if(token!==operation)return;void advance(token)});
-  document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel()}});
+  element("practice-next").addEventListener("click",async()=>{const token=operation;await window.caPuzzleTracking?.flush();if(token!==operation)return;if(!library){message("The library is unavailable. Select Try loading again to reconnect.",true);element("practice-retry").hidden=false;return;}void advance(token)});
+  document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel();saveState()}});
   element("ca-theme").addEventListener("change",()=>{element("ca-filter-note").hidden=element("ca-theme").value==="mix";});
-  element("ca-apply-filter").addEventListener("click",async()=>{if(loading)return;if(active&&!done&&!confirm("Start a new training session? The current puzzle will be abandoned."))return;const value=element("ca-theme").value;trainingFilter={mode:value==="mix"?"adaptive":"theme",value};appliedDifficulty=Number(element("practice-difficulty").value);element("ca-apply-filter").disabled=true;try{await window.caPuzzleTracking?.flush();wins=0;losses=0;streak=0;setMode();}finally{element("ca-apply-filter").disabled=false;}});
-  element("practice-retry").addEventListener("click",()=>{stop();void begin()});
+  element("ca-apply-filter").addEventListener("click",async()=>{if(loading)return;if(active&&!done&&!confirm("Start a new training session? The current puzzle will be abandoned."))return;const value=element("ca-theme").value;trainingFilter={mode:value==="mix"?"adaptive":"theme",value};appliedDifficulty=Number(element("practice-difficulty").value);element("ca-apply-filter").disabled=true;try{await window.caPuzzleTracking?.flush();wins=0;losses=0;streak=0;clearSaved();setMode();}finally{element("ca-apply-filter").disabled=false;}});
+  element("practice-retry").addEventListener("click",()=>{saveState();library?.close();library=null;loading=false;void begin()});
   document.addEventListener("lichess-session-change",()=>{
     if(mode!=="practice")return;
     if(accountId!==identity())setMode("practice");
   });
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden&&mode==="practice"){
-      operation++;clearTimeout(nextTimer);library?.close();loading=false;element("practice-next").disabled=false;element("practice-difficulty").disabled=false;
+      saveState();operation++;clearTimeout(nextTimer);library?.close();loading=false;element("practice-next").disabled=false;element("practice-difficulty").disabled=false;
     }else if(mode==="practice"&&library){
       library.controller=new AbortController();
       if(active&&!done)void prefetch(operation);
@@ -169,7 +190,7 @@
       else{stop();void begin()}
     }
   });
-  addEventListener("pagehide",stop);
-  addEventListener("pageshow",event=>{if(event.persisted)setMode(mode)});
+  addEventListener("pagehide",()=>{saveState();library?.close();});
+  addEventListener("pageshow",event=>{if(event.persisted&&library){library.controller=new AbortController();if(active&&!done)void prefetch(operation);}});
   lichessReady.then(()=>setMode());
 })();
