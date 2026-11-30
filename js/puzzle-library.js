@@ -20,7 +20,7 @@ class PuzzleLibrary {
       this.base = primary;
       return await this.loadManifest();
     } catch (error) {
-      if (this.controller.signal.aborted) throw error;
+      if (this.controller.signal.aborted || navigator.onLine===false) throw error;
       console.warn("Cloudflare puzzle library unavailable; using local backup.", error.message);
       return this.openBackup(error, "index");
     }

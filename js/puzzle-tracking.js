@@ -9,18 +9,56 @@ const session=()=>typeof lichessToken!=="undefined"?lichessToken:null;
 async function api(body,token=session()){
  const headers={"Content-Type":"application/json",apikey:key};if(token)headers["x-lichess-token"]=token;
  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",keepalive:body.action==="start"||body.action==="event",signal:AbortSignal.timeout(20000)});
- const data=await response.json();if(!response.ok||data.error)throw Error(data.error||"Puzzle service unavailable");return data;
+ let data;try{data=await response.json();}catch(e){if(response.ok)throw e;data={};}
+ if(!response.ok||data.error){const err=Error(data.error||"Puzzle service unavailable ("+response.status+")");err.status=response.status;throw err;}return data;
 }
 const status=t=>{if(el("ca-track-status"))el("ca-track-status").textContent=t;const value=el("ca-reward-value");if(value){const match=t.match(/\+(\d+) XP/);value.textContent=match?"+"+match[1]+" XP":t.includes("0 XP")?"0 XP":t.includes("50 XP")?"50 XP":t.includes("Guest")||t.includes("Log in")?"Play & learn":t.includes("could not")?"Not saved":"100 XP";}};
-function enqueue(a,body,after){
- pending=pending.catch(()=>{}).then(async()=>{
-  if(a.error)return;
-  try{let result;for(let i=0;i<2;i++){try{result=await api(body,a.token);break}catch(e){if(i===1)throw e}}
-   if(after)after(result);
-  }catch(e){a.error=true;if(current===a)status("Progress could not be saved. This puzzle is unranked; please reload before continuing.");}
- });
- return pending;
-}
+const jobs=[];let draining=false,retryTimer=null,retryDelay=1500;
+ const connection=()=>window.caPuzzleConnection;
+ function scheduleDrain(){
+  clearTimeout(retryTimer);retryTimer=null;
+  if(!connection()||navigator.onLine===false||!jobs.length)return;
+  retryTimer=setTimeout(()=>{retryTimer=null;void drain();},retryDelay);
+  retryDelay=Math.min(30000,retryDelay*2);
+ }
+ function drain(){
+  if(draining)return pending;
+  if(!jobs.length)return Promise.resolve(true);
+  if(navigator.onLine===false){connection()?.report("tracking","reconnecting");return Promise.resolve(false);}
+  clearTimeout(retryTimer);retryTimer=null;draining=true;
+  pending=(async()=>{
+   while(jobs.length){
+    const job=jobs[0],a=job.a;
+    if(a.user!==identity()||a.token!==session()){jobs.shift();continue;}
+    try{
+     const result=await api(job.body,a.token);
+     jobs.shift();a.error=false;retryDelay=1500;
+     if(job.after)job.after(result);
+    }catch(e){
+     if(connection()?.transient(e)){
+      connection().report("tracking","reconnecting");
+      if(current===a){const n=el("ca-track-status");if(n)n.textContent="Progress pending · will sync when connected";const v=el("ca-reward-value");if(v)v.textContent="Pending";}
+      scheduleDrain();return false;
+     }
+     // A real authorization or validation rejection must not be retried forever.
+     a.error=true;jobs.shift();
+     while(jobs.length&&jobs[0].a===a)jobs.shift();
+     if(current===a)status("Progress could not be saved. This attempt is unranked.");
+    }
+   }
+   connection()?.report("tracking","online");return true;
+  })().finally(()=>{draining=false;if(jobs.length&&retryTimer===null&&navigator.onLine!==false)scheduleDrain();});
+  return pending;
+ }
+ function enqueue(a,body,after){
+  if(a.error)return pending;
+  jobs.push({a,body,after});return drain();
+ }
+ if(window.caPuzzleConnection){
+  addEventListener("online",()=>{retryDelay=1500;void drain();});
+  addEventListener("offline",()=>{clearTimeout(retryTimer);retryTimer=null;});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&jobs.length)void drain();});
+ }
 const journalKey=uid=>"caPuzzleAttempt:v1:"+uid;
 function journal(a){try{sessionStorage.setItem(journalKey(a.user),JSON.stringify({id:a.id,puzzle:a.puzzle,requests:a.requests,finished:a.finished}));}catch{}}
 function clearJournal(a){try{const saved=JSON.parse(sessionStorage.getItem(journalKey(a.user))||"null");if(saved?.id===a.id)sessionStorage.removeItem(journalKey(a.user));}catch{}}
@@ -51,7 +89,7 @@ function event(type,uci){
  const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:type,uci};
  a.requests.push(body);journal(a);enqueue(a,body,r=>acceptResult(a,r,type));
 }
-window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>pending,profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
+window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>drain(),profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
 function td(tr,value){const d=document.createElement("td");d.textContent=String(value??"—");tr.append(d);return d}
 function row(parent){const tr=document.createElement("tr");parent.append(tr);return tr}
 function msg(id,t){if(el(id))el(id).textContent=t}
