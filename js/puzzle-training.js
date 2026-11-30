@@ -91,13 +91,13 @@
       // Library download and authenticated history check are independent: run both at once.
       const [manifest,ready]=await Promise.all([currentLibrary.open(),refreshSelection(token)]);currentLibrary.filter={...trainingFilter};
       if(token!==operation||!ready)return;
-      const label=()=>{const node=element("ca-library-label");node.hidden=currentLibrary.base!=="excel/";node.textContent=node.hidden?"":"Backup library active";};label();
+      const label=()=>{const node=element("ca-library-label");node.hidden=currentLibrary.base!=="excel/";node.textContent=node.hidden?"":"Backup library active ("+currentLibrary.fallbackReason+")";node.title=node.hidden?"":"Primary Cloudflare library failed. Reload to retry the primary connection.";};label();
       let puzzle;
       try{puzzle=await choosePuzzle(seen);}catch(error){
         if(token!==operation||currentLibrary.controller.signal.aborted)throw error;
         const upstream=/Puzzle batch unavailable|Invalid puzzle batch|Failed to fetch|NetworkError|fetch failed/i.test(error.message)||error.name==="TimeoutError"||error instanceof TypeError;
         if(!upstream||currentLibrary.base==="excel/")throw error;
-        await currentLibrary.openBackup();label();puzzle=await choosePuzzle(seen);
+        await currentLibrary.openBackup(error,"batch");label();puzzle=await choosePuzzle(seen);
       }
       if(token!==operation)return;
       activate(puzzle);

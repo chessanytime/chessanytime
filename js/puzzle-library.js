@@ -1,6 +1,7 @@
 class PuzzleLibrary {
   constructor() {
     this.manifest = null;
+    this.fallbackReason = "";
     this.base = "excel/";
     this.cache = new Map();
     this.metaCache = new Map();
@@ -21,10 +22,15 @@ class PuzzleLibrary {
     } catch (error) {
       if (this.controller.signal.aborted) throw error;
       console.warn("Cloudflare puzzle library unavailable; using local backup.", error.message);
-      return this.openBackup();
+      return this.openBackup(error, "index");
     }
   }
-  async openBackup(){
+  async openBackup(error, stage="batch"){
+    const message=String(error?.message||"Unknown error");
+    const status=message.match(/\((\d{3})\)/)?.[1];
+    const reason=status?"HTTP "+status:error?.name==="TimeoutError"?"9-second timeout":/invalid/i.test(message)?"invalid data":error instanceof TypeError||/failed to fetch|networkerror|load failed|fetch failed/i.test(message)?"network or CORS failure":message.slice(0,120);
+    this.fallbackReason=stage+" — "+reason;
+    console.warn("Primary puzzle library fallback:",this.fallbackReason,error);
     this.base="excel/";this.manifest=null;this.cache.clear();this.metaCache.clear();this.metaPending.clear();return this.loadManifest();
   }
   async loadManifest() {
