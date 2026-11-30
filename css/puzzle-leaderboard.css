@@ -90,3 +90,18 @@ body #puzzle-leaderboard .ca-podium-medal{display:flex;flex-direction:column;jus
 #puzzle-leaderboard #ca-rank-message{color:#52677d!important}
 #puzzle-leaderboard #ca-rank-message:empty{display:none}
 @media(max-width:560px){#puzzle-leaderboard .ca-podium{gap:6px;padding:0;margin:18px 0}#puzzle-leaderboard .ca-podium-copy a{font-size:.73rem}#puzzle-leaderboard .ca-podium-copy small{font-size:.65rem}#puzzle-leaderboard .ca-podium-avatar{width:36px;height:36px}#puzzle-leaderboard [data-place="1"] .ca-podium-avatar{width:44px;height:44px}#puzzle-leaderboard .ca-podium-medal strong{font-size:1.5rem}#puzzle-leaderboard .ca-puzzle-table td{padding:10px 6px}#puzzle-leaderboard .ca-rank-tabs button{padding:7px 10px}}
+
+/* Tournament-style trophies: artwork used by Lichess Swiss podiums (MIT, see asset LICENSE). */
+#puzzle-leaderboard .ca-podium{grid-template-columns:minmax(0,29fr) minmax(0,44fr) minmax(0,27fr);align-items:end;gap:10px;max-width:760px;margin:20px auto 28px;padding:4px 0}
+body #puzzle-leaderboard .ca-podium-card{justify-content:flex-end;align-items:center;text-align:center;gap:0}
+#puzzle-leaderboard .ca-podium-trophy{display:block;object-fit:contain;max-width:100%;width:144px;height:154px;margin:0 auto 8px}
+#puzzle-leaderboard [data-place="1"] .ca-podium-trophy{width:218px;height:218px}
+#puzzle-leaderboard [data-place="3"] .ca-podium-trophy{width:128px;height:128px}
+#puzzle-leaderboard .ca-podium-copy{width:100%;padding:3px 0 0;gap:6px}
+#puzzle-leaderboard .ca-podium-copy a{font-size:clamp(.85rem,1.6vw,1.15rem);letter-spacing:-.025em}
+#puzzle-leaderboard [data-place="1"] .ca-podium-copy a{font-size:clamp(1rem,2vw,1.45rem)}
+#puzzle-leaderboard .ca-podium-stats{display:grid;grid-template-columns:auto auto;column-gap:12px;row-gap:3px;margin:0 auto;font-size:.85rem;line-height:1.5}
+#puzzle-leaderboard .ca-podium-stats dt{color:#52677d;text-align:left}
+#puzzle-leaderboard .ca-podium-stats dd{margin:0;font-weight:700;color:#20364f;text-align:right;font-variant-numeric:tabular-nums}
+#puzzle-leaderboard .ca-podium[data-count="2"]{grid-template-columns:repeat(2,minmax(0,245px))}
+@media(max-width:560px){#puzzle-leaderboard .ca-podium{gap:5px;margin:16px auto 20px}#puzzle-leaderboard .ca-podium-trophy{height:88px;width:85px}#puzzle-leaderboard [data-place="1"] .ca-podium-trophy{height:124px;width:124px}#puzzle-leaderboard [data-place="3"] .ca-podium-trophy{height:75px;width:75px}#puzzle-leaderboard .ca-podium-stats{font-size:.72rem;column-gap:5px}#puzzle-leaderboard .ca-podium-copy a{font-size:.75rem}#puzzle-leaderboard [data-place="1"] .ca-podium-copy a{font-size:.87rem}}

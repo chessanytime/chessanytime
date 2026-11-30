@@ -42,17 +42,16 @@ function playerLink(p){const a=document.createElement("a");a.textContent=p.usern
 function podium(rows){
  const target=el("ca-podium");if(!target)return;target.replaceChildren();target.hidden=!rows.length;
  const top=rows.slice(0,3);target.dataset.count=String(top.length);
- for(const p of top){
-  const place=String(p.rank),card=document.createElement("article");card.className="ca-podium-card";card.dataset.place=place;
+ const trophies=["lichess-massive.svg","lichess-silver-1.svg","lichess-bronze-2.svg"];
+ for(const i of [1,0,2]){
+  const p=top[i];if(!p)continue;const place=String(i+1),card=document.createElement("article");card.className="ca-podium-card";card.dataset.place=place;
+  const trophy=document.createElement("img");trophy.className="ca-podium-trophy";trophy.src="images/leaderboard/"+trophies[i];trophy.alt=["Gold trophy","Silver trophy","Bronze trophy"][i];trophy.decoding="async";
   const copy=document.createElement("div");copy.className="ca-podium-copy";
-  const avatar=document.createElement("span");avatar.className="ca-podium-avatar";avatar.textContent=String(p.username||"?").slice(0,1).toUpperCase();avatar.setAttribute("aria-hidden","true");
-  const xp=document.createElement("strong");xp.textContent=Number(p.xp).toLocaleString()+" XP";
-  const solved=document.createElement("small");solved.textContent=p.solved+" rewarded solves";
-  copy.append(avatar,playerLink(p),xp,solved);
-  const medal=document.createElement("div");medal.className="ca-podium-medal";medal.setAttribute("aria-label","Rank "+place);
-  const rank=document.createElement("strong");rank.textContent=place;
-  const label=document.createElement("span");label.textContent=({"1":"GOLD","2":"SILVER","3":"BRONZE"})[place]||"RANK";
-  medal.append(rank,label);card.append(copy,medal);target.append(card);
+  const stats=document.createElement("dl");stats.className="ca-podium-stats";
+  for(const [label,value] of [["XP",Number(p.xp).toLocaleString()],["Solved",String(p.solved)]]){
+   const term=document.createElement("dt"),detail=document.createElement("dd");term.textContent=label;detail.textContent=value;stats.append(term,detail);
+  }
+  copy.append(playerLink(p),stats);card.append(trophy,copy);target.append(card);
  }
 }
 async function loadRank(){
