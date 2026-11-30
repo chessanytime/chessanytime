@@ -328,3 +328,26 @@ body #puzzles .side #practice-next{width:100%;min-height:52px}
  body #puzzles .side #lichess-login-message{grid-column:1;grid-row:5;margin:0 10px 8px}
  body #puzzles .ca-workspace-split .ca-puzzle-account{grid-column:1;grid-row:6}
 }
+
+/* One stable action slot: while solving show Hint / Solution; after finishing show Next. */
+body #puzzles .side .ca-puzzle-action-slot{
+ --ca-action-height:54px;
+ display:grid;grid-template-columns:minmax(0,1fr);min-height:var(--ca-action-height);
+ margin:16px 0 0;align-items:stretch;
+}
+body #puzzles .side .ca-puzzle-action-slot>.row,
+body #puzzles .side .ca-puzzle-action-slot>.practice-actions{
+ grid-area:1/1;margin:0!important;min-height:var(--ca-action-height);
+}
+body #puzzles .side .ca-puzzle-action-slot>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body #puzzles .side .ca-puzzle-action-slot:has(#practice-next:not([hidden]))>.row{display:none!important}
+body #puzzles .side .ca-puzzle-action-slot>.practice-actions:has(#practice-next[hidden]){display:none!important}
+body #puzzles .side .ca-puzzle-action-slot>.practice-actions:has(#practice-next:not([hidden])){display:flex;align-items:stretch}
+body #puzzles .side .ca-puzzle-action-slot :is(#bh,#practice-giveup,#practice-next){
+ box-sizing:border-box;height:var(--ca-action-height);min-height:var(--ca-action-height);margin:0;
+}
+body #puzzles .side .ca-retry-actions:has(#practice-retry:not([hidden])){margin:10px 0 0}
+@media(max-width:820px){
+ body #puzzles .side .ca-puzzle-action-slot{--ca-action-height:44px;margin-top:10px}
+ body #puzzles .side .ca-puzzle-action-slot>.row{gap:8px}
+}
