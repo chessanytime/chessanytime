@@ -1,0 +1,33 @@
+/* Compact Puzzle Arena, loaded after the existing board and tracking styles. */
+body #puzzles{padding-top:12px}
+#puzzles .ca-arena-header{width:min(100%,calc(2 * var(--ca-user-board-width,var(--ca-default-board-size,579px)) + 30px));margin:0 auto 10px;gap:8px;align-items:center;flex-direction:row}
+#puzzles .ca-arena-header h1{font:700 clamp(1.25rem,1.8vw,1.65rem)/1.2 Bricolage Grotesque,Poppins,sans-serif!important;letter-spacing:-.02em;margin:0!important}
+#ca-library-label{font-size:.8rem;color:#e9b77f}
+#puzzles .ca-visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+body #puzzles .side{padding:16px 18px;gap:0}
+body #puzzles.is-practice .puzzle-status{border-top:0;padding:0}
+#puzzles .ca-turn-line{gap:10px}#puzzles .ca-turn-line img{width:42px;height:42px}
+#puzzles #st{font-size:1.3rem!important;line-height:1.25}#puzzles #mt{font-size:.85rem;line-height:1.4}
+#puzzles .side .puzzle-status .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0!important}
+#puzzles .side .btn{min-height:36px;padding:8px 12px;font-size:.85rem;line-height:1.25}
+#puzzles .ca-training-filter{padding:11px 12px;margin:8px 0 10px;gap:7px;background:#f6f8fa;border-radius:10px}
+.ca-training-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:10px}
+#puzzles .ca-training-grid label{display:grid;gap:4px;min-width:0;font-size:.76rem}
+#puzzles .ca-training-grid select{width:100%;padding:7px 8px;min-height:36px;background:#fff;border:1px solid #cbd7e3;font-size:.83rem;color:#17283c}
+#puzzles .ca-training-filter .btn{margin:0;min-height:34px}
+#puzzles .practice-summary{margin:8px 0 10px;gap:6px}
+#puzzles .practice-summary>div{padding:8px;background:#f6f8fa;min-height:0}
+#puzzles .practice-summary span{font-size:.7rem}#puzzles .practice-summary strong{font-size:.92rem;line-height:1.4;margin-top:3px}
+#puzzles .side #practice-panel{margin:0 0 6px}
+#puzzles .practice-actions{margin:6px 0;gap:6px}
+#puzzles .practice-actions:has(> button:not([hidden])){display:flex}
+#puzzles .practice-actions:not(:has(> button:not([hidden]))){display:none}
+#puzzles .practice-actions .btn{flex:1}
+#puzzles .ca-session-reward{padding:10px 12px;margin:6px 0 0}
+#puzzles .ca-session-reward .ca-reward-icon{width:32px;height:32px;font-size:1.2rem}
+#puzzles .ca-session-reward strong{font-size:1.15rem}#puzzles .ca-session-reward p{font-size:.8rem;margin:5px 0 7px}
+#puzzles .ca-training-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#puzzles .ca-training-links a{text-align:center;border:1px solid #ffffff32;border-radius:7px;padding:7px 4px;font-size:.78rem}
+#puzzles .practice-login-cta{padding:7px 0 0;margin:0;border:0;background:transparent}
+#puzzles .practice-login-cta .btn{min-height:36px}
+@media(max-width:700px){#puzzles .ca-arena-header{padding:0 12px;margin:0 0 8px}body #puzzles .side{padding:10px;gap:8px}#puzzles .side #practice-panel{padding:10px;margin:0}#puzzles .ca-training-filter{margin:0 0 8px}#puzzles .practice-login-cta{padding:0}#puzzles .ca-session-reward{margin:0}#puzzles.is-practice .puzzle-status{padding:12px!important}}

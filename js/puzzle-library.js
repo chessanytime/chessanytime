@@ -79,7 +79,6 @@ class PuzzleLibrary {
     if (!chunks.length) return null;
     const remaining = [...chunks];
     const filter=this.filter, focused=filter.mode!=="adaptive";
-    if(filter.mode==="opening"&&!this.manifest.metadataFields)throw Error("Opening training needs the expanded R2 library. Try again when it is available.");
     let attempts=0;
     while (remaining.length && attempts++ < (focused?32:24)) {
       const weight = remaining.reduce((sum, chunk) => sum + chunk.count, 0);
@@ -91,14 +90,12 @@ class PuzzleLibrary {
       let rows=(await this.read(chunk)).filter(row=>row[3]>=min&&row[3]<=max&&!excluded.has(row[0])&&(filter.mode!=="theme"||row[4].split(/\s+/).includes(filter.value)));
       if(!rows.length)continue;
       let meta=null;
-      if(filter.mode==="opening"){try{meta=await this.metadata(chunk);}catch(error){if(this.controller.signal.aborted)throw error;throw Error("Opening metadata unavailable. Please retry.");}}
-      else if(this.manifest.metadataFields){
+      if(this.manifest.metadataFields){
         // Quality weights are optional for ordinary practice, never block the board on a slow metadata request.
         const pending=this.metadata(chunk).catch(()=>null);
         let timer;try{meta=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),200)})]);}finally{clearTimeout(timer);}
       }
       if(this.controller.signal.aborted)throw new DOMException("Puzzle loading cancelled","AbortError");
-      if(filter.mode==="opening"){const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");const wanted=norm(filter.value);rows=rows.filter(row=>(Array.isArray(meta?.get(row[0])?.[5])?meta.get(row[0])[5]:String(meta?.get(row[0])?.[5]||"").split(/\s+/)).some(tag=>norm(String(tag)).includes(wanted)));}
       if(rows.length){const center=(min+max)/2;const weights=rows.map(row=>{const m=meta?.get(row[0]);const pop=Number.isFinite(m?.[2])?Math.max(.35,Math.min(1.8,1+m[2]/100)):1;const plays=Number.isFinite(m?.[1])?1+Math.min(1,Math.log10(1+Math.max(0,m[1]))/5):1;const confidence=Number.isFinite(m?.[3])?Math.max(.5,Math.min(1.5,100/Math.max(40,m[3]))):1;return pop*plays*confidence/(1+Math.abs(row[3]-center)/175);});let pick=Math.random()*weights.reduce((a,b)=>a+b,0),i=0;while(i<rows.length-1&&(pick-=weights[i])>=0)i++;const row=rows[i];return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,unranked:focused};}
     }
     return null;
@@ -106,8 +103,8 @@ class PuzzleLibrary {
   async guest(min,max,excluded){
     const puzzle=await this.choose(min,max,excluded);
     if(puzzle)return puzzle;
-    if(this.filter.mode!=="adaptive")throw Error("No matching easy puzzle found in the sampled batches. Try again or select another filter.");
-    throw new Error("No fresh easy puzzles found in the sampled batches. Try again or log in for a wider selection.");
+    if(this.filter.mode!=="adaptive")throw Error("No matching puzzle found at this difficulty in the sampled batches. Try again or select another filter.");
+    throw new Error("No fresh puzzles found in the sampled batches. Try again or log in for a wider selection.");
   }
   async near(rating,excluded){
     for(const width of [125,250,450]){const p=await this.choose(Math.max(0,rating-width),Math.min(4000,rating+width),excluded);if(p)return p;}
