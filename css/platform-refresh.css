@@ -28,3 +28,5 @@
 #pgn #pgn-paste-import{margin:6px 0;width:100%}#pgn .pgn-toolbar{flex-wrap:wrap}
 @media(max-width:700px){.ca-platform-intro,.ca-arena-header,.ca-event-toolbar{align-items:flex-start;flex-direction:column;gap:12px}.ca-platform-stat{width:100%;box-sizing:border-box}#home .ca-platform-quick{grid-template-columns:repeat(2,minmax(0,1fr))}#home .ca-platform-quick a{gap:8px;padding:12px 9px}#puzzles .side{padding:14px}.ca-arena-header h1{font-size:1.8rem}}
 @media(prefers-reduced-motion:reduce){#home .ca-platform-quick a{transition:none}}
+
+#home .ca-photo-controls{position:absolute;top:12px;right:12px;z-index:3;display:flex;align-items:center;gap:5px;padding:5px;border-radius:12px;background:#142438d9;color:#fff}#home .ca-photo-controls button{border:0;background:#ffffff15;color:#fff;min-width:36px;height:36px;border-radius:8px;font-size:1rem;cursor:pointer}#home .ca-photo-controls button:hover{background:#ffffff35}#home .ca-photo-controls span{font-size:.75rem;min-width:42px;text-align:center}#home .ca-photo-controls button:focus-visible{outline:2px solid #e9bd80;outline-offset:2px}

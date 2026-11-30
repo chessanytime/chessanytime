@@ -31,9 +31,9 @@ class PuzzleLibrary {
     }
   }
   async loadManifest() {
-    let manifest;
+    let manifest, loadedFromCache=false;
     const key="ca-manifest:"+this.base;
-    try {const saved=JSON.parse(sessionStorage.getItem(key)||"null");if(saved&&Date.now()-saved.time<300000)manifest=saved.data;}catch{}
+    try {const saved=JSON.parse(sessionStorage.getItem(key)||"null");if(saved&&Date.now()-saved.time<300000){manifest=saved.data;loadedFromCache=true;}}catch{}
     if(!manifest){const response=await fetch(this.base+"manifest.json",{cache:"no-cache",signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(9000)])});if(!response.ok)throw Error("Puzzle library unavailable ("+response.status+").");manifest=await response.json();}
     if (manifest.version !== 1 || !Number.isInteger(manifest.total) || manifest.total < 1 ||
         !Array.isArray(manifest.sources) || !manifest.sources.length ||
@@ -46,7 +46,7 @@ class PuzzleLibrary {
       throw new Error("The puzzle index is invalid. Rebuild the CSV library.");
     }
     this.manifest = manifest;
-    try{sessionStorage.setItem(key,JSON.stringify({time:Date.now(),data:manifest}));}catch{}
+    if(!loadedFromCache)try{sessionStorage.setItem(key,JSON.stringify({time:Date.now(),data:manifest}));}catch{}
     return manifest;
   }
   async jsonBatch(path, validate){
@@ -91,7 +91,7 @@ class PuzzleLibrary {
       let rows=(await this.read(chunk)).filter(row=>row[3]>=min&&row[3]<=max&&!excluded.has(row[0])&&(filter.mode!=="theme"||row[4].split(/\s+/).includes(filter.value)));
       if(!rows.length)continue;
       let meta=null;try{meta=await this.metadata(chunk);}catch(error){if(this.controller.signal.aborted)throw error;if(filter.mode==="opening")throw Error("Opening metadata unavailable. Please retry.");}
-      if(filter.mode==="opening"){const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");const wanted=norm(filter.value);rows=rows.filter(row=>(meta?.get(row[0])?.[5]||"").split(/\s+/).some(tag=>norm(tag).startsWith(wanted)));}
+      if(filter.mode==="opening"){const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");const wanted=norm(filter.value);rows=rows.filter(row=>(meta?.get(row[0])?.[5]||"").split(/\s+/).some(tag=>norm(tag).includes(wanted)));}
       if(rows.length){const center=(min+max)/2;const weights=rows.map(row=>{const m=meta?.get(row[0]);const pop=Number.isFinite(m?.[2])?Math.max(.35,Math.min(1.8,1+m[2]/100)):1;const plays=Number.isFinite(m?.[1])?1+Math.min(1,Math.log10(1+Math.max(0,m[1]))/5):1;const confidence=Number.isFinite(m?.[3])?Math.max(.5,Math.min(1.5,100/Math.max(40,m[3]))):1;return pop*plays*confidence/(1+Math.abs(row[3]-center)/175);});let pick=Math.random()*weights.reduce((a,b)=>a+b,0),i=0;while(i<rows.length-1&&(pick-=weights[i])>=0)i++;const row=rows[i];return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,unranked:focused};}
     }
     return null;
@@ -118,13 +118,13 @@ class PuzzleLibrary {
     // A library boundary must be visible to the player, not silently treated as a difficulty change.
     const distance = chunk => rating < chunk.min ? chunk.min-rating : rating > chunk.max ? rating-chunk.max : 0;
     const closest = [...this.manifest.chunks].sort((a,b) => distance(a)-distance(b));
-    for (const chunk of closest) {
+    for (const chunk of closest.slice(0,32)) {
       const rows = (await this.read(chunk)).filter(row => !excluded.has(row[0]));
       if (!rows.length) continue;
       rows.sort((a,b) => Math.abs(a[3]-rating)-Math.abs(b[3]-rating));
       const row = rows[0];
       return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,boundary:true};
     }
-    throw new Error("No eligible puzzles remain in this session and the 30-day cooldown. Try again later when more puzzles are available.");
+    throw new Error("No eligible puzzles found in the nearby batches. Try again or adjust your difficulty.");
   }
 }
