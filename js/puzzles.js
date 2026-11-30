@@ -1,7 +1,8 @@
 let g,cur,idx=0,sel,last,flip=false,done=false,failed=false,hintSq,themeRevealed=false;
 let boardMarks=[],userBoardMarks=[],activeGesture=null,puzzleWaiting=false,puzzleReplyTimer=null,puzzleGeneration=0,dailyRequest=null;
-let puzzlePremove=null,puzzleRetrying=false;
-function puzzleCanPremove(){return !!g&&!!cur?.practice&&!done&&puzzleWaiting&&!puzzleRetrying&&!window.pgnStudy;}
+let puzzlePremove=null,puzzleRetrying=false,puzzleRevealing=false,puzzleRevealSan=[];
+const PUZZLE_REVEAL_DELAY=650;
+function puzzleCanPremove(){return !!g&&!!cur?.practice&&!done&&puzzleWaiting&&!puzzleRetrying&&!puzzleRevealing&&!window.pgnStudy;}
 function puzzleInputPosition(){if(!puzzleCanPremove())return g;const next=new Chess(g.fen()),u=cur.moves[idx];if(!u||!next.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))return null;return next;}
 function puzzleClearPremove(){puzzlePremove=null;}
 function puzzleQueuePremove(from,to,promotion){if(!puzzleCanPremove())return false;const pos=puzzleInputPosition();const legal=pos?.moves({square:from,verbose:true}).filter(m=>m.to===to)||[];if(!legal.length)return false;if(!promotion&&legal.some(m=>m.promotion)){requestPromotion(from,to,legal);return true;}if(!legal.some(m=>(m.promotion||undefined)===(promotion||undefined)))return false;puzzlePremove={from,to,promotion,generation:puzzleGeneration};sel=null;draw();return true;}
@@ -11,7 +12,7 @@ function cancelPuzzle(){
  puzzleClearPremove();
  window.caPuzzleTracking?.abandon();
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
- dailyRequest?.abort();dailyRequest=null;puzzleWaiting=false;puzzleRetrying=false;done=false;
+ dailyRequest?.abort();dailyRequest=null;puzzleWaiting=false;puzzleRetrying=false;puzzleRevealing=false;puzzleRevealSan=[];done=false;
  document.getElementById('promotion-dialog')?.close();
  g=null;cur=null;sel=null;activeGesture=null;boardMarks=[];userBoardMarks=[];clearGhost();resetPuzzleFeedback();
  $('#bd').replaceChildren();
@@ -21,7 +22,7 @@ function startPuzzle(resume=false){
  window.caPuzzleTracking?.start(cur,resume);
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;
  document.getElementById('promotion-dialog')?.close();
- g=new Chess(cur.fen);idx=0;sel=null;last=null;done=false;failed=false;hintSq=null;themeRevealed=false;
+ g=new Chess(cur.fen);idx=0;sel=null;last=null;done=false;failed=false;hintSq=null;themeRevealed=false;puzzleRevealing=false;puzzleRevealSan=[];
  resetPuzzleFeedback();
  const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup)dailyGiveup.hidden=!cur.daily;
  boardMarks=[];userBoardMarks=[];activeGesture=null;puzzleWaiting=false;puzzleRetrying=false;clearGhost();flip=g.turn()==='b';cur.side0=g.turn();
@@ -85,23 +86,39 @@ function revealPuzzleAnalysis(){
 function finishPuzzle(won){
  puzzleClearPremove();
  if(done)return;
- done=true;puzzleWaiting=false;puzzleRetrying=false;sel=null;hintSq=null;boardMarks=[];
+ done=true;puzzleWaiting=false;puzzleRetrying=false;puzzleRevealing=false;sel=null;hintSq=null;boardMarks=[];
  revealPuzzleAnalysis();
  const hint=document.getElementById('bh');if(hint)hint.disabled=true;const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup)dailyGiveup.disabled=true;
  say(won?'Puzzle complete!':'Solution revealed',won?'ok':'no',won?(failed?'Solved after a mistake. Review or continue when ready.':'Well played!'):'Review the solution before continuing.');
  draw();
  document.dispatchEvent(new CustomEvent('puzzle-result',{detail:{won:won&&!failed,solved:won,puzzle:cur}}));
 }
-function giveUpPuzzle(){
+function playSolutionSequence(resume=false,san=[]){
+ if(!cur||!g||done||puzzleRetrying||puzzleRevealing)return;
  puzzleClearPremove();
- if(!cur||!g||done||puzzleRetrying)return;
- clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;puzzleGeneration++;puzzleWaiting=false;failed=true;
+ clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;
+ const generation=++puzzleGeneration,puzzle=cur;
+ puzzleWaiting=true;puzzleRevealing=true;failed=true;sel=null;hintSq=null;boardMarks=[];
+ puzzleRevealSan=[...san];
+ document.getElementById('promotion-dialog')?.close();
+ for(const id of ['bh','practice-giveup','daily-giveup']){const button=document.getElementById(id);if(button)button.disabled=true;}
  revealPuzzleAnalysis();
- window.caPuzzleTracking?.event('giveup');
- const san=[];while(idx<cur.moves.length){const u=cur.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;san.push(m.san);last=[m.from,m.to];idx++}
- const el=document.getElementById('puzzle-solution');if(el){el.textContent='Remaining solution: '+san.join(' ');el.hidden=false}
- finishPuzzle(false);
+ const showSan=()=>{const el=document.getElementById('puzzle-solution');if(el){el.textContent='Remaining solution: '+puzzleRevealSan.join(' ');el.hidden=!puzzleRevealSan.length;}};
+ if(!resume)window.caPuzzleTracking?.event('giveup');
+ say('Showing solution…','','Watch the moves one by one.');showSan();draw();puzzleCheckpoint();
+ const step=()=>{
+  if(generation!==puzzleGeneration||cur!==puzzle||!g||!puzzleRevealing)return;
+  puzzleReplyTimer=null;
+  if(idx>=cur.moves.length){finishPuzzle(false);return;}
+  const u=cur.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+  if(!m){finishPuzzle(false);return;}
+  idx++;last=[m.from,m.to];puzzleRevealSan.push(m.san);
+  window.boardSound?.(m);showSan();draw();puzzleCheckpoint();
+  puzzleReplyTimer=setTimeout(step,PUZZLE_REVEAL_DELAY);
+ };
+ puzzleReplyTimer=setTimeout(step,resume?PUZZLE_REVEAL_DELAY:180);
 }
+function giveUpPuzzle(){playSolutionSequence();}
 // Place the choice on the destination file, extending inward from the promotion rank.
 function positionPromotionChooser(dialog,to){
  const board=document.getElementById('bd'),square=board?.querySelector('.sq[data-s="'+to+'"]');

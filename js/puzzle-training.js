@@ -9,7 +9,7 @@
   const storageKey=uid=>"caPuzzleActive:v1:"+uid;
   function readSaved(){try{const s=JSON.parse(sessionStorage.getItem(storageKey(identity()))||"null");return s?.puzzle?.id&&Array.isArray(s.puzzle.moves)&&s.uid===identity()?s:null;}catch{return null;}}
   function clearSaved(){try{sessionStorage.removeItem(storageKey(identity()));}catch{}}
-  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintSq,themeRevealed,flip,fen:done?g.fen():null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
+  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,revealing:puzzleRevealing,revealSan:puzzleRevealSan,hintSq,themeRevealed,flip,fen:done?g.fen():null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
   document.addEventListener("ca-puzzle-checkpoint",saveState);
   const targetRating=()=>Math.max(100,Math.min(3500,Math.round((practiceRating??1500)+appliedDifficulty)));
   function selectionRange(){const target=targetRating();return signedIn()?[Math.max(0,target-125),Math.min(4000,target+125)]:guestRange()}
@@ -69,8 +69,8 @@
     if(saved){
       const count=Math.max(0,Math.min(prepared.moves.length,Number(saved.idx)||0));
       for(let i=0;i<count;i++){const u=prepared.moves[i],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)throw Error("Could not restore the saved puzzle position.");last=[m.from,m.to];idx++;}
-      if(!saved.done&&g.turn()!==prepared.side0&&idx<prepared.moves.length){const u=prepared.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m){last=[m.from,m.to];idx++;}}
-      failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||idx>=prepared.moves.length;
+      if(!saved.done&&!saved.revealing&&g.turn()!==prepared.side0&&idx<prepared.moves.length){const u=prepared.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m){last=[m.from,m.to];idx++;}}
+      failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||(!saved.revealing&&idx>=prepared.moves.length);
       if(saved.themeRevealed)revealPuzzleThemes();
       if(done&&saved.fen){const terminal=new Chess(saved.fen);g=terminal;}
       if(saved.solution){const node=element("puzzle-solution");node.textContent=saved.solution;node.hidden=false;}
@@ -79,8 +79,9 @@
       draw();
     }
     updateLevel();
-    element("practice-giveup").disabled=done;
+    element("practice-giveup").disabled=done||!!saved?.revealing;
     element("practice-next").hidden=!done;element("practice-next").disabled=false;
+    if(saved?.revealing&&!done)playSolutionSequence(true,Array.isArray(saved.revealSan)?saved.revealSan:[]);
     message(puzzle.boundary?"No nearby rating match was available. This is the closest eligible puzzle.":"");saveState();
   }
   async function prefetch(token){
@@ -177,7 +178,7 @@
   element("practice-next").addEventListener("click",async()=>{const token=operation;await window.caPuzzleTracking?.flush();if(token!==operation)return;if(!library){message("The library is unavailable. Select Try loading again to reconnect.",true);element("practice-retry").hidden=false;return;}void advance(token)});
   document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel();saveState()}});
   element("ca-theme").addEventListener("change",()=>{element("ca-filter-note").hidden=element("ca-theme").value==="mix";});
-  element("ca-apply-filter").addEventListener("click",async()=>{if(loading)return;if(active&&!done&&!confirm("Start a new training session? The current puzzle will be abandoned."))return;const value=element("ca-theme").value;trainingFilter={mode:value==="mix"?"adaptive":"theme",value};appliedDifficulty=Number(element("practice-difficulty").value);element("ca-apply-filter").disabled=true;try{await window.caPuzzleTracking?.flush();wins=0;losses=0;streak=0;clearSaved();setMode();}finally{element("ca-apply-filter").disabled=false;}});
+  element("ca-apply-filter").addEventListener("click",async()=>{if(loading)return;if(puzzleRevealing)return;if(active&&!done&&!confirm("Start a new training session? The current puzzle will be abandoned."))return;const value=element("ca-theme").value;trainingFilter={mode:value==="mix"?"adaptive":"theme",value};appliedDifficulty=Number(element("practice-difficulty").value);element("ca-apply-filter").disabled=true;try{await window.caPuzzleTracking?.flush();wins=0;losses=0;streak=0;clearSaved();setMode();}finally{element("ca-apply-filter").disabled=false;}});
   element("practice-retry").addEventListener("click",()=>{saveState();operation++;prefetching=null;library?.close();library=null;loading=false;void begin()});
   document.addEventListener("lichess-session-change",()=>{
     if(!loginReady||mode!=="practice")return;
