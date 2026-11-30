@@ -55,7 +55,7 @@ async function lichessRequest(path, options = {}, token = lichessToken) {
 async function startLichessLogin() {
   const button = document.getElementById("lichess-login");
   const requested = new URLSearchParams(location.search).get("next");
-  const next = ["puzzles.html?mode=practice","puzzle-dashboard.html","puzzle-leaderboard.html"].includes(requested) ? requested : "account.html";
+  const next = ["puzzles.html?mode=practice","puzzle-dashboard.html","puzzle-leaderboard.html","community-admin.html"].includes(requested) ? requested : "account.html";
   if (me && lichessToken) { location.assign(next); return; }
   button.disabled = true;
   lichessMessage("lichess-login-message", "");
@@ -284,7 +284,7 @@ async function finishLichessLogin() {
     renderLichessProfile();
     updateLichessView();
     lichessMessage("lichess-login-message", "");
-    if(["puzzles.html?mode=practice","puzzle-dashboard.html","puzzle-leaderboard.html"].includes(pending.next)){
+    if(["puzzles.html?mode=practice","puzzle-dashboard.html","puzzle-leaderboard.html","community-admin.html"].includes(pending.next)){
       location.replace(pending.next);
       return;
     }
