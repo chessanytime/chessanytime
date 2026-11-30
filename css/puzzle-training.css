@@ -56,3 +56,6 @@ body dialog.ca-board-promotion .promotion-options button{box-sizing:border-box;d
 body dialog.ca-board-promotion .promotion-options button img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 body dialog.ca-board-promotion .promotion-options button:hover,body dialog.ca-board-promotion .promotion-options button:focus-visible{background:#b3ce9b!important;box-shadow:inset 0 0 0 2px #658b4a}
 body dialog.ca-board-promotion .promotion-options button:disabled{opacity:.45}
+
+/* Analysis is available only after a mistake or completed puzzle. */
+#puzzles #practice-source[hidden]{display:none!important}

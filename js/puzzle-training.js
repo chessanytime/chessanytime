@@ -2,7 +2,7 @@
   let mode="practice",library=null,queue=[],seen=new Set(),operation=0,nextTimer=null,active=null,loading=false;
   let streak=0, trainingFilter={mode:"adaptive"}, wins=0,losses=0,accountId=null,pendingResult=null,practiceRating=null,recentSolved=new Set();
   const cooldown=30*24*60*60*1000;
-  const guestId="__guest__";let appliedDifficulty=0;
+  const guestId="__guest__";let appliedDifficulty=0,loginReady=false,prefetching=null;
   const guestRange=()=>appliedDifficulty<0?[1000,1300]:appliedDifficulty>0?[1600,1900]:[1300,1600];
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
@@ -84,6 +84,8 @@
     message(puzzle.boundary?"No nearby rating match was available. This is the closest eligible puzzle.":"");saveState();
   }
   async function prefetch(token){
+    if(prefetching===token||!library?.manifest)return;
+    prefetching=token;
     try{
       while(queue.length<(navigator.connection?.saveData?1:trainingFilter.mode==="adaptive"?3:1)&&token===operation&&library&&!document.hidden){
         const excluded=new Set([...seen,...queue.map(puzzle=>puzzle.id)]);
@@ -93,7 +95,7 @@
       }
     }catch(error){
       if(token===operation&&error.name!=="AbortError")console.warn("Puzzle prefetch:",error.message);
-    }
+    }finally{if(prefetching===token)prefetching=null;}
   }
   async function begin(){
     if(library||loading||mode!=="practice")return;
@@ -131,7 +133,7 @@
     }finally{if(token===operation){loading=false;element("practice-difficulty").disabled=false;}}
   }
   function stop(){
-    operation++;clearTimeout(nextTimer);nextTimer=null;pendingResult=null;
+    operation++;prefetching=null;clearTimeout(nextTimer);nextTimer=null;pendingResult=null;
     library?.close();library=null;queue=[];active=null;loading=false;
     element("practice-giveup").disabled=true;element("practice-difficulty").disabled=false;
     element("practice-next").hidden=true;element("practice-next").disabled=false;
@@ -148,7 +150,8 @@
     void begin();
   }
   async function advance(token){
-      if(token!==operation||!library||!pendingResult||document.hidden||loading)return;
+      if(token!==operation||!library||!pendingResult||document.hidden)return;
+      if(loading){message("Connecting to the puzzle library. Please try Next Puzzle again shortly.");return;}
       loading=true;element("practice-next").disabled=true;element("practice-difficulty").disabled=true;
       try{
         if(!await refreshSelection(token))return;
@@ -163,7 +166,7 @@
   }
   document.addEventListener("puzzle-result",event=>{
     if(mode!=="practice"||event.detail.puzzle!==active||pendingResult)return;
-    ++operation;const won=event.detail.won;
+    const won=event.detail.won;
     pendingResult={won};
     if(won){wins++;streak++;rememberCorrect(active.id);}else{losses++;streak=0;}
     if(!active.unranked&&!window.caPuzzleTracking?.ranked())recordRating(won,active.rating);updateLevel();updateScore();
@@ -175,22 +178,16 @@
   document.addEventListener('ca-puzzle-rating',e=>{if(signedIn()&&e.detail.id===identity()&&Number.isFinite(e.detail.rating)){practiceRating=e.detail.rating;updateLevel();saveState()}});
   element("ca-theme").addEventListener("change",()=>{element("ca-filter-note").hidden=element("ca-theme").value==="mix";});
   element("ca-apply-filter").addEventListener("click",async()=>{if(loading)return;if(active&&!done&&!confirm("Start a new training session? The current puzzle will be abandoned."))return;const value=element("ca-theme").value;trainingFilter={mode:value==="mix"?"adaptive":"theme",value};appliedDifficulty=Number(element("practice-difficulty").value);element("ca-apply-filter").disabled=true;try{await window.caPuzzleTracking?.flush();wins=0;losses=0;streak=0;clearSaved();setMode();}finally{element("ca-apply-filter").disabled=false;}});
-  element("practice-retry").addEventListener("click",()=>{saveState();library?.close();library=null;loading=false;void begin()});
+  element("practice-retry").addEventListener("click",()=>{saveState();operation++;prefetching=null;library?.close();library=null;loading=false;void begin()});
   document.addEventListener("lichess-session-change",()=>{
-    if(mode!=="practice")return;
+    if(!loginReady||mode!=="practice")return;
     if(accountId!==identity())setMode("practice");
   });
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden&&mode==="practice"){
-      saveState();operation++;clearTimeout(nextTimer);library?.close();loading=false;element("practice-next").disabled=false;element("practice-difficulty").disabled=false;
-    }else if(mode==="practice"&&library){
-      library.controller=new AbortController();
-      if(active&&!done)void prefetch(operation);
-      else if(pendingResult){element("practice-next").hidden=false;element("practice-next").disabled=false;}
-      else{stop();void begin()}
-    }
+    if(document.hidden){saveState();return;}
+    if(active&&!done&&library?.manifest)void prefetch(operation);
   });
-  addEventListener("pagehide",()=>{saveState();library?.close();});
-  addEventListener("pageshow",event=>{if(event.persisted&&library){library.controller=new AbortController();if(active&&!done)void prefetch(operation);}});
-  lichessReady.then(()=>setMode());
+  addEventListener("pagehide",()=>saveState());
+  addEventListener("pageshow",event=>{if(event.persisted&&active&&!done&&library?.manifest)void prefetch(operation);});
+  lichessReady.then(()=>{loginReady=true;setMode();});
 })();
