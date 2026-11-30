@@ -9,7 +9,7 @@
   const storageKey=uid=>"caPuzzleActive:v1:"+uid;
   function readSaved(){try{const s=JSON.parse(sessionStorage.getItem(storageKey(identity()))||"null");return s?.puzzle?.id&&Array.isArray(s.puzzle.moves)&&s.uid===identity()?s:null;}catch{return null;}}
   function clearSaved(){try{sessionStorage.removeItem(storageKey(identity()));}catch{}}
-  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintSq,themeRevealed,flip,fen:done?(window.caPuzzleLayout?.finalFen()||g.fen()):null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
+  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintSq,themeRevealed,flip,fen:done?g.fen():null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
   document.addEventListener("ca-puzzle-checkpoint",saveState);
   const targetRating=()=>Math.max(100,Math.min(3500,Math.round((practiceRating??1500)+appliedDifficulty)));
   function selectionRange(){const target=targetRating();return signedIn()?[Math.max(0,target-125),Math.min(4000,target+125)]:guestRange()}
