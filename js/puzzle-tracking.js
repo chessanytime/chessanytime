@@ -55,7 +55,9 @@ const jobs=[];let draining=false,retryTimer=null,retryDelay=1500;
   jobs.push({a,body,after});return drain();
  }
  if(window.caPuzzleConnection){
-  addEventListener("online",()=>{retryDelay=1500;void drain();});
+  function wakeDrain(){retryDelay=1500;void drain();}
+   addEventListener("online",wakeDrain);
+   document.addEventListener("ca-network-recovered",wakeDrain);
   addEventListener("offline",()=>{clearTimeout(retryTimer);retryTimer=null;});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&jobs.length)void drain();});
  }

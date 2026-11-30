@@ -9,10 +9,12 @@
   function scheduleReconnect(){clearReconnect();if(navigator.onLine===false||document.hidden)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;void reconnect();},reconnectDelay);reconnectDelay=Math.min(30000,reconnectDelay*2);}
   function networkFailure(error){if(!conn()?.transient(error))return false;conn().report("library","reconnecting");message("Connection interrupted. Reconnecting automatically…");scheduleReconnect();return true;}
   function connected(){reconnectDelay=1500;clearReconnect();conn()?.report("library","online");}
-  async function reconnect(){if(!loginReady||recoveryBusy||loading||document.hidden||navigator.onLine===false)return;recoveryBusy=true;try{if(!library)await begin();if(wantsNext&&library&&pendingResult)await requestNext();else if(library)await reconnectOnline();}finally{recoveryBusy=false;if(wantsNext&&pendingResult&&navigator.onLine!==false)scheduleReconnect();}}
+  async function reconnect(){if(!loginReady||document.hidden||navigator.onLine===false)return;if(recoveryBusy||loading||nextBusy){scheduleReconnect();return;}recoveryBusy=true;try{if(!library){await begin();if(!library)return;}if(wantsNext&&pendingResult)await requestNext();else await reconnectOnline();}finally{recoveryBusy=false;if(wantsNext&&pendingResult&&navigator.onLine!==false)scheduleReconnect();}}
   addEventListener("offline",()=>{saveState();clearReconnect();conn()?.report("library","reconnecting");});
-  addEventListener("online",()=>{reconnectDelay=1500;conn()?.report("library","reconnecting");void reconnectOnline();});
-  async function reconnectOnline(){if(!loginReady)return; if(library&&!wantsNext&&!loading){const token=operation;try{if(!signedIn()){const response=await fetch("header-logo-favicon.svg",{cache:"no-store",signal:AbortSignal.timeout(9000)});if(!response.ok){const error=Error("Connection check failed ("+response.status+")");error.status=response.status;throw error;}}if(await refreshSelection(token)){if(token!==operation)return;connected();void prefetch(token);}}catch(error){if(token===operation){if(!networkFailure(error)){conn()?.report("library","online");message(error.message,true);}}}}else void reconnect();}
+  function wakeConnection(){reconnectDelay=1500;clearReconnect();conn()?.report("library","reconnecting");void reconnect();}
+   addEventListener("online",wakeConnection);
+   document.addEventListener("ca-network-recovered",wakeConnection);
+  async function reconnectOnline(){if(!loginReady)return; if(library&&!wantsNext&&!loading){const token=operation;try{if(await refreshSelection(token)){if(token!==operation)return;connected();if(/^(Connection interrupted|Offline\.|Waiting to save)/.test(element("library-status").textContent))message("");void prefetch(token);}}catch(error){if(token===operation){if(!networkFailure(error)){conn()?.report("library","online");message(error.message,true);}}}}else if(wantsNext&&pendingResult)scheduleReconnect();}
   const guestRange=()=>appliedDifficulty<0?[1000,1300]:appliedDifficulty>0?[1600,1900]:[1300,1600];
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
@@ -105,7 +107,7 @@
         queue.push(puzzle);renderQueue();
       }
     }catch(error){
-      if(token===operation&&error.name!=="AbortError")console.warn("Puzzle prefetch:",error.message);
+      if(token===operation&&error.name!=="AbortError"){console.warn("Puzzle prefetch:",error.message);if(!queue.length)networkFailure(error);}
     }finally{if(prefetching===token)prefetching=null;}
   }
   async function begin(){
@@ -187,8 +189,8 @@
   });
   element("practice-giveup").addEventListener("click",()=>{if(active&&!done)giveUpPuzzle()});
   async function requestNext(){
-    if(loading||nextBusy||!pendingResult)return;
-    wantsNext=true;const token=operation;
+    if(!pendingResult)return;
+    wantsNext=true;if(loading||nextBusy){scheduleReconnect();return;}const token=operation;
     if(navigator.onLine===false){conn()?.report("library","reconnecting");message("Offline. Next puzzle will load when connected.");return;}
     nextBusy=true;try{
     element("practice-next").disabled=true;
@@ -211,7 +213,7 @@
   });
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){saveState();return;}
-    if(!library||wantsNext||reconnectTimer!==null)void reconnect();else if(active&&!done&&library?.manifest)void prefetch(operation);
+    if(!library||wantsNext||reconnectTimer!==null||document.getElementById("ca-network-status")?.dataset.state==="reconnecting")void reconnect();else if(active&&!done&&library?.manifest)void prefetch(operation);
   });
   addEventListener("pagehide",()=>saveState());
   addEventListener("pageshow",event=>{if(event.persisted&&active&&!done&&library?.manifest)void prefetch(operation);});
