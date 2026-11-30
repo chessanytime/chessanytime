@@ -123,3 +123,46 @@ header.is-scrolled .resources-menu.is-current>summary{color:#fff;background:#fff
 footer.academy-footer{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 @media(max-width:760px){.whatsapp-floater{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px;padding:0}.whatsapp-floater span{display:none}}
 @media(prefers-reduced-motion:reduce){.whatsapp-floater{transition:none}}
+
+/* Compact account menu prevents signed-in mobile navigation from wrapping. */
+header .ca-mobile-account{display:none}
+@media(max-width:820px){
+ body header>.w{padding-inline:10px}
+ body header>.w>nav,body header.is-scrolled>.w>nav{
+  display:grid;grid-template-columns:minmax(0,1fr) auto 40px;align-items:center;gap:7px;
+  min-height:54px;height:auto;padding:7px 0;position:relative;
+ }
+ body header>.w>nav .brand{
+  grid-column:1;grid-row:1;display:flex;align-items:center;min-width:0;width:100%;margin:0;
+  gap:5px;font:700 clamp(.7rem,3.25vw,.88rem)/1.2 Figtree,Roboto,sans-serif!important;letter-spacing:-.025em;
+ }
+ body header>.w>nav .brand img{width:29px!important;height:29px!important;flex:0 0 29px!important;padding:0}
+ body header>.w>nav .brand>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body header>.w>nav .brand small{display:none}
+ body header>.w>nav .nav-toggle{grid-column:3;grid-row:1;width:40px;min-width:40px;min-height:40px;padding:0;margin:0}
+ body header>.w>nav .nav-toggle span{display:none}
+ body header>.w>nav .header-utility{grid-column:2;grid-row:1;display:flex;justify-content:flex-end;align-items:center;flex-wrap:nowrap;gap:0;margin:0;min-width:0;width:auto;max-width:42vw}
+ body header>.w>nav .header-utility:has(.ca-mobile-account)>:not(.ca-mobile-account){display:none!important}
+ body header .ca-mobile-account{display:block;position:relative;min-width:0;max-width:42vw}
+ body header .ca-mobile-account>summary{
+  display:flex;align-items:center;gap:5px;list-style:none;min-height:40px;padding:8px 9px;max-width:42vw;
+  border:1px solid #d8e1ed;border-radius:9px;background:#f5f8fc;color:#233c5b;
+  font:600 .82rem/1.25 Figtree,Roboto,sans-serif;cursor:pointer;
+ }
+ body header .ca-mobile-account>summary::-webkit-details-marker{display:none}
+ body header .ca-mobile-account>summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body header .ca-mobile-account>summary::after{content:"▾";flex:none;font-size:.75rem}
+ body header .ca-mobile-account-panel{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:90;min-width:180px;padding:6px;
+  border:1px solid #d8e1ed;border-radius:10px;background:#fff;box-shadow:0 8px 25px #17283c26;
+ }
+ body header .ca-mobile-account:not([open]) .ca-mobile-account-panel{display:none}
+ body header .ca-mobile-account-panel :is(a,button){
+  display:block;width:100%;min-height:40px;padding:10px 12px;border:0;border-radius:6px!important;
+  background:transparent;color:#233c5b!important;font:600 .9rem/1.35 Figtree,Roboto,sans-serif!important;
+  text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap;
+ }
+ body header .ca-mobile-account-panel :is(a,button):hover{background:#edf3fb}
+ body header.is-scrolled .ca-mobile-account>summary{background:#17263b;color:#e5edf8;border-color:#526579}
+ body header .primary-navigation{left:-10px;right:-10px}
+}

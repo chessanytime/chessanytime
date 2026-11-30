@@ -27,6 +27,25 @@ function renderMe(){
  if(me&&admins.has(String(me.id).toLowerCase())&&document.body.dataset.page!=='community-admin'){
   const admin=document.createElement('a');admin.href='community-admin.html';admin.textContent='Control Centre';admin.title='Community Control Centre';admin.className='ca-admin-link';header.append(admin);
  }
+ if(me&&document.querySelector('header .nav-toggle')){
+  const menu=document.createElement('details');menu.className='ca-mobile-account';
+  const summary=document.createElement('summary');
+  summary.setAttribute('aria-label',me.username+' — account menu');
+  const name=document.createElement('span');name.textContent=me.username;
+  summary.append(name);
+  const panel=document.createElement('div');panel.className='ca-mobile-account-panel';
+  const account=document.createElement('a');account.href='account.html';account.textContent='My account';panel.append(account);
+  if(admins.has(String(me.id).toLowerCase())&&document.body.dataset.page!=='community-admin'){
+   const adminLink=document.createElement('a');adminLink.href='community-admin.html';adminLink.textContent='Control Centre';panel.append(adminLink);
+  }
+  const out=document.createElement('button');out.type='button';out.textContent='Log out';
+  out.addEventListener('click',async()=>{
+   if(typeof logoutLichess!=='function'){location.href='account.html';return;}
+   menu.open=false;out.disabled=true;
+   try{await logoutLichess();}finally{if(out.isConnected)out.disabled=false;}
+  });
+  panel.append(out);menu.append(summary,panel);header.append(menu);
+ }
 }
 try{
  const session=JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||'null');
