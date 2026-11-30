@@ -99,19 +99,33 @@ body[data-page="home"]{background:#faf8f3;color:#172536}
 #home .hub-academy-art{color:var(--ac);text-shadow:0 10px 30px #b18a5030;font-size:clamp(7rem,18vw,17rem)}
 #home :is(.hub-activity,.hub-academy).ca-reveal{opacity:1!important;transform:none!important;transition:none!important}
 #home a:focus-visible,#home button:focus-visible{outline:3px solid var(--ac);outline-offset:4px}
-body[data-page="home"] header,body[data-page="home"] header.is-scrolled{background:rgba(255,255,255,.98);color:#172536;border-bottom-color:#e3ddd1;box-shadow:0 5px 20px #1725360d}
-body[data-page="home"] header .brand,body[data-page="home"] header.is-scrolled .brand{color:#172536}
-body[data-page="home"] header .brand small,body[data-page="home"] header.is-scrolled .brand small{color:#526173}
-body[data-page="home"] header.is-scrolled .brand img{background:#f5f1e9;border-color:#e3ddd1}
-body[data-page="home"] header.is-scrolled nav a.l,body[data-page="home"] header.is-scrolled .resources-menu{color:#45556a}
-body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) :is(nav a.l:hover,nav a.l.on,.resources-menu summary:hover,.resources-menu[open] summary,.resources-menu.is-current>summary){color:#704b1e;background:#f6efdf}
-body[data-page="home"] header.is-scrolled :is(.header-utility a,.nav-toggle){color:#24354b;background:#faf8f3;border-color:#e3ddd1}
-body[data-page="home"] header.is-scrolled .header-utility a:hover{color:#704b1e;background:#f6efdf}
-body[data-page="home"] header.is-scrolled .resources-dropdown{background:#fff;border-color:#e3ddd1}
-body[data-page="home"] header.is-scrolled .resources-dropdown a{color:#24354b}
-body[data-page="home"] header.is-scrolled .resources-dropdown :is(a:hover,a:focus-visible,a[aria-current="page"]){color:#704b1e;background:#f6efdf}
+/* Keep the sticky navigation in sync with the chapter directly below it. */
+body[data-page="home"] header{
+ --hh-bg:#111a2b;--hh-text:#f7f4ed;--hh-muted:#c4cddd;--hh-border:#ffffff24;--hh-hover:#26364b;--hh-accent:#e2b977;--hh-menu:#182538;--hh-control:#202e42;--hh-shadow:0 5px 20px #0003;
+}
+body[data-page="home"] header[data-home-theme="light"]{
+ --hh-bg:#faf8f3;--hh-text:#172536;--hh-muted:#45556a;--hh-border:#dedbd4;--hh-hover:#f2e9d8;--hh-accent:#704b1e;--hh-menu:#fff;--hh-control:#fff;--hh-shadow:0 5px 20px #1725360d;
+}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)){background:var(--hh-bg);color:var(--hh-text);border-bottom-color:var(--hh-border);box-shadow:var(--hh-shadow);transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .brand{color:var(--hh-text)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .brand small{color:var(--hh-muted)}
+/* Retain a light logo backing for readability on both themes. */
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .brand img{background:#f5f1e9;border-color:var(--hh-border)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) :is(nav a.l,.resources-menu){color:var(--hh-muted)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) :is(nav a.l:hover,nav a.l.on,.resources-menu summary:hover,.resources-menu[open] summary,.resources-menu.is-current>summary){color:var(--hh-accent);background:var(--hh-hover)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) :is(.header-utility>a,.nav-toggle,.ca-mobile-account>summary){color:var(--hh-text);background:var(--hh-control);border-color:var(--hh-border)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) :is(.header-utility>a,.nav-toggle,.ca-mobile-account>summary):hover{color:var(--hh-accent);background:var(--hh-hover)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) :is(.resources-dropdown,.ca-mobile-account-panel){background:var(--hh-menu);border-color:var(--hh-border);box-shadow:var(--hh-shadow)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .resources-dropdown a{color:var(--hh-text)}
+body[data-page="home"] header .resources-dropdown .nav-group-label{color:var(--hh-muted)}
+body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .resources-dropdown :is(a:hover,a:focus-visible,a[aria-current="page"]){color:var(--hh-accent);background:var(--hh-hover)}
+body[data-page="home"] header .ca-mobile-account-panel :is(a,button){color:var(--hh-text)!important;background:transparent}
+body[data-page="home"] header .ca-mobile-account-panel :is(a,button):hover{background:var(--hh-hover);color:var(--hh-accent)!important}
+body[data-page="home"] header :is(.brand,.brand small,nav a.l,.resources-menu,.resources-menu summary,.header-utility>a,.nav-toggle,.resources-dropdown,.resources-dropdown a,.ca-mobile-account>summary,.ca-mobile-account-panel){transition:color .3s ease,background-color .3s ease,border-color .3s ease}
+body[data-page="home"] header :is(a,button,summary):focus-visible{outline:2px solid var(--hh-accent);outline-offset:3px}
 body[data-page="home"] footer.academy-footer{background:#101827}
-@media(max-width:820px){body[data-page="home"] header.is-scrolled .primary-navigation{background:#fff;border-color:#e3ddd1}body[data-page="home"] header.is-scrolled .primary-navigation .resources-dropdown{background:#faf8f3;border-color:#e3ddd1}}
+@media(max-width:820px){body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .primary-navigation{background:var(--hh-bg);border-color:var(--hh-border);box-shadow:var(--hh-shadow)}body[data-page="home"] header:is(.is-scrolled,:not(.is-scrolled)) .primary-navigation .resources-dropdown{background:var(--hh-menu);border-color:var(--hh-border)}}
+@media(prefers-reduced-motion:reduce){body[data-page="home"] header,body[data-page="home"] header *{transition:none!important}}
 
 @media(max-width:899px){#home.ca-hub{--home-gutter:clamp(18px,5vw,42px);--home-space:clamp(45px,8vw,65px)}#home .ca-home-rank-intro{display:block}#home .ca-home-rank-intro>.hub-actions{justify-content:flex-start;margin-top:18px}#home .ca-platform-quick{grid-template-columns:repeat(2,minmax(0,1fr))}#home .ca-home-events .event-announcement{align-items:flex-start;flex-direction:column}#home .hub-feature-grid,#home .hub-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#home .ca-home-events .hub-activity{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){#home .hub-hero-grid,#home.ca-hub .hub-academy.ca-home-panel{grid-template-columns:minmax(0,1fr)}#home .hub-heading{gap:12px}#home .hub-feature-grid,#home .hub-resource-grid{grid-template-columns:minmax(0,1fr)}#home .ca-platform-quick{gap:10px}#home .ca-platform-quick a{padding:16px 10px;gap:9px;min-height:104px}#home .ca-platform-quick a>span:nth-child(2){min-width:0;overflow-wrap:anywhere}#home .hub-resource-grid>a{min-height:180px}#home #home-rank-table th:first-child{width:20%}#home #home-rank-table th:last-child{width:24%}#home .ca-rank-number{margin-left:0}#home .ca-home-rank-list{padding-inline:13px}#home .ca-home-rank-top small{font-size:.75rem}}
@@ -138,7 +152,7 @@ body[data-page="home"] footer.academy-footer{background:#101827}
 </head>
 <body id="top" data-page="home">
 <div id="ca-intro" role="status" aria-label="Welcome to Chess AnyTime"><div class="ca-intro-inner"><div class="ca-intro-knight" aria-hidden="true">♞</div><div class="ca-intro-name">Chess <span>AnyTime</span></div><div class="ca-intro-tag">Learn · Play · Improve</div><button class="ca-intro-skip" id="ca-intro-skip" type="button">Skip intro</button></div></div>
-<header><div class="w"><nav aria-label="Main navigation">
+<header data-home-theme="dark"><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
 <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Menu</span></button>
 <div class="primary-navigation" id="primary-navigation">
@@ -241,6 +255,35 @@ body[data-page="home"] footer.academy-footer{background:#101827}
 <script src="js/main.js?v=4"></script>
 <script src="js/navigation.js?v=3"></script>
 <script src="js/header.js"></script>
+<script>
+(()=> {
+  const header=document.querySelector('body[data-page="home"] > header');
+  const home=document.getElementById("home");
+  if(!header||!home)return;
+  const panels=Array.from(home.querySelectorAll(".ca-home-panel"));
+  if(!panels.length)return;
+  let frame=0;
+  function update(){
+    frame=0;
+    // Sample just below the sticky header, not the viewport centre.
+    const y=header.getBoundingClientRect().bottom+2;
+    let current=panels[0];
+    for(const panel of panels){
+      if(panel.getBoundingClientRect().top>y)break;
+      current=panel;
+    }
+    const theme=current.classList.contains("ca-home-light")?"light":"dark";
+    if(header.dataset.homeTheme!==theme)header.dataset.homeTheme=theme;
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+  addEventListener("scroll",schedule,{passive:true});
+  addEventListener("resize",schedule,{passive:true});
+  addEventListener("pageshow",schedule);
+  addEventListener("load",schedule,{once:true});
+  if("ResizeObserver" in window){const observer=new ResizeObserver(schedule);observer.observe(header);observer.observe(home);}
+  update();
+})();
+</script>
 <script src="js/intro.js"></script>
 <script src="js/home-animation.js"></script>
 <!-- <script src="js/life-skills.js"></script> -->
