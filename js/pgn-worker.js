@@ -6,7 +6,7 @@ function parseGame(text,file,number){
   const chess=new Chess();
   if(!chess.load_pgn(text.replace(/\r\n?/g,"\n").trim(),{sloppy:true}))throw new Error("Invalid PGN or illegal main-line move.");
   const headers=chess.header(),history=chess.history({verbose:true});
-  if(!history.length)throw new Error("This game has no main-line moves.");
+  if(!history.length&&!headers.FEN)throw new Error("This game has no main-line moves.");
   const start=headers.FEN||new Chess().fen(),walk=new Chess(start),checkpoints=[{ply:0,fen:start}];
   const moves=history.map((move,index)=>{
     if(!walk.move({from:move.from,to:move.to,promotion:move.promotion}))throw new Error("Could not reconstruct the main line.");
@@ -101,6 +101,7 @@ async function pump(){
 onmessage=event=>{
   const message=event.data;
   if(message.type==="import"){queue.push(...message.files);void pump()}
+  if(message.type==="new"){const id="game-"+(++serial),start=new Chess(message.fen).fen(),meta={id,title:message.title,file:"Local chapter",number:serial,event:"",date:"",result:"*",plies:0};games.set(id,{...meta,start,moves:[],checkpoints:[{ply:0,fen:start}],headers:{},custom:true});postMessage({type:"new",game:meta});}
   if(message.type==="select"){
     const game=games.get(message.id);
     postMessage(game?{type:"selected",game,request:message.request}:{type:"select-error",request:message.request,message:"This game is no longer available."});

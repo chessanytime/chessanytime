@@ -1,9 +1,9 @@
 (() => {
   const element=id=>document.getElementById(id);
-  let worker=null,entries=[],filtered=[],active=null,request=0,mode="practice",player="w",branch=false;
+  let worker=null,entries=[],filtered=[],active=null,request=0,mode="analysis",player="w",branch=false;
   let importErrors=0,renderStart=-1;
+  const localChapters=new Map();
   let pinPreference=true;
-  let sizeGesture=null;
   let cornerBoardWidth=null,fitScreen=false;
   function sizeBoard(){
     const root=element("pgn"),header=document.querySelector("header"),layout=document.querySelector(".pgn-layout");
@@ -13,17 +13,15 @@
     const available=Math.max(64,Math.floor(innerHeight-layoutTop-frame.offsetTop-tools.getBoundingClientRect().height-document.querySelector(".pgn-footer").getBoundingClientRect().height-8));
     const focused=root.classList.contains("pgn-focused"),desktop=innerWidth>900&&!focused,tablet=innerWidth>700&&!desktop&&!focused;
     const limit=Math.max(64,width-(desktop?328:tablet?174:0)),fit=Math.min(limit,available);
-    const percent=Number(element("pgn-size").value);
     const defaultSize=parseFloat(getComputedStyle(root).getPropertyValue('--ca-default-board-size'))||579;
     const baseline=Math.min(defaultSize,fit);
-    const requested=cornerBoardWidth===null?(fitScreen?fit:Math.round(baseline*percent/100)):Math.max(64,cornerBoardWidth),actual=Math.min(limit,requested),canPin=innerWidth>700&&actual<=available;
+    const requested=cornerBoardWidth===null?(fitScreen?fit:baseline):Math.max(64,cornerBoardWidth),actual=Math.min(limit,requested),canPin=innerWidth>700&&actual<=available;
     const remaining=width-actual-(desktop?8:4);
     const left=desktop?Math.max(150,Math.floor(remaining*.46)):tablet?remaining:0;
     root.style.setProperty("--pgn-left-width",left+"px");
     root.style.setProperty("--pgn-right-width",(desktop?remaining-left:0)+"px");
     root.style.setProperty("--pgn-board-height",actual+"px");
     root.style.setProperty("--pgn-panel-height",Math.max(96,Math.min(frame.offsetTop+actual,innerHeight-layoutTop-4))+"px");
-    element("pgn-size-value").textContent=actual+" px"+(requested>limit?" · max width":"");
     element("pgn-sticky").disabled=!canPin;
     element("pgn-sticky").checked=canPin&&pinPreference;
     element("pgn-sticky").title=canPin?"Keep the board visible while scrolling":"Use Fit screen to pin the full board.";
@@ -51,12 +49,13 @@
     element("pgn-status").textContent=text;element("pgn-status").classList.toggle("is-error",error);
   }
   function startWorker(){
-    worker=new Worker("js/pgn-worker.js");
+    worker=new Worker("js/pgn-worker.js?v=2");
     worker.addEventListener("message",event=>{
       const message=event.data;
       if(message.type==="games"){
         entries.push(...message.games);filterGames();
-        if(!active&&entries.length)select(entries[0].id);
+        if((!active||active.id==="custom-position"&&active.moves.length===0)&&entries.length)select(entries[0].id);
+      }else if(message.type==="new"){entries.push(message.game);filterGames();select(message.game.id);
       }else if(message.type==="progress"){
         status("Reading "+message.file+" · "+Math.round(message.bytes/message.size*100)+"% · "+message.total.toLocaleString()+" games ready");
       }else if(message.type==="parse-error"){
@@ -68,9 +67,9 @@
       }else if(message.type==="complete"){
         status(message.total.toLocaleString()+" games loaded"+(importErrors?" · "+importErrors+" invalid games excluded (see import details)":"")+" · Files stay in your browser.",importErrors>0);
       }else if(message.type==="selected"&&message.request===request){
-        const firstGame=!active;
+        const firstGame=!active||active.id==="custom-position";
         element("pgn-mode").disabled=false;
-        active=message.game;branch=false;player=element("pgn-side").value==="auto"?new Chess(active.start).turn():element("pgn-side").value;
+        active=localChapters.get(message.game.id)||message.game;branch=false;mode="analysis";element("pgn-mode").value=mode;element("pgn-mode").disabled=!!active.custom;player=element("pgn-side").value==="auto"?new Chess(active.start).turn():element("pgn-side").value;
         cur={fen:active.start,moves:active.moves.map(move=>move.uci),side0:player,pgn:true};
         element("pgn-game-title").textContent=active.title;
         element("pgn-game-detail").textContent=[active.event,active.date,active.result].filter(Boolean).join(" · ");
@@ -88,7 +87,7 @@
   function filterGames(){
     const search=element("pgn-search").value.trim().toLowerCase();
     filtered=search?entries.filter(game=>(game.title+" "+game.file+" "+game.event).toLowerCase().includes(search)):entries;
-    element("pgn-count").textContent=entries.length.toLocaleString()+" games";
+    element("pgn-count").textContent=entries.length.toLocaleString()+" chapters";
     element("pgn-spacer").style.height=filtered.length*64+"px";
     renderStart=-1;renderList(true);
   }
@@ -101,7 +100,7 @@
       const button=document.createElement("button"),title=document.createElement("strong"),subtitle=document.createElement("span");
       button.type="button";button.className="pgn-game";button.dataset.game=game.id;
       button.setAttribute("aria-pressed",String(game.id===active?.id));
-      title.textContent=game.title;subtitle.textContent=game.file+" · Game "+game.number+" · "+Math.ceil(game.plies/2)+" moves";
+      title.textContent=(game.number||1)+". "+game.title;subtitle.textContent=game.file+" · "+Math.ceil(game.plies/2)+" moves";
       button.title=game.title+"\n"+subtitle.textContent+"\n"+[game.event,game.date].filter(Boolean).join(" · ");
       button.append(title,subtitle);button.addEventListener("click",()=>select(game.id));return button;
     });
@@ -118,7 +117,7 @@
       const parts=active.start.split(" "),offset=(parts[1]==="b"?1:0)+index,number=Number(parts[5]||1)+Math.floor(offset/2);
       button.type="button";button.textContent=(offset%2===0?number+". ":index===0?number+"... ":"")+move.san;
       button.dataset.ply=index;button.addEventListener("click",()=>{
-        if(!active.custom){mode="replay";element("pgn-mode").value=mode;}seek(index+1);
+        seek(index+1,false);
       });
       return button;
     });
@@ -186,16 +185,16 @@
   }
   window.pgnStudy={
     getFen(){return g?.fen()||new Chess().fen();},
-    openPosition(fen){
+    openPosition(fen,title="Custom position"){
       const position=new Chess();if(!position.load(fen))throw Error("Invalid FEN.");
       request++;clearTimeout(puzzleReplyTimer);puzzleGeneration++;
-      active={id:"custom-position",custom:true,title:"Custom position",start:position.fen(),moves:[],checkpoints:[{ply:0,fen:position.fen()}]};
+      active={id:"custom-position",custom:true,title,start:position.fen(),moves:[],checkpoints:[{ply:0,fen:position.fen()}]};
       mode="analysis";element("pgn-mode").value=mode;element("pgn-mode").disabled=true;player=position.turn();branch=false;
       cur={fen:active.start,moves:[],side0:player,pgn:true};
       element("pgn-game-title").textContent=active.title;element("pgn-game-detail").textContent="Free analysis · Play either side";
       element("pgn-placeholder").hidden=true;element("pgn").classList.add("pgn-has-game");element("bd").classList.remove("is-empty");
       startPuzzle();setDrawMode(false);renderMoves();seek(0,false);renderList(true);sizeBoard();
-      status("Custom position loaded. Imported PGNs are unchanged.");
+      status(title==="Analysis board"?"Add a chapter or import PGN.":"Custom position loaded. Imported PGNs are unchanged.");
       element("bd").focus({preventScroll:true});
     },
     play(from,to,promotion){
@@ -207,7 +206,7 @@
         g.undo();say("Try another move","no","Follow the PGN main line, or switch to Analysis to explore.");draw();return;
       }
       if(active.custom){
-        if(uci!==expected){active.moves.splice(idx);active.moves.push({uci,san:move.san});cur.moves=active.moves.map(m=>m.uci);renderMoves();}
+        if(uci!==expected){active.moves.splice(idx);active.moves.push({uci,san:move.san});active.checkpoints=[{ply:0,fen:active.start}];cur.moves=active.moves.map(m=>m.uci);if(active.id!=="custom-position")localChapters.set(active.id,active);renderMoves();}
         idx++;branch=false;
       }else if(mode==="analysis"&&(branch||uci!==expected))branch=true;else idx++;
       window.boardSound?.(move);
@@ -260,31 +259,11 @@
     placeSizeControl(focus);
     sizeBoard();element("bd").focus({preventScroll:true});
   });
-  element("pgn").addEventListener("ca-board-resize",event=>{fitScreen=false;cornerBoardWidth=event.detail.reset?null:event.detail.width;if(event.detail.reset)element("pgn-size").value="100";sizeBoard()});
-  element("pgn-size").addEventListener("input",()=>{fitScreen=false;cornerBoardWidth=null;sizeBoard()});
-  // Keep the native slider under the pointer while its side panel resizes.
-  element("pgn-size").addEventListener("pointerdown",event=>{
-    if(event.button!==0||sizeGesture)return;
-    const input=event.currentTarget,rect=input.getBoundingClientRect(),placeholder=document.createElement("span");
-    placeholder.style.cssText="flex:1;min-width:0;height:24px";placeholder.setAttribute("aria-hidden","true");
-    input.before(placeholder);sizeGesture={input,placeholder,style:input.getAttribute("style"),pointerId:event.pointerId};
-    input.style.cssText="position:fixed;left:"+rect.left+"px;top:"+rect.top+"px;width:"+rect.width+"px;height:"+rect.height+"px;z-index:20;flex:none";
-  });
-  function finishSizeGesture(immediate=false){
-    const gesture=sizeGesture;if(!gesture)return;
-    const restore=()=>{
-      if(sizeGesture!==gesture)return;
-      if(gesture.style===null)gesture.input.removeAttribute("style");else gesture.input.setAttribute("style",gesture.style);
-      gesture.placeholder.remove();sizeGesture=null;
-      if(!immediate)element("bd").focus({preventScroll:true});
-    };
-    if(immediate)restore();else requestAnimationFrame(restore);
-  }
-  ["pointerup","pointercancel"].forEach(type=>addEventListener(type,event=>{
-    if(sizeGesture?.pointerId===event.pointerId)finishSizeGesture();
-  }));
-  addEventListener("blur",()=>finishSizeGesture(true));
-  element("pgn-fit").addEventListener("click",()=>{fitScreen=true;cornerBoardWidth=null;element("pgn-size").value="100";sizeBoard();element("bd").focus({preventScroll:true})});
+  element("pgn").addEventListener("ca-board-resize",event=>{fitScreen=false;cornerBoardWidth=event.detail.reset?null:event.detail.width;sizeBoard()});
+  element("pgn-fit").addEventListener("click",()=>{fitScreen=true;cornerBoardWidth=null;sizeBoard();element("bd").focus({preventScroll:true})});
+  element("pgn-import-toggle").addEventListener("click",()=>{const p=element("pgn-import-panel");p.open=!p.open;if(p.open)p.scrollIntoView({block:"nearest"});});
+  element("pgn-settings-toggle").addEventListener("click",()=>{const p=element("pgn-play-settings");p.open=!p.open;if(p.open)p.scrollIntoView({block:"nearest"});});
+  element("pgn-new-chapter").addEventListener("click",()=>{const name=prompt("Chapter name","Chapter "+(entries.length+1));if(!name?.trim())return;worker.postMessage({type:"new",title:name.trim().slice(0,100),fen:new Chess().fen()});});
   window.addEventListener("keydown",event=>{
     if(element("pgn-editor-dialog").open||!active||event.shiftKey||event.ctrlKey||event.altKey||event.metaKey||
        (event.target instanceof Element&&event.target.closest("input:not([type=file]):not([type=checkbox]),textarea,select,[contenteditable],.ca-board-resize"))||element("promotion-dialog").open)return;
@@ -295,7 +274,7 @@
     seek(Math.max(0,Math.min(active.moves.length,idx+direction)),false);
   },true);
   element("pgn-clear").addEventListener("click",()=>{
-    element("pgn-mode").disabled=false;element("pgn-current-fen").value="";worker.terminate();cancelPuzzle();entries=[];filtered=[];active=null;request++;importErrors=0;
+    element("pgn-mode").disabled=false;element("pgn-current-fen").value="";worker.terminate();cancelPuzzle();localChapters.clear();entries=[];filtered=[];active=null;request++;importErrors=0;
     element("pgn-errors").replaceChildren();element("pgn-import-errors").hidden=true;
     element("pgn-placeholder").hidden=false;element("pgn-game-title").textContent="Your PGN workspace";
     element("pgn").classList.remove("pgn-has-game","pgn-focused");element("pgn-focus").setAttribute("aria-pressed","false");element("pgn-focus").textContent="Focus board";element("pgn-focus").disabled=true;
@@ -306,9 +285,9 @@
     element("pgn-progress").textContent="No game selected";
     ["pgn-next","pgn-prev","pgn-hint","pgn-board-next","pgn-board-prev"].forEach(id=>element(id).disabled=true);
     say("Ready when you are","","Import your files and select any game from the left.");
-    status("Library cleared. Original files are unchanged.");
+    window.pgnStudy.openPosition(new Chess().fen(),"Analysis board");status("Library cleared. Original files are unchanged.");
   });
-  addEventListener("pagehide",()=>{finishSizeGesture(true);cancelAnimationFrame(sizeFrame);sizeFrame=0;worker.terminate();layoutObserver.disconnect();listObserver.disconnect();cancelPuzzle()});
+  addEventListener("pagehide",()=>{cancelAnimationFrame(sizeFrame);sizeFrame=0;worker.terminate();layoutObserver.disconnect();listObserver.disconnect();cancelPuzzle()});
   addEventListener("pageshow",event=>{
     if(event.persisted){
       element("pgn-clear").click();
@@ -319,5 +298,6 @@
     }
   });
   startWorker();
+  window.pgnStudy.openPosition(new Chess().fen(),"Analysis board");
   sizeBoard();
 })();

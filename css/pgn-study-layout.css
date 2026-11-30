@@ -1,0 +1,36 @@
+/* Lichess-inspired compact three-column study, using our original board. */
+#pgn{--study-bg:#272522;--study-panel:#302e2b;--study-head:#383632;--study-line:#46433e;--study-text:#d8d5cf;--study-muted:#aaa59b;--study-accent:#80a8ca;color:var(--study-text)}
+body #pgn .pgn-shell{width:min(100% - 24px,1700px);margin:0 auto}
+#pgn .pgn-layout{gap:8px;align-items:start}
+body #pgn .pgn-library,body #pgn .pgn-play-panel{background:var(--study-panel);color:var(--study-text);border:1px solid var(--study-line);border-radius:5px!important;padding:0;box-shadow:none}
+#pgn .study-sidebar-head,#pgn .study-analysis-head,#pgn .study-chapter-bar{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:11px 12px;border-bottom:1px solid var(--study-line);background:var(--study-head)}
+#pgn .study-sidebar-head span{font-size:.72rem;color:var(--study-muted)}
+#pgn .study-chapter-bar{background:transparent;padding:7px 10px}
+#pgn .study-chapter-bar strong{flex:1;font-size:.85rem}
+#pgn .study-chapter-bar button,#pgn .study-analysis-head button{border:0;background:#494640;color:var(--study-text);cursor:pointer;padding:6px 10px;font-size:.82rem;border-radius:4px!important}
+#pgn .pgn-library-games{padding:0 8px}
+#pgn .pgn-search-label,#pgn .pgn-settings-fields label{color:var(--study-muted);font-size:.76rem}
+#pgn #pgn-search,#pgn .pgn-play-panel select,#pgn #pgn-paste-text{background:#24221f;border:1px solid var(--study-line);color:var(--study-text);border-radius:4px!important}
+#pgn #pgn-game-list{margin:6px -8px 0;border-color:var(--study-line)}
+#pgn .pgn-game{color:var(--study-text);border-bottom:1px solid var(--study-line);border-radius:0!important;padding:8px 10px}
+#pgn .pgn-game span,#pgn #pgn-status,#pgn .pgn-help{color:var(--study-muted)}
+#pgn .pgn-game[aria-pressed=true]{background:#3d4650;box-shadow:inset 3px 0 #81a9cc}
+#pgn .pgn-game:hover{background:#3b3935}
+#pgn .pgn-library>p,#pgn .pgn-library>details{margin:6px 10px}
+#pgn .pgn-settings{border-color:var(--study-line)}#pgn .pgn-settings>summary{color:var(--study-accent)}
+#pgn .study-board-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:25px;padding:0 2px;overflow:hidden}
+#pgn .study-board-title h2{font-size:.9rem!important;color:inherit;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#pgn .study-board-title p{font-size:.73rem!important;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--study-muted)}
+#pgn .pgn-play-panel> :is(.pgn-turn,.pgn-panel-heading,.pgn-controls,#pgn-size-control,.pgn-settings){margin:8px 10px}
+#pgn .pgn-turn{border-color:var(--study-line)}
+#pgn #st{color:var(--study-text);font-size:1.04rem}#pgn #mt,#pgn .pgn-panel-heading>span{color:var(--study-muted);font-size:.78rem!important}
+#pgn #pgn-moves{background:#282623;gap:0;border-block:1px solid var(--study-line);min-height:110px}
+#pgn #pgn-moves button{border-radius:0!important;min-height:34px;color:var(--study-text);border-bottom:1px solid #373530;font-size:.9rem;padding:6px 10px}
+#pgn #pgn-moves button.is-current{background:#4b6479;color:#fff}#pgn #pgn-moves button:hover{background:#41403b}
+#pgn .pgn-controls button,#pgn #pgn-fit,#pgn .pgn-play-panel .board-options button{background:#403d38;color:var(--study-text);border:1px solid var(--study-line);border-radius:4px!important;min-height:34px;padding:6px}
+#pgn .pgn-play-panel .board-options{color:var(--study-muted);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#pgn .pgn-board-tools{gap:5px}#pgn .pgn-toolbar button,#pgn .pgn-position-tools button{min-height:32px}
+#pgn .pgn-heading>span{font-size:.76rem;color:var(--study-muted)}
+#pgn.pgn-focused .study-board-title{display:none}
+@media(max-width:900px){body #pgn .pgn-shell{width:calc(100% - 12px)}}
+@media(max-width:700px){#pgn .pgn-heading{display:none}#pgn .pgn-layout{gap:8px}#pgn .pgn-play-panel{min-height:230px}#pgn .pgn-library{min-height:180px}#pgn .study-board-title{padding:0 4px}}
