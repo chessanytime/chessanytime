@@ -63,7 +63,7 @@
     updateLevel();
     element("practice-giveup").disabled=false;
     element("practice-next").hidden=true;element("practice-next").disabled=false;
-    message("");
+    message(puzzle.boundary?"No nearby rating match was available. This is the closest eligible puzzle.":"");
   }
   async function prefetch(token){
     try{
@@ -87,11 +87,17 @@
     say("Loading your challenge…","","");
     const currentLibrary=new PuzzleLibrary();library=currentLibrary;
     try{
-      const manifest=await currentLibrary.open();currentLibrary.filter={...trainingFilter};
-      if(token!==operation)return;
-      element("ca-library-label").textContent=manifest.total.toLocaleString("en-IN")+" puzzles · "+(currentLibrary.base==="excel/"?"Backup library":"Cloudflare library");
-      if(!await refreshSelection(token))return;
-      const puzzle=await choosePuzzle(seen);
+      // Library download and authenticated history check are independent: run both at once.
+      const [manifest,ready]=await Promise.all([currentLibrary.open(),refreshSelection(token)]);currentLibrary.filter={...trainingFilter};
+      if(token!==operation||!ready)return;
+      const label=()=>{element("ca-library-label").textContent=currentLibrary.manifest.total.toLocaleString("en-IN")+" puzzles · "+(currentLibrary.base==="excel/"?"Backup library":"Cloudflare library");};label();
+      let puzzle;
+      try{puzzle=await choosePuzzle(seen);}catch(error){
+        if(token!==operation||currentLibrary.controller.signal.aborted)throw error;
+        const upstream=/Puzzle batch unavailable|Invalid puzzle batch|Failed to fetch|NetworkError|fetch failed/i.test(error.message)||error.name==="TimeoutError"||error instanceof TypeError;
+        if(!upstream||currentLibrary.base==="excel/"||trainingFilter.mode==="opening")throw error;
+        await currentLibrary.openBackup();label();puzzle=await choosePuzzle(seen);
+      }
       if(token!==operation)return;
       activate(puzzle);
       void prefetch(token);

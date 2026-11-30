@@ -4,6 +4,7 @@ class PuzzleLibrary {
     this.base = "excel/";
     this.cache = new Map();
     this.metaCache = new Map();
+    this.metaPending = new Map();
     this.filter = {mode:"adaptive"};
     this.controller = new AbortController();
   }
@@ -16,19 +17,15 @@ class PuzzleLibrary {
     const primary = "https://pub-84448f2e546a432c823c8c933dd181a1.r2.dev/";
     try {
       this.base = primary;
-      const manifest = await this.loadManifest();
-      // Check a playable guest-range batch before selecting the new source.
-      const probe = manifest.chunks.find(c => c.min >= 1000 && c.max <= 1300) || manifest.chunks[0];
-      await this.read(probe);
-      return manifest;
+      return await this.loadManifest();
     } catch (error) {
       if (this.controller.signal.aborted) throw error;
       console.warn("Cloudflare puzzle library unavailable; using local backup.", error.message);
-      this.base = "excel/";
-      this.manifest = null;
-      this.cache.clear();
-      return this.loadManifest();
+      return this.openBackup();
     }
+  }
+  async openBackup(){
+    this.base="excel/";this.manifest=null;this.cache.clear();this.metaCache.clear();this.metaPending.clear();return this.loadManifest();
   }
   async loadManifest() {
     let manifest, loadedFromCache=false;
@@ -56,7 +53,7 @@ class PuzzleLibrary {
     if(store){try{const hit=await store.match(url);if(hit){const data=await hit.json();if(validate(data))return data;await store.delete(url);}}catch{}}
     const response=await fetch(url,{signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(9000)])});if(!response.ok)throw Error("Puzzle batch unavailable ("+response.status+").");
     const data=await response.json();if(!validate(data))throw Error("Invalid puzzle batch.");
-    if(store){try{await store.put(url,new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json"}}));const keys=await store.keys();for(const old of keys.slice(0,Math.max(0,keys.length-96)))await store.delete(old);}catch{}}
+    if(store)void (async()=>{try{await store.put(url,new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json"}}));const keys=await store.keys();for(const old of keys.slice(0,Math.max(0,keys.length-96)))await store.delete(old);}catch{}})();
     return data;
   }
   async read(chunk) {
@@ -73,8 +70,9 @@ class PuzzleLibrary {
   async metadata(chunk){
     if(!this.manifest.metadataFields)return null;
     if(this.metaCache.has(chunk.file))return this.metaCache.get(chunk.file);
-    const rows=await this.jsonBatch("metadata/"+chunk.file,rows=>Array.isArray(rows)&&rows.length===chunk.count&&rows.every(r=>Array.isArray(r)&&r.length===6&&typeof r[0]==="string"&&typeof r[5]==="string"));
-    const map=new Map(rows.map(r=>[r[0],r]));this.metaCache.set(chunk.file,map);if(this.metaCache.size>16)this.metaCache.delete(this.metaCache.keys().next().value);return map;
+    if(this.metaPending.has(chunk.file))return this.metaPending.get(chunk.file);
+    const job=(async()=>{const rows=await this.jsonBatch("metadata/"+chunk.file,rows=>Array.isArray(rows)&&rows.length===chunk.count&&rows.every(r=>Array.isArray(r)&&r.length===6&&typeof r[0]==="string"&&(typeof r[5]==="string"||Array.isArray(r[5])||r[5]==null)));const map=new Map(rows.map(r=>[r[0],r]));this.metaCache.set(chunk.file,map);if(this.metaCache.size>16)this.metaCache.delete(this.metaCache.keys().next().value);return map;})();
+    this.metaPending.set(chunk.file,job);try{return await job;}finally{if(this.metaPending.get(chunk.file)===job)this.metaPending.delete(chunk.file);}
   }
   async choose(min, max, excluded = new Set()) {
     const chunks = this.manifest.chunks.filter(chunk => chunk.max >= min && chunk.min <= max);
@@ -87,11 +85,20 @@ class PuzzleLibrary {
       const weight = remaining.reduce((sum, chunk) => sum + chunk.count, 0);
       let pick = Math.random() * weight, index = 0;
       while (index < remaining.length - 1 && (pick -= remaining[index].count) >= 0) index++;
+      // Reuse downloaded rating-compatible batches for some choices; keep random exploration.
+      if(!focused&&attempts===1&&Math.random()<0.6){const cached=remaining.map((c,i)=>this.cache.has(c.file)?i:-1).filter(i=>i>=0);if(cached.length)index=cached[Math.floor(Math.random()*cached.length)];}
       const [chunk] = remaining.splice(index, 1);
       let rows=(await this.read(chunk)).filter(row=>row[3]>=min&&row[3]<=max&&!excluded.has(row[0])&&(filter.mode!=="theme"||row[4].split(/\s+/).includes(filter.value)));
       if(!rows.length)continue;
-      let meta=null;try{meta=await this.metadata(chunk);}catch(error){if(this.controller.signal.aborted)throw error;if(filter.mode==="opening")throw Error("Opening metadata unavailable. Please retry.");}
-      if(filter.mode==="opening"){const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");const wanted=norm(filter.value);rows=rows.filter(row=>(meta?.get(row[0])?.[5]||"").split(/\s+/).some(tag=>norm(tag).includes(wanted)));}
+      let meta=null;
+      if(filter.mode==="opening"){try{meta=await this.metadata(chunk);}catch(error){if(this.controller.signal.aborted)throw error;throw Error("Opening metadata unavailable. Please retry.");}}
+      else if(this.manifest.metadataFields){
+        // Quality weights are optional for ordinary practice, never block the board on a slow metadata request.
+        const pending=this.metadata(chunk).catch(()=>null);
+        let timer;try{meta=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),200)})]);}finally{clearTimeout(timer);}
+      }
+      if(this.controller.signal.aborted)throw new DOMException("Puzzle loading cancelled","AbortError");
+      if(filter.mode==="opening"){const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");const wanted=norm(filter.value);rows=rows.filter(row=>(Array.isArray(meta?.get(row[0])?.[5])?meta.get(row[0])[5]:String(meta?.get(row[0])?.[5]||"").split(/\s+/)).some(tag=>norm(String(tag)).includes(wanted)));}
       if(rows.length){const center=(min+max)/2;const weights=rows.map(row=>{const m=meta?.get(row[0]);const pop=Number.isFinite(m?.[2])?Math.max(.35,Math.min(1.8,1+m[2]/100)):1;const plays=Number.isFinite(m?.[1])?1+Math.min(1,Math.log10(1+Math.max(0,m[1]))/5):1;const confidence=Number.isFinite(m?.[3])?Math.max(.5,Math.min(1.5,100/Math.max(40,m[3]))):1;return pop*plays*confidence/(1+Math.abs(row[3]-center)/175);});let pick=Math.random()*weights.reduce((a,b)=>a+b,0),i=0;while(i<rows.length-1&&(pick-=weights[i])>=0)i++;const row=rows[i];return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,unranked:focused};}
     }
     return null;
