@@ -12,17 +12,68 @@
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <style>
-#about .ca-academy-coaches{margin-top:clamp(40px,6vw,84px);scroll-margin-top:90px}
-#about .ca-academy-coaches>h2{font-family:'Bricolage Grotesque',Figtree,sans-serif;font-size:clamp(2rem,3.5vw,3.4rem);margin:10px 0 24px}
-#about .ca-coach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);align-items:stretch}
-#about .ca-coach-grid .coach-profile{margin:0;display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:clamp(18px,2.5vw,32px);min-width:0}
-#about .ca-coach-grid .coach-avatar{width:82px;height:82px;font-size:3rem}
-#about .ca-coach-grid .coach-profile>div:last-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-#about .ca-coach-grid h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;font-size:clamp(1.5rem,2.2vw,2rem);margin:10px 0}
-#about .ca-coach-grid .hub-actions{margin-top:auto;padding-top:14px}
-#about .ca-coach-grid .hub-btn{font-size:.9rem}
-@media(max-width:1000px){#about .ca-coach-grid{grid-template-columns:1fr}#about .ca-coach-grid .coach-profile{display:grid;grid-template-columns:82px minmax(0,1fr)}}
-@media(max-width:520px){#about .ca-coach-grid .coach-profile{display:flex}#about .ca-coach-grid .coach-avatar{width:64px;height:64px;font-size:2.4rem}}
+#about.ca-academy-page{padding:0;font-family:Figtree,system-ui,sans-serif}
+#about .ca-ac-band{padding:clamp(48px,7vw,110px) 0;--tx:#192a40;--mut:#4e6075;--bg2:#fff;--ln:#dce4ec;--ac:#8b5829;background:#f5f7fa;color:var(--tx)}
+#about .ca-ac-band.ca-dark{--tx:#f2f5fa;--mut:#b9c7d7;--bg2:#1b2a3e;--ln:#39495e;--ac:#e9b77f;background:#111d2e;color:var(--tx)}
+#about .ca-ac-wrap{max-width:1440px;width:100%;margin:0 auto;padding:0 clamp(22px,5vw,76px)}
+#about .ca-ac-band :is(h1,h2,h3){font-family:'Bricolage Grotesque',Figtree,sans-serif;color:var(--tx);letter-spacing:-.035em;line-height:1.12}
+#about .ca-ac-band h2{font-size:clamp(2.15rem,4.2vw,4rem);margin:12px 0 18px}
+#about .ca-ac-band .hub-kicker{color:var(--ac);font-size:.75rem;font-weight:800;letter-spacing:.12em}
+#about .ca-ac-band p{color:var(--mut);font-size:clamp(1rem,1.35vw,1.15rem);line-height:1.75}
+#about .ca-ac-intro{max-width:760px;margin-bottom:clamp(26px,4vw,52px)}
+#about .ca-ac-intro p{margin:0;max-width:64ch}
+#about .ca-ac-hero{background:radial-gradient(ellipse at 85% 10%,#28405b 0,transparent 58%),#111d2e}
+#about .ca-ac-hero .academy-overview{padding:0;border:0;background:transparent;margin:0;overflow:visible;gap:clamp(35px,5vw,90px)}
+#about .ca-ac-hero .academy-overview::before,#about .ca-ac-hero .academy-overview::after{display:none}
+#about .ca-ac-hero .academy-overview-copy h1{font-size:clamp(3rem,5.4vw,6rem)!important;line-height:1.02;margin:18px 0 24px}
+#about .ca-ac-hero .academy-overview-copy p{font-size:clamp(1.1rem,1.6vw,1.35rem);max-width:48ch}
+#about .ca-ac-hero .academy-benefits h2{font-size:1.1rem!important;color:#f6eee2;margin:0}
+#about .ca-ac-hero .academy-benefits h3{color:#f6eee2}
+#about .ca-ac-hero .academy-benefits p{color:#c9d5e4}
+#about .ca-ac-hero .academy-benefits{padding:clamp(20px,3vw,38px);max-width:none}
+#about .ca-ac-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid #ffffff24;margin-top:clamp(36px,6vw,74px);padding-top:30px}
+#about .ca-ac-facts strong{display:block;color:#e9b77f;font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(1.65rem,3.2vw,3.1rem);line-height:1.1}
+#about .ca-ac-facts span{display:block;margin-top:9px;color:var(--mut)}
+#about .ca-ac-method{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center}
+#about .ca-ac-method-img{position:relative;min-height:420px;border-radius:24px;overflow:hidden;background:#233348}
+#about .ca-ac-method-img img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+#about .ca-ac-method-img figcaption{position:absolute;bottom:0;left:0;right:0;padding:46px 24px 24px;background:linear-gradient(transparent,#0d1729de);color:white;font-size:1.15rem;font-weight:700}
+#about .ca-ac-steps{display:grid;gap:0}
+#about .ca-ac-step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--ln)}
+#about .ca-ac-step:first-child{padding-top:0}
+#about .ca-ac-step>span{font-size:1.15rem;font-weight:800;color:var(--ac);padding-top:4px}
+#about .ca-ac-step h3{font-size:clamp(1.3rem,2vw,1.7rem);margin:0 0 8px}
+#about .ca-ac-step p{margin:0}
+#about .ca-ac-levels,#about .ca-ac-support{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#about .ca-ac-level,#about .ca-ac-support article{padding:clamp(20px,2.4vw,34px);border:1px solid var(--ln);border-radius:18px;background:var(--bg2)}
+#about .ca-ac-level{display:flex;flex-direction:column}
+#about .ca-ac-level>span{font:3rem/1 Georgia,serif;color:#e9b77f}
+#about .ca-ac-level h3,#about .ca-ac-support h3{font-size:1.6rem;margin:22px 0 12px}
+#about .ca-ac-level p,#about .ca-ac-support p{margin:0}
+#about .ca-ac-level small{display:block;color:var(--ac);margin-top:auto;padding-top:22px;font-weight:700}
+#about .ca-ac-support article>span{font-size:1rem;font-weight:800;color:var(--ac)}
+#about .ca-ac-band .academy-faq{margin:clamp(48px,6vw,80px) 0 0}
+#about .ca-ac-band .academy-faq h2{font-size:clamp(1.9rem,3.3vw,3rem)}
+#about .ca-ac-band .academy-faq details p{font-size:1rem}
+#about .ca-academy-coaches{scroll-margin-top:90px}
+#about .ca-coach-grid{display:grid;gap:clamp(22px,4vw,48px)}
+#about .ca-coach-grid .coach-profile{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"copy portrait";gap:clamp(24px,5vw,80px);align-items:center;margin:0;padding:clamp(22px,4vw,56px);border:1px solid var(--ln);border-radius:24px;background:#1b2a3e;min-width:0;overflow:hidden}
+#about .ca-coach-grid .coach-profile:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"portrait copy";background:#24354a}
+#about .ca-coach-grid .coach-copy{grid-area:copy;min-width:0}
+#about .ca-coach-grid h3{font-size:clamp(2rem,4vw,3.65rem);margin:14px 0 18px}
+#about .ca-coach-grid p{max-width:57ch}
+#about .ca-coach-grid .coach-focus span{color:var(--mut);border-color:var(--ln);border-radius:20px}
+#about .ca-coach-grid .coach-portrait{grid-area:portrait;position:relative;display:grid;place-content:center;justify-items:center;min-height:320px;aspect-ratio:5/4;margin:0;border:1px solid #ffffff24;border-radius:20px;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 35%,#44617c,#17263a 75%);color:#f5f0e8}
+#about .ca-coach-grid .coach-portrait::before{content:"♞";position:absolute;right:-12px;bottom:-66px;font:17rem/1 Georgia,serif;opacity:.07;z-index:-1}
+#about .ca-coach-grid .coach-portrait strong{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(4rem,9vw,8rem);letter-spacing:-.07em;color:#e9b77f;line-height:1}
+#about .ca-coach-grid .coach-portrait figcaption{font-size:.8rem;color:#d2deeb;margin-top:18px}
+#about .ca-coach-grid .coach-portrait img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:#17263a}
+#about .ca-coach-grid .hub-actions{margin-top:28px}
+#about .ca-ac-end{margin-top:clamp(35px,5vw,64px);padding:clamp(24px,4vw,48px) 0 0;border-top:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap}
+#about .ca-ac-end h3{font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 10px}
+#about .ca-ac-end p{margin:0}
+@media(max-width:1000px){#about .ca-ac-levels,#about .ca-ac-support{grid-template-columns:repeat(2,minmax(0,1fr))}#about .ca-ac-method{grid-template-columns:1fr}#about .ca-ac-method-img{min-height:340px}#about .ca-coach-grid .coach-portrait{min-height:260px}}
+@media(max-width:680px){#about .ca-ac-facts{gap:12px}#about .ca-ac-facts span{font-size:.85rem}#about .ca-ac-levels,#about .ca-ac-support{grid-template-columns:1fr}#about .ca-coach-grid .coach-profile,#about .ca-coach-grid .coach-profile:nth-child(even){grid-template-columns:1fr;grid-template-areas:"portrait" "copy"}#about .ca-coach-grid .coach-portrait{min-height:0;aspect-ratio:5/4}#about .ca-ac-method-img{min-height:260px}#about .ca-ac-hero .academy-overview-copy h1{font-size:clamp(2.7rem,10vw,4rem)!important}}
 </style>
 </head>
 <body id="top" data-page="about">
@@ -48,7 +99,9 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg" id="about"><div class="w"><div class="hub-page-intro academy-overview">
+<main class="pg ca-academy-page" id="about">
+<section class="ca-ac-band ca-dark ca-ac-hero"><div class="ca-ac-wrap">
+<div class="hub-page-intro academy-overview">
   <div class="academy-overview-copy"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h1>Grow your game with guidance.</h1><p>Our academy is the structured learning arm of Chess AnyTime. Explore personalised coaching, game analysis and a structured learning path.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="curriculum.html">Explore the curriculum</a></div></div>
   <section class="academy-benefits" id="chess-benefits" aria-labelledby="academy-benefits-title">
     <div class="academy-benefits-heading"><h2 id="academy-benefits-title">Beyond the board</h2><span class="academy-benefit-counter" id="academy-benefit-counter">01 / 06</span></div>
@@ -63,7 +116,29 @@
     </div>
     <button type="button" class="academy-benefit-playback" id="academy-benefit-playback" hidden>Pause rotation</button>
   </section>
-</div><div class="grid"><div class="card"><h3>Personalised lessons</h3><p class="m">One-to-one lessons at your level.</p></div><div class="card"><h3>Game analysis</h3><p class="m">Find the turning point in your last game.</p></div><div class="card"><h3>Endgames and strategy</h3><p class="m">Practise finishes you can use in a game.</p></div></div>
+</div>
+<div class="ca-ac-facts" aria-label="Academy at a glance"><div><strong>4</strong><span>Structured learning levels</span></div><div><strong>1-to-1</strong><span>Personalised coaching</span></div><div><strong>48</strong><span>Classes per level</span></div></div>
+</div></section>
+<section class="ca-ac-band" aria-labelledby="ca-method-title"><div class="ca-ac-wrap">
+<div class="ca-ac-intro"><span class="hub-kicker">THE WAY WE TEACH</span><h2 id="ca-method-title">Learn to think, not just move.</h2><p>Build your understanding of chess through guided lessons, real positions and practical training.</p></div>
+<div class="ca-ac-method"><figure class="ca-ac-method-img"><img src="images/academy/group-analysis.webp" alt="Chess AnyTime chess activity" loading="lazy" decoding="async"><figcaption>Every position has something to teach.</figcaption></figure><div class="ca-ac-steps">
+<article class="ca-ac-step"><span>01</span><div><h3>Understand your game</h3><p>Find turning points in your own games and identify the skills worth working on next.</p></div></article>
+<article class="ca-ac-step"><span>02</span><div><h3>Learn with a coach</h3><p>Explore tactics, calculation, strategy and endgames in personalised one-to-one lessons.</p></div></article>
+<article class="ca-ac-step"><span>03</span><div><h3>Put ideas into practice</h3><p>Work through relevant puzzles, revisit positions and test your understanding in practical games.</p></div></article>
+</div></div></div></section>
+<section class="ca-ac-band ca-dark" aria-labelledby="ca-levels-title"><div class="ca-ac-wrap"><div class="ca-ac-intro"><span class="hub-kicker">YOUR LEARNING PATH</span><h2 id="ca-levels-title">From first moves to tournament play.</h2><p>Four levels, with a structured curriculum and room to grow at your own pace.</p></div>
+<div class="ca-ac-levels">
+<article class="ca-ac-level"><span aria-hidden="true">♞</span><h3>Beginner</h3><p>Learn the rules, basic tactics, checkmates and opening principles.</p><small>45-minute lessons</small></article>
+<article class="ca-ac-level"><span aria-hidden="true">♜</span><h3>Intermediate</h3><p>Build tactical awareness, calculation and basic endgame judgment.</p><small>45-minute lessons</small></article>
+<article class="ca-ac-level"><span aria-hidden="true">♛</span><h3>Advanced 1</h3><p>Plan attacks, understand pawn structures and convert positional advantages.</p><small>50-minute lessons</small></article>
+<article class="ca-ac-level"><span aria-hidden="true">♚</span><h3>Advanced 2</h3><p>Develop your opening repertoire, calculation and tournament-level strategy.</p><small>50-minute lessons</small></article>
+</div><div class="hub-actions" style="margin-top:32px"><a class="hub-btn primary" href="curriculum.html">Explore the full curriculum →</a></div></div></section>
+<section class="ca-ac-band" aria-labelledby="ca-support-title"><div class="ca-ac-wrap"><div class="ca-ac-intro"><span class="hub-kicker">BEYOND THE LIVE CLASS</span><h2 id="ca-support-title">Keep learning between lessons.</h2><p>Make practice a habit with the resources and support included in our curriculum.</p></div><div class="ca-ac-support">
+<article><span>01 / PRACTISE</span><h3>Interactive homework</h3><p>Solve positions selected by your coach.</p></article>
+<article><span>02 / REVISE</span><h3>Puzzle book</h3><p>Strengthen your tactics at your own pace.</p></article>
+<article><span>03 / COMPETE</span><h3>Weekend tournaments</h3><p>Try your new skills in free weekend tournaments.</p></article>
+<article><span>04 / PROGRESS</span><h3>Parent feedback</h3><p>Receive progress feedback every eight classes.</p></article>
+</div><div class="hub-actions" style="margin-top:28px"><a class="hub-btn secondary" href="puzzles.html?mode=practice">Try Puzzle Arena</a><a class="hub-btn secondary" href="events.html">Explore events</a></div>
 <section class="academy-faq" id="academy-faq" aria-labelledby="academy-faq-title">
   <h2 id="academy-faq-title">Before you join</h2><p>A few practical answers about coaching and the community.</p>
   <details><summary>Which level should I choose?</summary><p>The curriculum has Beginner, Intermediate, Advanced 1 and Advanced 2 levels. Ask the academy team to help choose a suitable starting point based on your current experience. See the <a href="curriculum.html">course curriculum</a> for each level's learning objectives.</p></details>
@@ -71,16 +146,16 @@
   <details><summary>What are the fees?</summary><p>Current fees are not published on this website. <a href="contact.html">Ask about fees and availability</a> before making a booking. The curriculum lists packages of 24 classes, with a maximum validity of four months per package.</p></details>
   <details><summary>How do I request a demo class?</summary><p>Complete the <a href="demo.html">demo request form</a>. It opens WhatsApp so you can send your request to the coaching team. The coach will confirm timing and any applicable demo terms; submitting the form does not automatically confirm a booking.</p></details>
   <details><summary>Do I need coaching to join the community?</summary><p>No. The community welcomes all skill levels. You can join discussions, explore free puzzles and videos, and follow event announcements without enrolling in the academy. <a href="community.html">Explore the community</a>.</p></details>
-</section>
-</div>
-
-<div class="w"><div class="band"><div><h3>Explore the learning path</h3><p>Four levels, structured lessons and practice.</p></div><a class="btn" href="curriculum.html">View curriculum</a></div></div><section class="w ca-academy-coaches" id="coach-profile" aria-labelledby="coach-profile-title"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h2 id="coach-profile-title">Meet our coaches</h2><div class="ca-coach-grid"><article class="coach-profile" aria-labelledby="coach-profile-shubham">
-  <div class="coach-avatar" aria-hidden="true">♞</div>
-  <div><span class="hub-kicker">PERSONALISED CHESS GUIDANCE</span><h3 id="coach-profile-shubham">Coach Shubham</h3><p>Coach Shubham works with players rated below 2100 through one-to-one lessons and analysis of their own games. The focus is on understanding turning points, practising tactics and building practical endgame and strategy skills.</p>
+</section></div></section>
+<section class="ca-ac-band ca-dark ca-academy-coaches" id="coach-profile" aria-labelledby="coach-profile-title"><div class="ca-ac-wrap"><div class="ca-ac-intro"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h2 id="coach-profile-title">Meet our coaches</h2><p>Get to know the people behind Chess AnyTime Academy.</p></div>
+<div class="ca-coach-grid"><article class="coach-profile" aria-labelledby="coach-profile-shubham">
+  <figure class="coach-portrait" aria-label="Coach portrait placeholder"><strong aria-hidden="true">S</strong><figcaption>Coach photo coming soon</figcaption></figure><div class="coach-copy"><span class="hub-kicker">PERSONALISED CHESS GUIDANCE</span><h3 id="coach-profile-shubham">Coach Shubham</h3><p>Coach Shubham works with players rated below 2100 through one-to-one lessons and analysis of their own games. The focus is on understanding turning points, practising tactics and building practical endgame and strategy skills.</p>
     <div class="coach-focus" aria-label="Coaching focus"><span>Your own games</span><span>Tactics &amp; calculation</span><span>Endgames &amp; strategy</span><span>Four learning levels</span></div>
     <div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div>
   </div>
-</article><article class="coach-profile" aria-labelledby="coach-profile-akash"><div class="coach-avatar" aria-hidden="true">♞</div><div><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h3 id="coach-profile-akash">Coach Akash</h3><p>Coach profile details coming soon.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div></div></article><article class="coach-profile" aria-labelledby="coach-profile-vijay"><div class="coach-avatar" aria-hidden="true">♞</div><div><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h3 id="coach-profile-vijay">Coach Vijay</h3><p>Coach profile details coming soon.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div></div></article></div></section></main>
+</article><article class="coach-profile" aria-labelledby="coach-profile-akash"><figure class="coach-portrait" aria-label="Coach portrait placeholder"><strong aria-hidden="true">A</strong><figcaption>Coach photo coming soon</figcaption></figure><div class="coach-copy"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h3 id="coach-profile-akash">Coach Akash</h3><p>Coach profile details coming soon.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div></div></article><article class="coach-profile" aria-labelledby="coach-profile-vijay"><figure class="coach-portrait" aria-label="Coach portrait placeholder"><strong aria-hidden="true">V</strong><figcaption>Coach photo coming soon</figcaption></figure><div class="coach-copy"><span class="hub-kicker">CHESS ANYTIME ACADEMY</span><h3 id="coach-profile-vijay">Coach Vijay</h3><p>Coach profile details coming soon.</p><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact the academy</a></div></div></article></div>
+<div class="ca-ac-end"><div><h3>Ready for your next move?</h3><p>Get in touch to find a suitable starting level and discuss coaching.</p></div><div class="hub-actions"><a class="hub-btn primary" href="demo.html">Request a demo</a><a class="hub-btn secondary" href="contact.html">Contact us</a></div></div></div></section>
+</main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
@@ -103,7 +178,7 @@
   </div>
 </footer>
 <script src="js/main.js"></script>
-<script src="js/navigation.js"></script>
+<script src="js/navigation.js?v=4"></script>
 <script src="js/header.js"></script>
 <script src="js/academy-benefits.js"></script>
 <script src="js/init.js"></script>
