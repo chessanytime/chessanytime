@@ -3,7 +3,7 @@
  title, summary (1-2 lines shown on the list) and body (the article, written in simple HTML: <p>, <h2>, <ul><li>, <img>).
  A post with a future date stays hidden until that day, so you can write several weeks ahead. */
 const POSTS=[
-{slug:'tips-to-improve-bullet-chess',date:'2026-07-04',title:'Tips To Improve Bullet Chess!!',
+{slug:'tips-to-improve-bullet-chess',date:'2026-07-04',title:'Tips To Improve Bullet Chess!!',category:'Training',author:'Coach Shubham',coverTitle:'Bullet Chess Guide',coverSubtitle:'How to play fast and win',
 summary:'I have maintained a 2500+ Bullet rating for over a year. Here are the practical habits that helped me think faster, stay calm and win more games.',
 body:`<p class="post-author"><a href="https://lichess.org/@/Shubham-Singh" target="_blank" rel="noopener">Shubham-Singh</a> · July 4, 2026 · 114 views</p>
 <div class="post-cover"><div class="cover-mark">♜</div><div><span class="cover-kicker">THE CHESS ANYTIME GUIDE</span><strong>BULLET CHESS<br>GUIDE</strong><span class="cover-sub">HOW TO PLAY FAST AND WIN</span></div></div>
@@ -38,6 +38,25 @@ body:`<p class="post-author"><a href="https://lichess.org/@/Shubham-Singh" targe
 ];
 const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
 const livePosts=()=>{const t=localDate();return POSTS.filter(x=>x.date<=t).sort((a,b)=>b.date.localeCompare(a.date))};
-function renderBlog(){document.title='Blog | Chess AnyTime';const l=$('#bl');l.innerHTML='';const ps=livePosts();if(!ps.length){l.textContent='New articles coming soon.';return}
-ps.forEach(x=>{const a=document.createElement('a');a.className='card pc2';a.href='article.html?slug='+encodeURIComponent(x.slug);const img=document.createElement('div');img.className='blog-thumb-fallback';img.innerHTML='BULLET CHESS GUIDE<span>HOW TO PLAY FAST AND WIN</span>';const h3=document.createElement('h3');h3.textContent=x.title;a.append(img,h3);l.appendChild(a)})}
-function renderPost(slug){const x=livePosts().find(y=>y.slug===slug);if(!x){document.title='Article not found | Chess AnyTime';$('#pt').textContent='Article not found';$('#pb').textContent='This article is unavailable. Use the All articles link to return to the blog.';return}document.title=x.title+' | Chess AnyTime';$('#pt').textContent=x.title;$('#pd').textContent=fmt(x.date)+' \u00b7 By Coach Shubham';$('#pb').innerHTML=x.body}
+function readingTime(post){const tmp=document.createElement('div');tmp.innerHTML=post.body||'';return Math.max(1,Math.ceil(tmp.textContent.trim().split(/\s+/).filter(Boolean).length/200))+' min read';}
+function renderBlog(){
+ document.title='Chess Articles | Chess AnyTime';
+ const list=$('#bl'),posts=livePosts(),tools=$('#ca-journal-tools'),search=$('#ca-journal-search'),category=$('#ca-journal-category');
+ const categories=[...new Set(posts.map(p=>p.category||'Chess'))].sort();
+ for(const value of categories){const opt=document.createElement('option');opt.value=value;opt.textContent=value;category.append(opt);}
+ tools.hidden=posts.length<2;
+ function paint(){list.replaceChildren();const q=search.value.trim().toLowerCase(),chosen=category.value;
+ const matches=posts.filter(p=>(!chosen||(p.category||'Chess')===chosen)&&(!q||[p.title,p.summary,p.category].filter(Boolean).join(' ').toLowerCase().includes(q)));
+ if(!matches.length){const msg=document.createElement('p');msg.className='ca-journal-empty';msg.textContent=posts.length?'No articles match your search.':'New articles coming soon.';list.append(msg);return;}
+ for(const post of matches){const a=document.createElement('a');a.className='card pc2 ca-journal-card';a.href='article.html?slug='+encodeURIComponent(post.slug);
+ let cover;if(post.thumbnail){cover=document.createElement('img');cover.className='blog-thumb';cover.src=post.thumbnail;cover.alt=post.thumbnailAlt||'';cover.loading='lazy';cover.decoding='async';}else{cover=document.createElement('div');cover.className='blog-thumb-fallback';const label=document.createElement('small');label.textContent='CHESS ANYTIME · '+(post.category||'CHESS').toUpperCase();const title=document.createElement('strong');title.textContent=post.coverTitle||post.title;const sub=document.createElement('span');sub.textContent=post.coverSubtitle||'Read the article';cover.append(label,title,sub);}
+ const content=document.createElement('div');content.className='ca-journal-card-copy';const meta=document.createElement('div');meta.className='ca-journal-meta';meta.textContent=(post.category||'Chess')+' · '+fmt(post.date)+' · '+readingTime(post);
+ const h=document.createElement('h3');h.textContent=post.title;const summary=document.createElement('p');summary.textContent=post.summary||'';const more=document.createElement('span');more.className='ca-journal-read';more.textContent='Read article →';content.append(meta,h,summary,more);a.append(cover,content);list.append(a);}
+ }
+ search.addEventListener('input',paint);category.addEventListener('change',paint);paint();
+}
+function renderPost(slug){
+ const x=livePosts().find(y=>y.slug===slug);if(!x){document.title='Article not found | Chess AnyTime';$('#pt').textContent='Article not found';$('#pb').textContent='This article is unavailable. Use the All articles link to return to the blog.';return;}
+ document.title=x.title+' | Chess AnyTime';$('#pt').textContent=x.title;$('#pd').textContent=fmt(x.date)+' · By '+(x.author||'Chess AnyTime')+' · '+readingTime(x);$('#pb').innerHTML=x.body;
+ const share=$('#ca-article-share'),actions=$('#ca-article-actions');if(share&&actions){const publicUrl='https://chessanytime.in/article.html?slug='+encodeURIComponent(x.slug);share.href='https://wa.me/?text='+encodeURIComponent(x.title+'\n'+publicUrl);actions.hidden=false;}
+}
