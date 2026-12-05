@@ -166,3 +166,41 @@ header .ca-mobile-account{display:none}
  body header.is-scrolled .ca-mobile-account>summary{background:#17263b;color:#e5edf8;border-color:#526579}
  body header .primary-navigation{left:-10px;right:-10px}
 }
+
+
+/* Large, low-contrast chess silhouettes on key landing-page sections.
+   Keep the existing backgrounds, content and interactive controls intact. */
+main.pg :is(.ca-home-panel,.ca-ac-band,.ca-event-panel,.cp-hero,.ca-journal-heading,.contact-team){
+  position:relative;
+  isolation:isolate;
+}
+main.pg :is(.ca-home-panel,.ca-ac-band,.ca-event-panel,.cp-hero,.ca-journal-heading,.contact-team)::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:inherit;
+  opacity:.09;
+  background-image:var(--chapter-piece,var(--watermark-queen));
+  background-repeat:no-repeat;
+  background-position:var(--chapter-piece-position,left -36px bottom -48px);
+  background-size:clamp(230px,35vw,510px) auto;
+}
+#home :is(#home-explore,#home-events),#about .ca-ac-band:nth-of-type(2n),#tournaments #event-upcoming,#contact .contact-team{
+  --chapter-piece:var(--watermark-rook);
+  --chapter-piece-position:right -26px bottom -40px;
+}
+#home :is(#home-leaderboard,#home-resources),#about .ca-academy-coaches,#tournaments #event-hall,#blog .ca-journal-heading{
+  --chapter-piece:var(--watermark-knight);
+  --chapter-piece-position:right -28px bottom -36px;
+}
+#home .ca-home-dark::before,#about .ca-ac-band.ca-dark::before,#tournaments .ca-event-dark::before,#programs .cp-hero::before{opacity:.11}
+#contact .contact-team::before,#blog .ca-journal-heading::before{background-size:clamp(150px,24vw,330px) auto;background-position:right 0 top 0;opacity:.065}
+@media(max-width:680px){
+  main.pg :is(.ca-home-panel,.ca-ac-band,.ca-event-panel,.cp-hero)::before{
+    background-size:clamp(180px,65vw,270px) auto;
+    background-position:right -22px bottom -22px;
+    opacity:.07;
+  }
+}
