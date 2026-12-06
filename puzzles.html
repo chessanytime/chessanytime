@@ -17,6 +17,27 @@
 <script>if(location.hash==="#ca-leaderboard")location.replace("puzzle-leaderboard.html");</script>
 <link rel="stylesheet" href="css/platform-refresh.css?v=2">
 <link rel="stylesheet" href="css/puzzle-compact.css?v=10">
+<style>
+#puzzles #bd { container-type: inline-size; }
+#puzzles #bd .sq.sel::before { background: rgba(40,104,44,.46); }
+#puzzles #bd .sq.dot::after {
+  width: 28%; height: 28%;
+  background: rgba(38,98,42,.52);
+}
+#puzzles #bd .sq.cap::after {
+  inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0;
+  background: radial-gradient(circle closest-side, transparent 98%, rgba(41,92,38,.43) 100%);
+  pointer-events: none;
+}
+#puzzles #bd .sq.drag-source .pc { opacity: .32; }
+#puzzles #bd .drag-ghost { opacity: 1; pointer-events: none; }
+#puzzles #bd .co { font: 700 clamp(10px, 2.85cqi, 19px)/1 Roboto, sans-serif; }
+#puzzles #bd .co.r { inset: 4% 5% auto auto; }
+#puzzles #bd .co.f { inset: auto auto 3% 6%; }
+body #puzzles .board-frame .ca-board-resize {
+  background: linear-gradient(135deg,transparent 43%,#44362c 45% 53%,transparent 55%) right bottom / 18px 18px no-repeat !important;
+}
+</style>
 </head>
 <body id="top" data-page="puzzles">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -62,7 +83,7 @@
 <script src="js/header.js?v=2"></script>
 <script src="js/puzzle-data.js"></script>
 <script src="js/board-sound.js?v=4"></script><script src="js/puzzles.js?v=15"></script>
-<script src="js/chessboard-v5.js?v=16"></script>
+<script src="js/chessboard-v5.js?v=17"></script>
 <script src="js/lichess-login.js?v=5"></script>
 <script src="js/puzzle-library.js?v=21"></script>
 <div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/puzzle-tracking.js?v=11"></script>
