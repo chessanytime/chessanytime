@@ -9,22 +9,47 @@ const show=(id,value)=>byId(id).hidden=!value;
 const text=(id,value)=>byId(id).textContent=value;
 const apiBase=new URL('https://chessanytime-study.sos-shubham.workers.dev/study-api/');
 function status(message='',retry=false){text('study-status',message);show('study-reconnect',retry)}
-async function exchange(){
- if(!lichessToken)throw Error('Please log in with Lichess.');
- const health=await fetch(new URL('health',apiBase),{cache:'no-store',redirect:'error'});
- const ready=await health.json().catch(()=>null);
- if(!health.ok||ready?.service!=='chessanytime-study'||ready.version!==2)throw Error('Study Arena is awaiting Cloudflare backend activation.');
- const response=await fetch(new URL('session',apiBase),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:lichessToken}),cache:'no-store',redirect:'error'});
- const data=await response.json().catch(()=>null);
- if(!response.ok||!data?.session)throw Error(data?.error||'Study Arena is awaiting Cloudflare backend activation.');
- studySession=data.session;studySessionToken=lichessToken;
- return studySession;
+const SESSION_CACHE='caStudySessionV2';
+let exchangePending=null,exchangeToken=null,sessionExpires=0,positionCheckpoint=false,prefetched=null;
+function forgetSession(){studySession=null;studySessionToken=null;sessionExpires=0;try{sessionStorage.removeItem(SESSION_CACHE)}catch{}}
+async function fingerprint(token){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('')}
+async function exchange(force=false){
+ const token=lichessToken;
+ if(!me||!token)throw Error('Please log in with Lichess.');
+ if(!force&&studySession&&studySessionToken===token&&sessionExpires>Date.now())return studySession;
+ if(exchangePending&&exchangeToken===token)return exchangePending;
+ exchangeToken=token;
+ const work=(async()=>{
+  const tag=await fingerprint(token);
+  let cached=null;try{cached=JSON.parse(sessionStorage.getItem(SESSION_CACHE)||'null')}catch{}
+  if(!force&&cached?.tag===tag&&typeof cached.session==='string'&&cached.expires>Date.now()){
+   if(lichessToken!==token)throw Error('Your login changed. Please retry.');
+   studySession=cached.session;studySessionToken=token;sessionExpires=cached.expires;return studySession;
+  }
+  // API origin is fixed, HTTPS and owned by Chess AnyTime. Never follow redirects.
+  const response=await fetch(new URL('session',apiBase),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok||!data?.session)throw Error(data?.error||'Study Arena is awaiting Cloudflare backend activation.');
+  if(lichessToken!==token||!me)throw Error('Your login changed. Please retry.');
+  studySession=data.session;studySessionToken=token;sessionExpires=Date.now()+14*60*1000;
+  try{sessionStorage.setItem(SESSION_CACHE,JSON.stringify({tag,session:studySession,expires:sessionExpires}))}catch{}
+  return studySession;
+ })();
+ exchangePending=work;
+ try{return await work}finally{if(exchangePending===work){exchangePending=null;exchangeToken=null}}
 }
 async function api(path='',method='GET',data,raw=false){
- if(!studySession||studySessionToken!==lichessToken)await exchange();
- const send=()=>fetch(new URL(path,apiBase),{method,headers:{Authorization:'Bearer '+studySession,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store',redirect:'error'});
- let r=await send();
- if(r.status===401){await exchange();r=await send();}
+ const ownerToken=lichessToken;
+ const send=session=>fetch(new URL(path,apiBase),{method,headers:{Authorization:'Bearer '+session,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+ let used=await exchange();
+ if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
+ let r=await send(used);
+ if(r.status===401){
+  if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
+  if(studySession===used){forgetSession();used=await exchange(true)}else used=await exchange();
+  r=await send(used);
+ }
+ if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
  if(!r.ok){const e=await r.json().catch(()=>null);throw Error(e?.error||'Study Arena is awaiting Cloudflare backend activation.');}
  return raw?r.blob():r.json();
 }
@@ -34,13 +59,13 @@ function startClock(){if(!done&&!puzzleWaiting&&!document.hidden&&!clockStart)cl
 function seconds(){return Math.min(86400,Math.floor((elapsed+(clockStart?performance.now()-clockStart:0))/1000))}
 function stopBoard(){generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
 function releaseCovers(){coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];}
-function clearState(){studySession=null;studySessionToken=null;stopBoard();study=null;cycle=null;pendingResult=null;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-workspace',false);show('study-report-view',false);}
+function clearState(){forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;pendingResult=null;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-workspace',false);show('study-report-view',false);}
 async function boot(){
  if(busy)return;busy=true;status('Loading your study bookshelf…');
  try{
   await lichessReady;
   if(!me||!lichessToken){clearState();show('study-login',true);status('');return;}
-  show('study-login',false);const data=await api();books=data.studies;show('study-library',true);show('study-workspace',false);show('study-report-view',false);renderBooks();status('');
+  show('study-login',false);const data=await api();positionCheckpoint=data.features?.positionCheckpoint===true;books=data.studies;show('study-library',true);show('study-workspace',false);show('study-report-view',false);renderBooks();status('');
  }catch(e){status(e.message,true);}
  finally{busy=false;}
 }
@@ -76,8 +101,8 @@ async function run(action){
 async function openStudy(book){
  await run(async()=>{
   study=book;
-  const data=await api(book.id+'/cycles');study={...book,...data.study,cycles:data.cycles};
-  const current=data.cycles[0];
+  let current=book.cycles?.[0];
+  if(!current){const data=await api(book.id+'/cycles');study={...book,...data.study,cycles:data.cycles};current=data.cycles[0];}
   const state=current?await api(book.id+'/cycles/'+current.id):await api(book.id+'/cycles','POST',{});
   await openCycle(state);
  });
@@ -93,7 +118,7 @@ async function openCycle(state){
  stopBoard();applyState(state);number=cycle.current_puzzle;
  show('study-library',false);show('study-report-view',false);show('study-workspace',true);
  text('study-title',study.title);text('study-cycle-label','Cycle '+cycle.number);byId('study-number').max=cycle.total;
- await refreshCycles();await loadPuzzle(number);
+ await Promise.all([refreshCycles(),loadPuzzle(number)]);updateProgress();
 }
 function updateProgress(){
  const total=cycle.total,count=results.size;byId('study-progress').max=total;byId('study-progress').value=count;
@@ -120,19 +145,35 @@ async function checkpoint(){
  if(!study||!cycle||!g||results.has(number)||done)return;
  await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds()});
 }
+function preloadNext(){
+ prefetched=null;
+ if(!positionCheckpoint||!cycle||number>=cycle.total)return;
+ const path=route('puzzle/'+(number+1));
+ // Data is not displayed until a fresh authorized position request succeeds.
+ prefetched={path,promise:api(path).catch(()=>null)};
+}
 async function loadPuzzle(n){
- const data=await api(route('puzzle/'+n));await api(route('position/'+n),'POST',{});
+ const path=route('puzzle/'+n);
+ let data;
+ if(positionCheckpoint){
+  const cached=prefetched?.path===path?prefetched.promise:null;
+  prefetched=null;
+  const [puzzleData,position]=await Promise.all([cached?cached.then(d=>d||api(path)):api(path),api(route('position/'+n),'POST',{})]);
+  data={...puzzleData,checkpoint:position.checkpoint};
+ }else{
+  data=await api(path);await api(route('position/'+n),'POST',{});
+ }
  stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;g=new Chess(initialFen);cur={side0:g.turn()};
  tree=p.moves;played=[];reviewIndex=0;flip=cur.side0==='b';done=false;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
  skipMoveAnimation=true;draw();startClock();
  text('study-verdict',(flip?'Black':'White')+' to move');const previous=results.get(number);
  text('study-detail',previous?'First result: '+previous.status+'. Practice again without changing your report.':'Find the best move.');
- updateProgress();controls();
+ updateProgress();controls();preloadNext();
 }
 function navigate(n){if(!cycle||!Number.isInteger(n)||n<1||n>cycle.total||n===number)return;run(async()=>{stopClock();try{await checkpoint();await loadPuzzle(n)}catch(e){startClock();throw e}});}
 byId('study-prev').onclick=()=>navigate(number-1);byId('study-next').onclick=()=>navigate(number+1);
 byId('study-jump').onclick=()=>navigate(Number(byId('study-number').value));byId('study-number').onkeydown=e=>{if(e.key==='Enter')navigate(Number(e.target.value))};
-byId('study-back').onclick=()=>run(async()=>{stopClock();await checkpoint();stopBoard();study=null;cycle=null;show('study-workspace',false);const d=await api();books=d.studies;show('study-library',true);renderBooks()});
+byId('study-back').onclick=()=>run(async()=>{stopClock();await checkpoint();stopBoard();prefetched=null;study=null;cycle=null;show('study-workspace',false);const d=await api();books=d.studies;show('study-library',true);renderBooks()});
 byId('study-retry').onclick=()=>run(()=>loadPuzzle(number));
 byId('study-new').onclick=()=>{if(!cycle.completed_at&&!confirm('Start a new cycle? Your unfinished cycle will remain available.'))return;run(async()=>{stopClock();await checkpoint();await openCycle(await api(study.id+'/cycles','POST',{}));})};
 byId('study-cycles').onchange=e=>{const id=e.target.value;run(async()=>{stopClock();await checkpoint();await openCycle(await api(study.id+'/cycles/'+id));})};

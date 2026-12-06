@@ -28,7 +28,8 @@ existing Puzzle Arena is unchanged. Do not upload any private book files to GitH
    verified signed session. Keep the bucket private.
 6. Verify `https://chessanytime-study.sos-shubham.workers.dev/study-api/health`
    returns `{"service":"chessanytime-study","version":2}` and an unauthenticated
-   call to `/study-api/` returns 401. Test login from the live Study Arena.
+   call to `/study-api/` returns 401. The optimized Worker additionally returns
+   `"revision":"fast-1"` in health. Test login from the live Study Arena.
 
 Config additions (replace YOUR_D1_ID; no secrets here):
 ```toml
@@ -86,6 +87,10 @@ To publish or change access, edit the catalog visibility and assigned usernames:
 - assignment list is also how public books appear in Assigned to Me
 
 Access is checked on every request, including cover and puzzle requests.
+The frontend reuses a short-lived signed Study session within the browser tab
+only while the matching Lichess token is present, and preloads the next puzzle
+with a fresh access/checkpoint check before displaying it. Catalog permissions
+are always read from R2, never cached across requests.
 Catalog metadata is private in R2. D1 contains only player cycles, per-puzzle
 first outcomes, and attempt checkpoints. No Supabase changes.
 
@@ -101,6 +106,6 @@ not suitable for high-stakes examinations. The dedicated admin page is deferred.
 
 ## Tests
 
-`node --test tests/study-parser.test.cjs tests/study-api.test.mjs` (Node 24+).
+`node --test tests/study-parser.test.cjs tests/study-api.test.mjs tests/study-session.test.mjs` (Node 24+).
 The API test uses in-memory SQLite/R2 and mock Lichess authentication; it is
 not a substitute for verifying the live Cloudflare account after activation.

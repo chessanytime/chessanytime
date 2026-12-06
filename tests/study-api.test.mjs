@@ -24,6 +24,14 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
   assert.equal((await call(route+'/position/2','POST',alice,{})).status,200);
   assert.equal((await (await call(route+'/puzzle/2','GET',alice)).json()).puzzle.moves[0].uci,'e2e4');
   assert.equal((await (await call(route,'GET',alice)).json()).cycle.current_puzzle,2);
+  const prefetched=await (await call(route+'/puzzle/2','GET',alice)).json();
+  assert.equal(prefetched.checkpoint,null);
+  await call(route+'/checkpoint/2','POST',alice,{wrong:false,assisted:true,seconds:12});
+  const position=await (await call(route+'/position/2','POST',alice,{})).json();
+  assert.equal(position.checkpoint.assisted,1);assert.equal(position.checkpoint.seconds,12);
+  catalog.studies[0].visibility='restricted';
+  assert.equal((await call(route+'/position/2','POST',alice,{})).status,404);
+  catalog.studies[0].visibility='public';
   await call(route+'/checkpoint/1','POST',alice,{wrong:true,assisted:false,seconds:5});
   const one=await (await call(route+'/result/1','POST',alice,{status:'correct',seconds:6})).json();assert.equal(one.results[0].status,'incorrect');
   const retry=await (await call(route+'/result/1','POST',alice,{status:'correct',seconds:1})).json();assert.equal(retry.results[0].seconds,6);
@@ -76,4 +84,17 @@ test('Lichess authentication uses manual redirects and fails closed',async()=>{
   globalThis.fetch=async()=>new Response(JSON.stringify({id:'shubham-singh',username:'Shubham-Singh'}));
   const ok=await call();assert.equal(ok.status,200);assert.ok((await ok.json()).session);
  }finally{globalThis.fetch=original;}
+});
+
+test('empty or inaccessible bookshelf skips D1 reads',async()=>{
+ const env={DB:{prepare(){throw Error('should not query D1')}},STUDIES:{get:async()=>null},STUDY_SESSION_SECRET:'x'.repeat(64)};
+ const prior=globalThis.fetch;
+ globalThis.fetch=async()=>new Response(JSON.stringify({id:'alice'}));
+ try{
+  const base='https://chessanytime-study.sos-shubham.workers.dev/study-api/';
+  const login=await worker.fetch(new Request(base+'session',{method:'POST',body:JSON.stringify({token:'test'})}),env);
+  const {session}=await login.json();
+  const response=await worker.fetch(new Request(base,{headers:{Authorization:'Bearer '+session}}),env);
+  assert.equal(response.status,200);assert.deepEqual(await response.json(),{studies:[],features:{positionCheckpoint:true}});
+ }finally{globalThis.fetch=prior;}
 });

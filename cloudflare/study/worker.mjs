@@ -60,7 +60,7 @@ async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'auth-2'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'fast-1'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -87,8 +87,13 @@ async function handler(req,env){
  const user=await identity(req,env);
  const studies=await catalog(env);
  if(path.length===0&&req.method==='GET'){
+  const visible=studies.filter(s=>allowed(s,user)),features={positionCheckpoint:true};
+  // Don't scan player records at all if the catalog is empty or inaccessible.
+  if(!visible.length)return json({studies:[],features});
   const q=await env.DB.prepare(`SELECT c.study_id,c.id,c.number,c.total,c.completed_at,c.current_puzzle,COUNT(r.puzzle) AS attempted FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? GROUP BY c.id ORDER BY c.number DESC`).bind(user).all();
-  return json({studies:studies.filter(s=>allowed(s,user)).map(s=>({...info(s,user),cycles:q.results.filter(c=>c.study_id===s.id)}))});
+  const groups=new Map();
+  for(const row of q.results){if(!groups.has(row.study_id))groups.set(row.study_id,[]);groups.get(row.study_id).push(row);}
+  return json({features,studies:visible.map(s=>({...info(s,user),cycles:groups.get(s.id)||[]}))});
  }
  const [id,action,cycleId,sub,puzzleStr]=path;
  const s=studies.find(x=>x.id===id&&allowed(x,user));
@@ -146,8 +151,11 @@ async function handler(req,env){
   return json({puzzle:data,checkpoint});
  }
  if(sub==='position'&&req.method==='POST'){
-  await env.DB.prepare('UPDATE study_cycles SET current_puzzle=? WHERE id=? AND username=?').bind(puzzle,c.id,user).run();
-  return json({ok:true});
+  const [,checkpoint]=await Promise.all([
+   env.DB.prepare('UPDATE study_cycles SET current_puzzle=? WHERE id=? AND username=?').bind(puzzle,c.id,user).run(),
+   env.DB.prepare('SELECT wrong,assisted,seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle).first()
+  ]);
+  return json({ok:true,checkpoint});
  }
  if(sub==='checkpoint'&&req.method==='POST'){
   const data=await body(req),seconds=safeSeconds(data.seconds);
