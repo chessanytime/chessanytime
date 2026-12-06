@@ -290,11 +290,16 @@ function reviewPly(ply){
  const review=puzzleReview,frame=review.frames[ply];
  review.ply=ply;g=new Chess(frame.fen);last=frame.last;
  puzzleMoveFeedback=ply===review.moves.length?review.feedback:null;
+ const first=document.getElementById('review-first'),lastButton=document.getElementById('review-last');
+ if(first)first.disabled=ply===0;
+ if(lastButton)lastButton.disabled=ply===review.moves.length;
  document.getElementById('review-prev').disabled=ply===0;
  document.getElementById('review-next').disabled=ply===review.moves.length;
  Array.from(document.getElementById('review-moves').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===ply)));
  draw();
 }
+document.getElementById('review-first')?.addEventListener('click',()=>reviewPly(0));
+document.getElementById('review-last')?.addEventListener('click',()=>reviewPly(puzzleReview.moves.length));
 document.getElementById('review-prev')?.addEventListener('click',()=>reviewPly(puzzleReview.ply-1));
 document.getElementById('review-next')?.addEventListener('click',()=>reviewPly(puzzleReview.ply+1));
 function puzzleCheckpoint(){if(cur?.practice&&!window.pgnStudy)document.dispatchEvent(new CustomEvent('ca-puzzle-checkpoint'));}
