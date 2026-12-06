@@ -10,3 +10,16 @@ test('no solution and illegal variation reject the entire import',()=>{
  assert.throws(()=>parsePGN('[Event "No solution"]\n*'),/no solution/);
  assert.throws(()=>parsePGN('1. e4 (1. e5) *'),/illegal/);
 });
+
+test('explicit topic tags preserve PGN order and generate contiguous ranges',()=>{
+ const {detectParts,validateParts}=require('../tools/prepare_study.cjs');
+ const topics=[];
+ const games=parsePGN('[Topic "Rook mates"]\n1. e4 *\n[Topic "Rook mates"]\n1. d4 *\n[Chapter "Knight mates"]\n1. Nf3 *',topics);
+ assert.equal(games.length,3);
+ assert.deepEqual(detectParts(topics),[{title:'Rook mates',start:1,end:2},{title:'Knight mates',start:3,end:3}]);
+ assert.deepEqual(detectParts(['a','b','a']),[]);
+ assert.deepEqual(detectParts(['a','b','c']),[]);
+ assert.deepEqual(detectParts(['a','','b']),[]);
+ assert.throws(()=>validateParts([{title:'A',start:1,end:1},{title:'B',start:3,end:3}],3),/consecutive/);
+ assert.throws(()=>validateParts([{title:'A',start:1,end:1},{title:'B',start:2,end:2}],3),/every puzzle/);
+});

@@ -134,3 +134,28 @@ body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hid
  body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) .side{grid-column:1;grid-row:2}
  body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) #study-completion{grid-column:1;grid-row:2}
 }
+
+/* Book links and chapter selection — keep the same book-level training cycle. */
+button.study-cover{width:100%;border:0;cursor:pointer}
+button.study-cover:hover{filter:brightness(1.05)}
+.study-book-title{display:block;text-align:left;cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:0;overflow-wrap:anywhere}
+.study-book-title:hover{text-decoration:underline;text-underline-offset:3px}
+.study-parts-view{max-width:1100px;margin:auto;padding:clamp(16px,3vw,30px)}
+.study-parts-view h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:16px 0 6px;overflow-wrap:anywhere}
+#study-parts-summary{font-weight:700;color:var(--study-ink)}
+.study-parts-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin-top:20px}
+.study-part-card{display:flex;flex-direction:column;gap:9px;text-align:left;min-width:0;background:#fff;border:1px solid var(--study-line);border-radius:9px;padding:16px;color:var(--study-ink);cursor:pointer;font:inherit}
+.study-part-card strong{font-size:1.13rem;overflow-wrap:anywhere}
+.study-part-card span{font-size:.85rem;color:var(--study-muted)}
+.study-part-card:not(:disabled):hover{border-color:#b18b50;background:#faf8f2}
+.study-part-card .study-part-action{font-weight:700;color:var(--study-ink)}
+.study-part-card.study-part-whole{grid-column:1/-1;background:#f5f7fa}
+.study-part-card:disabled{opacity:.7;cursor:default}
+#study-workspace .study-part-progress{padding:12px 0;border-bottom:1px solid var(--pw-line);color:var(--pw-muted);overflow-wrap:anywhere}
+#study-workspace .study-part-progress strong{display:block;color:var(--pw-ink);margin-bottom:8px}
+#study-workspace #study-part-bar{margin-bottom:6px;background:var(--pw-line)}
+#study-workspace #study-part-bar::-webkit-progress-bar{background:var(--pw-line)}
+#study-workspace #study-part-bar::-webkit-progress-value{background:var(--pw-success)}
+#study-workspace #study-part-bar::-moz-progress-bar{background:var(--pw-success)}
+#study-workspace #study-choose-part{width:100%;margin:8px 0;background:var(--pw-subtle);color:var(--pw-ink);border-color:var(--pw-line)}
+#study-workspace #study-part-next{background:var(--pw-action);color:var(--pw-action-text)}

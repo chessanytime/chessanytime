@@ -28,8 +28,8 @@ existing Puzzle Arena is unchanged. Do not upload any private book files to GitH
    verified signed session. Keep the bucket private.
 6. Verify `https://chessanytime-study.sos-shubham.workers.dev/study-api/health`
    returns `{"service":"chessanytime-study","version":2}` and an unauthenticated
-   call to `/study-api/` returns 401. The optimized Worker additionally returns
-   `"revision":"fast-1"` in health. Test login from the live Study Arena.
+   call to `/study-api/` returns 401. The chapter-enabled Worker returns
+   `"revision":"parts-1"` in health. Test login from the live Study Arena.
 
 Config additions (replace YOUR_D1_ID; no secrets here):
 ```toml
@@ -85,6 +85,36 @@ To publish or change access, edit the catalog visibility and assigned usernames:
 - restricted: only the listed Lichess usernames (case insensitive)
 - draft: hidden from all players until published
 - assignment list is also how public books appear in Assigned to Me
+
+### Divide large books into parts
+
+Books with over 100 puzzles automatically offer sequential blocks of up to 100
+positions, even on the existing Worker. Books of 100 puzzles or fewer open
+directly unless explicit topic parts are configured. To use the book's actual
+topic names, add an optional `parts` array to its existing catalog entry:
+
+```json
+"parts": [
+  {"title":"Knight checkmates","start":1,"end":100},
+  {"title":"Rook checkmates","start":101,"end":240},
+  {"title":"Queen checkmates","start":241,"end":300}
+]
+```
+
+Example only: replace the names and ranges with the book's actual topics.
+Ranges must be inclusive, contiguous, non-overlapping, and cover exactly 1
+through the declared total. Keep puzzle numbering unchanged. The packer detects
+contiguous repeated `[Topic "..."]` or `[Chapter "..."]` tags when present on
+every game. Alternatively supply a JSON file containing just the parts array
+via `--parts parts.json` after the visibility/assigned arguments. Do not guess
+chapter boundaries from game titles. If no valid named parts are available,
+the frontend uses numbered blocks.
+
+Deploy the updated Worker (health revision `parts-1`) once to expose named parts
+from the private R2 catalog. No D1 migration, new binding, secret, or puzzle
+re-upload is needed. Existing cycles retain their original puzzle numbering.
+Part completion and whole-book completion share the same per-puzzle results;
+reports and new cycles still unlock only after the entire book is finished.
 
 Access is checked on every request, including cover and puzzle requests.
 The frontend reuses a short-lived signed Study session within the browser tab

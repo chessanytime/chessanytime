@@ -85,7 +85,7 @@ test('study uses the real Puzzle Arena three-column workspace and theme',()=>{
 test('progress displays confirmed attempts and remaining positions without counting deferred puzzles',()=>{
  const start=js.indexOf('function updateProgress()'),end=js.indexOf('function controls()',start);
  const fields={},progress={};
- const context=vm.createContext({cycle:{id:'sample',total:33,completed_at:null},results:new Map(Array.from({length:19},(_,i)=>[i+1,{}])),number:22,study:{cycles:[]},byId:()=>progress,text:(id,value)=>fields[id]=value});
+ const context=vm.createContext({activePart:null,show:()=>{},cycle:{id:'sample',total:33,completed_at:null},results:new Map(Array.from({length:19},(_,i)=>[i+1,{}])),number:22,study:{cycles:[]},byId:()=>progress,text:(id,value)=>fields[id]=value});
  vm.runInContext(js.slice(start,end),context);context.updateProgress();
  assert.equal(fields['study-percent'],'58%');
  assert.equal(fields['study-count'],'19 / 33 attempted');
@@ -146,4 +146,32 @@ test('premoves cannot be queued when the opponent reply ends a puzzle or during 
  const other=premoveHarness(line('e2e4','e7e5','g1f3'));
  other.c.play('e2','e4');other.c.studyReplyPending=false;
  assert.equal(other.c.puzzleCanPremove(),false);
+});
+
+test('large books have safe default ranges and named chapters take precedence',()=>{
+ const c=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function studyParts('),js.indexOf('function nextTarget()')),c);
+ assert.equal(c.studyParts({total:100}).length,0);
+ const blocks=c.studyParts({total:1001});assert.equal(blocks.length,11);
+ assert.deepEqual(JSON.parse(JSON.stringify(blocks.at(-1))),{title:'Part 11',start:1001,end:1001});
+ const parts=[{title:'Rook mates',start:1,end:300},{title:'Knight mates',start:301,end:1001}];
+ assert.equal(c.studyParts({total:1001,parts})[1].title,'Knight mates');
+ assert.equal(c.studyParts({total:1001,parts:[{...parts[0],end:299},parts[1]]}).length,11);
+});
+test('chapter navigation stays inside range, wraps skips, and never repeats confirmed or pending puzzles',()=>{
+ const c=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function studyParts('),js.indexOf('function nextTarget()')),c);
+ const part={start:101,end:105},results=new Map([[102,{}],[104,{}]]),pending=new Map([[105,{}]]);
+ assert.equal(c.firstInRange(part,results,102),103);
+ assert.equal(c.firstInRange(part,results,33),101);
+ assert.equal(c.nextUnattempted(103,1200,results,pending,101,105),101);
+ results.set(101,{});assert.equal(c.nextUnattempted(103,1200,results,pending,101,105),null);
+ assert.equal(c.rangeCount(part,results),3);
+});
+test('cover and book title share the original open-study action and native keyboard buttons',()=>{
+ assert.match(js,/make\('button','study-cover',book.title\)/);
+ assert.match(js,/cover.onclick=\(\)=>openStudy\(book\)/);
+ assert.match(js,/make\('button','study-book-title',book.title\)/);
+ assert.match(js,/titleButton.onclick=\(\)=>openStudy\(book\)/);
+ assert.match(html,/id="study-parts-view"/);
+ assert.match(js,/show\('study-part-completion',!finished&&partComplete\(\)\)/);
+ assert.match(js,/show\('study-completion',finished\)/);
 });
