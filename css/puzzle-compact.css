@@ -368,10 +368,10 @@ body #puzzles .side #mt:empty{display:none}
 body #puzzles .side .ca-turn-line{min-height:48px}
 body #puzzles .side :is(#practice-source,#practice-game){min-height:32px;padding:4px 7px;border:0;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
 
+#puzzles #bd .sq:has(>.move-verdict){overflow:visible;z-index:8}
 #puzzles #bd .sq .move-verdict{
- position:absolute;z-index:8;inset:3% 3% auto auto;width:36%;aspect-ratio:1;
- display:grid;place-items:center;border-radius:50%;pointer-events:none;
- color:white;background:#198c38;box-shadow:0 1px 3px #0006;
- font:900 clamp(12px,2.4vmin,28px)/1 system-ui,sans-serif;
+ position:absolute;inset:0;z-index:8;pointer-events:none;
 }
-#puzzles #bd .sq .move-verdict[data-correct="false"]{background:#ce4146}
+#puzzles #bd .move-verdict svg{display:block;width:100%;height:100%;overflow:visible}
+#puzzles #bd .sq:nth-child(-n+8) .move-verdict{transform:translateY(12%)}
+#puzzles #bd .sq:nth-child(8n) .move-verdict{translate:-11% 0}
