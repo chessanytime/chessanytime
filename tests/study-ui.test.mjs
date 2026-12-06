@@ -68,3 +68,29 @@ test('study reuses Puzzle Arena header styles, real move icons and primary actio
  assert.match(css,/--study-fit-board:max\(200px,calc\(100svh - 270px\)\)/);
  assert.match(js,/innerHeight-top-occupiedHeight\(review\)-occupiedHeight\(drawing\)-12/);
 });
+
+test('study uses the real Puzzle Arena three-column workspace and theme',()=>{
+ const puzzle=fs.readFileSync(new URL('../puzzles.html',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
+ for(const shared of ['class="pz ca-workspace-split" id="ca-workspace"','class="puzzle-board-panel"','class="side"','class="ca-puzzle-account"','class="ca-arena-header"','id="ca-network-status"']) {
+  assert.ok(puzzle.includes(shared),shared);
+  assert.ok(html.includes(shared),shared);
+ }
+ assert.match(html,/<main id="study-arena" class="pg study-shell">/);
+ assert.match(html,/<div id="puzzles" class="is-practice"><div class="w">/);
+ assert.match(css,/body\[data-page=study\]:has\(#study-workspace:not\(\[hidden\]\)\)\{background:var\(--bg\);color:var\(--tx\)\}/);
+ assert.match(css,/--ca-split-board:min\(/);
+ for(const id of ['study-title','study-percent','study-progress','study-attempted','study-remaining','study-puzzle-label','study-back'])assert.ok(html.slice(html.indexOf('<aside class="ca-puzzle-account"')).includes('id="'+id+'"'),id);
+});
+test('progress displays confirmed attempts and remaining positions without counting deferred puzzles',()=>{
+ const start=js.indexOf('function updateProgress()'),end=js.indexOf('function controls()',start);
+ const fields={},progress={};
+ const context=vm.createContext({cycle:{id:'sample',total:33,completed_at:null},results:new Map(Array.from({length:19},(_,i)=>[i+1,{}])),number:22,study:{cycles:[]},byId:()=>progress,text:(id,value)=>fields[id]=value});
+ vm.runInContext(js.slice(start,end),context);context.updateProgress();
+ assert.equal(fields['study-percent'],'58%');
+ assert.equal(fields['study-count'],'19 / 33 attempted');
+ assert.equal(fields['study-attempted'],'19');
+ assert.equal(fields['study-remaining'],'14');
+ assert.equal(fields['study-puzzle-label'],'Puzzle 22 of 33');
+ assert.equal(progress.max,33);assert.equal(progress.value,19);
+});

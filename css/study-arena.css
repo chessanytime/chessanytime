@@ -1,6 +1,6 @@
 /* Study Arena — bookshelf and board workspace. Scoped to this feature. */
 body[data-page=study]{background:#f5f3ee;color:#18263b}
-.study-shell{--study-ink:#18263b;--study-muted:#657184;--study-line:#deded8;--study-paper:#fff;--study-gold:#a87a37;--study-navy:#14243b;--study-green:#397951;max-width:1510px;min-height:75vh;margin:0 auto;padding:clamp(18px,3vw,40px);font-family:Figtree,Roboto,Arial,sans-serif}
+main.study-shell{--study-ink:#18263b;--study-muted:#657184;--study-line:#deded8;--study-paper:#fff;--study-gold:#a87a37;--study-navy:#14243b;--study-green:#397951;max-width:1510px;min-height:75vh;margin:0 auto;padding:clamp(18px,3vw,40px);font-family:Figtree,Roboto,Arial,sans-serif}
 .study-shell [hidden]{display:none!important}
 .study-shell :is(h1,h2,h3,p){margin:0}
 .study-shell :is(h1,h2,h3){color:var(--study-ink);letter-spacing:-.025em}
@@ -61,37 +61,43 @@ body[data-page=study]{background:#f5f3ee;color:#18263b}
 .study-empty{grid-column:1/-1;border:1px dashed #d2d3ce;background:#fdfdfb;border-radius:10px;padding:44px 20px;text-align:center;color:var(--study-muted)}
 .study-empty>div{font:3rem Georgia;color:#a38b65;margin-bottom:8px}
 .study-empty h3{font-size:1.15rem;margin-bottom:5px}
-.study-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(180px,280px);align-items:center;gap:16px;margin-bottom:16px}
-.study-current{min-width:0}
-.study-current h2{font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.15;margin:4px 0;overflow-wrap:anywhere}
-.study-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;font-size:.82rem;color:var(--study-muted)}
-.study-progress label{font-weight:650}
-#study-count{font-weight:750;color:var(--study-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.study-progress progress{grid-column:1/-1;height:8px}
-/* Study workspace reuses the Puzzle Arena cards, move buttons, board and typography. */
-body #study-workspace #puzzles{min-height:0;padding:0;--study-fit-board:max(200px,calc(100svh - 270px))}
-.study-work-grid{display:grid;grid-template-columns:minmax(0,min(var(--ca-user-board-width,var(--ca-default-board-size,579px)),var(--study-fit-board))) minmax(260px,370px);grid-template-areas:"board controls";justify-content:center;gap:clamp(12px,1.5vw,22px);align-items:start}
-.study-board-panel{grid-area:board;min-width:0;max-width:100%}
-.study-side{grid-area:controls;display:grid;gap:12px;min-width:0}
-body #study-workspace #puzzles .side{position:static;max-width:none}
-#study-workspace #puzzles .board-frame{width:100%;margin:0}
-#study-workspace #puzzles #bd{aspect-ratio:1;width:100%}
-#study-workspace #puzzles .study-play-card .puzzle-status{display:grid;gap:8px}
-#study-workspace #puzzles .study-play-card .study-kicker{margin:0;color:var(--pw-muted);font-size:.78rem}
-#study-workspace #puzzles .ca-puzzle-action-slot{margin:8px 0 0}
-.study-extra-actions{display:grid;gap:8px;margin-top:3px}
+/* Actual Puzzle Arena structure and stylesheet drive the solver, including its centered
+   three-column grid, width, title, background watermarks and dark/light palette. */
+body[data-page=study]:has(#study-workspace:not([hidden])){background:var(--bg);color:var(--tx)}
+main#study-arena:not(:has(#study-workspace:not([hidden])))::before{display:none}
+main#study-arena:has(#study-workspace:not([hidden])){max-width:none;width:100%;padding:0;min-height:0}
+body #study-workspace #puzzles{--study-fit-board:max(200px,calc(100svh - 270px))}
+#study-workspace #puzzles .ca-arena-header h1{color:var(--pw-ink)}
+#study-workspace #puzzles .ca-puzzle-account .ca-panel-kicker{overflow-wrap:anywhere}
+#study-workspace #puzzles .ca-puzzle-account #study-percent{font:800 clamp(2rem,3vw,2.75rem)/1.15 Figtree,Roboto,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:5px 0 12px}
+#study-workspace #study-progress{height:8px;background:var(--pw-line);margin:0 0 7px}
+#study-workspace #study-progress::-webkit-progress-bar{background:var(--pw-line)}
+#study-workspace #study-progress::-webkit-progress-value{background:var(--pw-success)}
+#study-workspace #study-progress::-moz-progress-bar{background:var(--pw-success)}
+#study-workspace #study-count{font-variant-numeric:tabular-nums}
+#study-workspace #study-puzzle-label{color:var(--pw-muted);font-size:1rem;font-weight:600}
+#study-workspace #study-back{width:100%;min-height:50px;background:var(--pw-action);color:var(--pw-action-text);border:0;font:700 1rem/1.4 Figtree,Roboto,sans-serif}
+#study-workspace #study-back:not(:disabled):hover{filter:brightness(.94)}
+.study-extra-actions:not(:has(button:not([hidden]))){display:none}
+.study-extra-actions{display:grid;gap:8px;margin-top:12px}
 #study-workspace #puzzles .study-extra-actions .btn{width:100%;min-height:44px;font-weight:600;background:var(--pw-subtle);border:1px solid var(--pw-line);color:var(--pw-ink)!important}
 #study-workspace #puzzles .study-extra-actions .btn:hover{background:var(--pw-hover)}
-#study-workspace #puzzle-review{margin:4px 0}
-#study-workspace .study-toolbar{max-width:980px;margin:0 auto 12px;gap:12px}
-#study-workspace .study-current h2{font:700 clamp(1.25rem,2vw,1.8rem)/1.2 Figtree,Roboto,sans-serif;letter-spacing:-.035em;margin:0}
-.study-shell:has(#study-workspace:not([hidden])){padding:12px clamp(10px,2vw,24px) 8px;min-height:0}
-@media(min-width:901px){#study-workspace .study-toolbar{width:min(100%,calc(min(var(--ca-user-board-width,var(--ca-default-board-size,579px)),var(--study-fit-board)) + 392px))}}
- .study-completion{display:grid;gap:10px}
-.study-completion h3{font-size:1.35rem;color:var(--study-green)}
-.study-completion p{margin:0}
-.study-completion button{width:100%}
-.study-work-grid:has(#study-board-panel[hidden]){grid-template-columns:minmax(0,560px);grid-template-areas:"controls"}
+#study-workspace #puzzles .study-completion{display:grid;gap:10px}
+#study-workspace #puzzles .study-completion h3{font-size:1.35rem;color:var(--pw-ink)}
+#study-workspace #puzzles .study-completion p{color:var(--pw-muted)}
+#study-workspace #puzzles .study-completion button{width:100%;min-height:46px}
+#study-workspace #study-report{background:var(--pw-success);color:#fff}
+#study-workspace #study-new{background:var(--pw-subtle);color:var(--pw-ink);border-color:var(--pw-line)}
+body[data-page=study]:not(:has(#study-workspace:not([hidden]))) #ca-network-status{display:none}
+@media(min-width:1120px){
+ body #study-workspace #puzzles .pz.ca-workspace-split{--ca-split-board:min(clamp(200px,var(--ca-user-board-width,var(--ca-default-board-size,579px)),720px),max(0px,calc(100% - 500px - 2 * var(--ca-split-gap))),var(--study-fit-board))}
+}
+@media(min-width:901px) and (max-width:1119px){
+ body #study-workspace #puzzles .pz.ca-workspace-split{grid-template-columns:minmax(0,min(clamp(200px,var(--ca-user-board-width,var(--ca-default-board-size,579px)),720px),max(0px,calc(100% - 316px)),var(--study-fit-board))) minmax(300px,1fr)!important}
+}
+body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]){grid-template-columns:minmax(0,400px) minmax(0,400px)!important;gap:22px;justify-content:center}
+body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) .side{grid-column:2;grid-row:1}
+body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) .ca-puzzle-account{grid-column:1;grid-row:1}
 .study-report-history{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;color:var(--study-muted);font-size:.85rem}
 .study-report-history select{padding:8px;border:1px solid var(--study-line);border-radius:6px;background:white;color:var(--study-ink);font:inherit}
 .study-report{max-width:1000px;margin:auto;padding:clamp(18px,3vw,32px)}
@@ -106,28 +112,24 @@ body #study-workspace #puzzles .side{position:static;max-width:none}
 .study-report-table td,.study-report-table th{text-align:left;padding:10px;border-bottom:1px solid #e2e2dc}
 .study-report-table th{background:#f5f5f1;color:#4b5a6b;font-size:.78rem}
 #study-report-content{overflow-wrap:anywhere}
-.study-work-grid .promotion-dialog{padding:10px}
-.study-work-grid .promotion-options button{padding:10px;font:inherit}
-@media(max-width:720px){.study-shell{padding:13px}.study-shell:has(#study-workspace:not([hidden])){padding-top:10px}
+.pz .promotion-dialog{padding:10px}
+.pz .promotion-options button{padding:10px;font:inherit}
+@media(max-width:720px){main.study-shell{padding:13px}.study-shell:has(#study-workspace:not([hidden])){padding-top:10px}
 .study-heading{padding:21px 17px;min-height:124px;margin-bottom:18px}.study-heading-art{font-size:126px;bottom:-24px;right:3%;letter-spacing:-25px}
 .study-heading p{font-size:.85rem}.study-heading .study-kicker{font-size:.63rem}.study-library-head h2{font-size:1.25rem}.study-library-summary{font-size:.76rem}
 .study-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding-bottom:9px;margin-bottom:13px}.study-tabs button{justify-content:space-between;font-size:.78rem;white-space:normal;padding:8px;min-height:40px}
 .study-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.study-book-body{padding:10px;gap:7px}.study-book h3{font-size:1rem}.study-book-meta,.study-description{font-size:.76rem}.study-book-progress-label{font-size:.69rem}.study-book .study-primary{font-size:.8rem;padding:10px 5px}
-.study-toolbar{grid-template-columns:1fr auto;gap:8px 10px;margin-bottom:11px}.study-current{grid-column:1/-1;grid-row:1}.study-current .study-kicker{font-size:.66rem}.study-current h2{font-size:1.4rem}.study-toolbar #study-back{grid-column:1;justify-self:start;min-height:34px;font-size:.78rem;padding:7px 10px}
-.study-progress{grid-column:2;min-width:150px;gap:4px 6px;font-size:.72rem}.study-progress progress{height:6px}
- .study-panel{padding:14px}.study-side{gap:10px}
+.study-panel{padding:14px}
 .study-login{flex-direction:column;align-items:flex-start;padding:19px}.study-login-icon{flex:0 0 56px;width:56px;height:56px}.study-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.study-report-stats strong{font-size:1.14rem}.study-report-toolbar{gap:6px}.study-report-toolbar button{font-size:.8rem;padding:9px}
 }
-@media(max-width:355px){.study-toolbar{grid-template-columns:1fr}.study-progress{grid-column:1}.study-book-body{padding:8px}.study-tabs button{font-size:.72rem}}
+@media(max-width:355px){.study-book-body{padding:8px}.study-tabs button{font-size:.72rem}}
 @media print{body[data-page=study] header,.study-heading,.study-statusbar,.study-report-toolbar,#study-library,#study-workspace{display:none!important}.study-shell{padding:0}.study-panel{border:0}.study-report-stats{break-inside:avoid}}
 
-@media(max-width:900px){
- body #study-workspace #puzzles .study-work-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"board" "controls";gap:8px;max-width:680px;margin:auto}
- body #study-workspace #puzzles .study-board-panel:not([hidden]),body #study-workspace #puzzles .study-side{display:contents}
- body #study-workspace #puzzles .board-frame.ca-resizable-board{grid-column:1;grid-row:1;width:min(100%,var(--ca-user-board-width,100%))!important;margin:auto}
- body #study-workspace #puzzle-review{grid-column:1;grid-row:2}
- body #study-workspace #study-play-card{grid-column:1;grid-row:3;width:100%;margin:0;padding:12px}
- body #study-workspace #puzzles .board-drawing-tools{grid-column:1;grid-row:4;margin:0 0 8px}
- body #study-workspace #study-completion{grid-column:1;grid-row:5}
- #study-workspace .study-toolbar{max-width:680px}
+@media(max-width:820px){
+ body #study-workspace #puzzles #study-play-card{grid-column:1;grid-row:3;padding:12px!important;background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:10px!important}
+ body #study-workspace #puzzles #study-completion{grid-column:1;grid-row:5;margin:8px 10px;padding:14px;background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:10px}
+ body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]){grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) .ca-puzzle-account{grid-column:1;grid-row:1}
+ body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) .side{grid-column:1;grid-row:2}
+ body #study-workspace #puzzles .pz.ca-workspace-split:has(#study-board-panel[hidden]) #study-completion{grid-column:1;grid-row:2}
 }

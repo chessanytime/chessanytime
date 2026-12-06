@@ -38,7 +38,7 @@ async function exchange(force=false){
  exchangePending=work;
  try{return await work}finally{if(exchangePending===work){exchangePending=null;exchangeToken=null}}
 }
-async function api(path='',method='GET',data,raw=false){
+async function requestStudy(path='',method='GET',data,raw=false){
  const ownerToken=lichessToken;
  const send=session=>fetch(new URL(path,apiBase),{method,headers:{Authorization:'Bearer '+session,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
  let used=await exchange();
@@ -50,8 +50,13 @@ async function api(path='',method='GET',data,raw=false){
   r=await send(used);
  }
  if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
- if(!r.ok){const e=await r.json().catch(()=>null);throw Error(e?.error||'Study Arena is awaiting Cloudflare backend activation.');}
+ if(!r.ok){const e=await r.json().catch(()=>null);const error=Error(e?.error||'Study Arena is awaiting Cloudflare backend activation.');error.status=r.status;throw error;}
  return raw?r.blob():r.json();
+}
+async function api(...args){
+ const connection=globalThis.caPuzzleConnection;
+ try{const data=await requestStudy(...args);connection?.report('library','online');return data;}
+ catch(error){if(connection?.transient(error))connection.report('library','reconnecting');throw error;}
 }
 const route=(suffix='')=>study.id+'/cycles/'+cycle.id+(suffix?'/'+suffix:'');
 function stopClock(){if(clockStart){elapsed+=Math.max(0,performance.now()-clockStart);clockStart=0;}}
@@ -141,8 +146,10 @@ async function openCycle(state){
 function updateProgress(){
  if(!cycle)return;
  const total=cycle.total,count=results.size;byId('study-progress').max=total;byId('study-progress').value=count;
- text('study-count',count+' / '+total+' · '+Math.round(count/total*100)+'%');
- text('study-puzzle-label','PUZZLE '+number+' OF '+total);
+ text('study-percent',Math.round(count/total*100)+'%');
+ text('study-count',count+' / '+total+' attempted');
+ text('study-attempted',String(count));text('study-remaining',String(total-count));
+ text('study-puzzle-label',cycle.completed_at?'Study completed':'Puzzle '+number+' of '+total);
  if(!study.cycles)study.cycles=[];
  let c=study.cycles.find(x=>x.id===cycle.id);if(!c){c={...cycle};study.cycles.unshift(c);}
  c.attempted=count;c.completed_at=cycle.completed_at;
@@ -193,8 +200,8 @@ async function loadPuzzle(n){
  stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;g=new Chess(initialFen);cur={side0:g.turn()};
  tree=p.moves;played=[];reviewIndex=0;flip=cur.side0==='b';done=false;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
  skipMoveAnimation=true;draw();startClock();
- byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to move');const previous=results.get(number);
- text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?'Last remaining puzzle — finish it to complete the study.':'Find the best move.');
+ byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
+ text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?'Last remaining puzzle — finish it to complete the study.':'');
  updateProgress();controls();preloadNext();
 }
 function navigate(){
@@ -349,7 +356,7 @@ window.addEventListener('DOMContentLoaded',boot);
  const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
  if(typeof ResizeObserver==='function'){
   const observer=new ResizeObserver(schedule);
-  for(const node of [workspace,document.querySelector('header'),workspace.querySelector('.study-toolbar'),review,drawing,document.querySelector('.study-statusbar')])if(node)observer.observe(node);
+  for(const node of [workspace,document.querySelector('header'),workspace.querySelector('.ca-arena-header'),review,drawing,document.querySelector('.study-statusbar')])if(node)observer.observe(node);
  }
  window.addEventListener('resize',schedule,{passive:true});schedule();
 })();
