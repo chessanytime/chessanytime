@@ -19,6 +19,30 @@
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
   const storageKey=uid=>"caPuzzleActive:v1:"+uid;
+  const handoffKey = "caPuzzleGuestLogin:v1";
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || signedIn() || new URL(link.href).pathname.split("/").pop() !== "login.html") return;
+    try {
+      sessionStorage.removeItem(handoffKey);
+      if (!active || done) return;
+      saveState();
+      const snapshot = JSON.parse(sessionStorage.getItem(storageKey(guestId)) || "null");
+      if (snapshot?.puzzle?.id === active.id)
+        sessionStorage.setItem(handoffKey, JSON.stringify({time: Date.now(), snapshot}));
+    } catch {}
+  }, true);
+  function readLoginHandoff() {
+    if (!signedIn()) return null;
+    try {
+      const raw = sessionStorage.getItem(handoffKey);
+      sessionStorage.removeItem(handoffKey);
+      if (!raw) return null;
+      const {time, snapshot} = JSON.parse(raw);
+      if (Date.now()-time > 15*60*1000 || snapshot?.uid !== guestId || !Array.isArray(snapshot.puzzle?.moves)) return null;
+      return {...snapshot, uid: identity(), rating: practiceRating, puzzle: {...snapshot.puzzle, unranked:true}};
+    } catch { return null; }
+  }
   function readSaved(){try{const s=JSON.parse(sessionStorage.getItem(storageKey(identity()))||"null");return s?.puzzle?.id&&Array.isArray(s.puzzle.moves)&&s.uid===identity()?s:null;}catch{return null;}}
   function clearSaved(){try{sessionStorage.removeItem(storageKey(identity()));}catch{}}
   function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,revealing:puzzleRevealing,revealSan:puzzleRevealSan,hintSq,themeRevealed,flip,fen:done?g.fen():null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
@@ -115,7 +139,7 @@
     conn()?.report("library","connecting");
     loading=true;element("practice-difficulty").disabled=true;const token=++operation;
     if(accountId!==identity()){wins=0;losses=0;streak=0;seen.clear();recentSolved.clear();accountId=identity();practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;appliedDifficulty=signedIn()?0:-300;element("practice-difficulty").value=String(appliedDifficulty);}
-    const saved=active?null:readSaved();
+    const saved=active?null:(readLoginHandoff() || readSaved());
     if(saved){trainingFilter=saved.filter||{mode:"adaptive",value:"mix"};appliedDifficulty=Number(saved.difficulty)||0;element("practice-difficulty").value=String(appliedDifficulty);element("ca-theme").value=trainingFilter.value||"mix";element("ca-filter-note").hidden=trainingFilter.mode==="adaptive";wins=Number(saved.wins)||0;losses=Number(saved.losses)||0;streak=Number(saved.streak)||0;seen=new Set(saved.seen||[]);if(Number.isFinite(saved.rating))practiceRating=saved.rating;}
     updateScore();updateLevel();
     element("practice-retry").hidden=true;
