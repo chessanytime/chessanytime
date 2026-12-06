@@ -29,7 +29,7 @@ existing Puzzle Arena is unchanged. Do not upload any private book files to GitH
 6. Verify `https://chessanytime-study.sos-shubham.workers.dev/study-api/health`
    returns `{"service":"chessanytime-study","version":2}` and an unauthenticated
    call to `/study-api/` returns 401. The chapter-enabled Worker returns
-   `"revision":"topics-1"` in health. Test login from the live Study Arena.
+   `"revision":"bookshelf-1"` in health. Test login from the live Study Arena.
 
 Config additions (replace YOUR_D1_ID; no secrets here):
 ```toml
@@ -87,6 +87,13 @@ To publish or change access, edit the catalog visibility and assigned usernames:
 - draft: hidden from all players until published
 - assignment list is also how public books appear in Assigned to Me
 
+### Optional rating level
+Set the recommended rating level yourself in the book's catalog entry, for example
+`"ratingLevel": "1200–1600"`. It is a display label only, not a restriction or an
+automatically estimated rating. Omit it to hide the label. The uploader also accepts
+`--rating-level "1200–1600"` after the visibility and assigned usernames.
+The updated Worker exposes this metadata; an older Worker does not.
+
 ### Optional topic-wise training
 
 Books without explicitly named topics always open as one collection, regardless
@@ -112,7 +119,7 @@ chapter boundaries from game titles. If no valid named parts are available,
 the frontend opens the whole book directly. A single explicitly named topic is
 also valid. No automatic numbered blocks are created.
 
-Deploy the updated Worker (health revision `topics-1`) once to expose named parts
+Deploy the updated Worker (health revision `bookshelf-1`) once to expose named parts
 from the private R2 catalog. No D1 migration, new binding, secret, or puzzle
 re-upload is needed. Existing cycles retain their original puzzle numbering.
 Part completion and whole-book completion share the same per-puzzle results;
@@ -131,7 +138,8 @@ move makes the completed attempt incorrect, and a hint without a wrong move
 makes it assisted. The first recorded final result and time are immutable
 within each cycle. Incomplete cycles remain selectable when starting a new
 cycle; deleting history requires a clear confirmation. Reports unlock on full
-completion, compare completed cycles and can be downloaded as PDFs.
+completion and compare completed cycles on the website. The bookshelf shows
+accuracy for every completed attempt (correct first results divided by total puzzles).
 Only one authorized puzzle is sent to the browser at a time, not the entire
 PGN; its recorded solution tree is client-visible to support efficient practice,
 not suitable for high-stakes examinations. The dedicated admin page is deferred.

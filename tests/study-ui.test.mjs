@@ -182,6 +182,30 @@ test('bookshelf thumbnails use landscape 16:9 while preserving clickable covers'
  const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
  assert.match(css,/\.study-cover\{[^}]*aspect-ratio:16\/9/);
  assert.match(css,/\.study-cover img\{[^}]*object-fit:cover/);
- assert.match(html,/css\/study-arena\.css\?v=8/);
+ assert.match(html,/css\/study-arena\.css\?v=9/);
  assert.match(js,/cover.onclick=\(\)=>openStudy\(book\)/);
+});
+
+test('bookshelf accuracy uses completed attempts only and preserves original cycle numbering',()=>{
+ const c=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function attemptLabel('),js.indexOf('function renderBookAttempts(')),c);
+ assert.equal(c.attemptLabel(1),'1st attempt');assert.equal(c.attemptLabel(2),'2nd attempt');assert.equal(c.attemptLabel(11),'11th attempt');assert.equal(c.attemptLabel(23),'23rd attempt');
+ assert.equal(c.attemptAccuracy({correct:90,total:100}),'90%');
+ assert.equal(c.attemptAccuracy({correct:2,total:3}),'66.7%');
+ assert.equal(c.attemptAccuracy({correct:0,total:100}),'0%');
+ assert.equal(c.attemptAccuracy({total:100}),null);
+ const cycles=[{number:3,completed_at:null},{number:2,completed_at:'later'},{number:1,completed_at:'earlier'}];
+ assert.deepEqual([...c.completedAttempts(cycles)].map(x=>x.number),[1,2]);
+ assert.match(js,/book.ratingLevel/);
+ assert.ok(!html.includes('id="study-print"'));assert.ok(!js.includes("byId('study-print')"));
+ assert.ok(html.includes('id="study-report"'));
+});
+test('legacy Worker bookshelf uses one completed report and keeps first and later accuracy',async()=>{
+ const elements=()=>({children:[],textContent:'',isConnected:true,append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}});
+ let calls=0;
+ const root=elements(),c=vm.createContext({document:{createElement:elements},api:async path=>{calls++;assert.equal(path,'book/cycles/two/report');return {comparisons:[{number:1,correct:90},{number:2,correct:95}]}}});
+ vm.runInContext(js.slice(js.indexOf('function attemptLabel('),js.indexOf('function renderBooks(')),c);
+ const book={id:'book',cycles:[{id:'three',number:3,total:100,completed_at:null},{id:'two',number:2,total:100,completed_at:'later'},{id:'one',number:1,total:100,completed_at:'earlier'}]};
+ c.renderBookAttempts(book,root);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls,1);assert.deepEqual(root.children.map(row=>row.children.map(x=>x.textContent)),[['1st attempt','90%'],['2nd attempt','95%']]);
+ c.renderBookAttempts(book,root);assert.equal(calls,1);
 });

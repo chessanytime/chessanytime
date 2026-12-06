@@ -62,7 +62,9 @@ if(require.main===module){
  const [pgn,cover,slug,title,visibility='draft',...assigned]=process.argv.slice(2);
  let partsFile=null;const flag=assigned.indexOf('--parts');
  if(flag!==-1){partsFile=assigned[flag+1];if(!partsFile)throw Error('--parts requires a JSON file');assigned.splice(flag,2);}
- if(!pgn||!cover||!slug||!title||!(/^[a-z0-9][a-z0-9_-]{0,79}$/.test(slug))||!['draft','public','restricted'].includes(visibility)){console.error('Usage: node tools/prepare_study.cjs input.pgn cover.webp study-slug "Title" draft|public|restricted [username ...] [--parts parts.json]');process.exit(1);}
+ let ratingLevel='';const ratingFlag=assigned.indexOf('--rating-level');
+ if(ratingFlag!==-1){ratingLevel=(assigned[ratingFlag+1]||'').trim();if(!ratingLevel||ratingLevel.length>80||ratingLevel.startsWith('--'))throw Error('--rating-level requires a level of 1–80 characters');assigned.splice(ratingFlag,2);}
+ if(!pgn||!cover||!slug||!title||!(/^[a-z0-9][a-z0-9_-]{0,79}$/.test(slug))||!['draft','public','restricted'].includes(visibility)){console.error('Usage: node tools/prepare_study.cjs input.pgn cover.webp study-slug "Title" draft|public|restricted [username ...] [--parts parts.json] [--rating-level "1200–1600"]');process.exit(1);}
  const topics=[],puzzles=parsePGN(fs.readFileSync(pgn,'utf8'),topics),ext=path.extname(cover).toLowerCase();
  const parts=partsFile?validateParts(JSON.parse(fs.readFileSync(partsFile,'utf8')),puzzles.length):detectParts(topics);
  if(!['.webp','.png','.jpg','.jpeg'].includes(ext))throw Error('Cover must be PNG, JPEG or WebP');
@@ -74,7 +76,7 @@ if(require.main===module){
  const lines=[],index=[];let offset=0;
  for(const p of puzzles){const line=JSON.stringify(p),len=Buffer.byteLength(line);index.push([offset,len]);lines.push(line);offset+=len+1;}
  fs.writeFileSync(path.join(dir,'puzzles.ndjson'),lines.join('\n')+'\n');fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify(index));
- catalog.studies.push({id:slug,title,description:'',total:puzzles.length,format:'indexed-v1',cover:'cover'+ext,visibility,assigned:assigned.map(x=>x.toLowerCase()),...(parts.length?{parts}:{})});
+ catalog.studies.push({id:slug,title,description:'',total:puzzles.length,format:'indexed-v1',cover:'cover'+ext,visibility,assigned:assigned.map(x=>x.toLowerCase()),...(parts.length?{parts}:{}),...(ratingLevel?{ratingLevel}:{})});
  fs.writeFileSync(catalogPath,JSON.stringify(catalog,null,2)+'\n');
  console.log('Prepared '+puzzles.length+' puzzles. Upload '+dir+' to private R2, then catalog.json last.');
 }

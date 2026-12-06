@@ -5,7 +5,7 @@ let boardMarks=[],userBoardMarks=[],activeGesture=null,puzzleMoveFeedback=null,l
 let studySession=null,studySessionToken=null,books=[],filter='all',study=null,cycle=null,results=new Map();
 let activePart=null;
 let number=1,tree=[],initialFen='',played=[],wrong=false,assisted=false,elapsed=0,clockStart=0,reviewIndex=0;
-let generation=0,timer=null,busy=false,pendingResults=new Map(),saving=null,saveFailed=false,reportCycleNumber=0,reportLines=[],coverUrls=[];
+let generation=0,timer=null,busy=false,pendingResults=new Map(),saving=null,saveFailed=false,coverUrls=[];
 const byId=id=>document.getElementById(id);
 const show=(id,value)=>byId(id).hidden=!value;
 const text=(id,value)=>byId(id).textContent=value;
@@ -83,6 +83,38 @@ function matches(book,selected=filter){
  if(selected==='completed')return cycles.some(c=>c.completed_at);
  return true;
 }
+function attemptLabel(n){
+ const suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');
+ return n+suffix+' attempt';
+}
+function completedAttempts(cycles=[]){
+ return cycles.filter(c=>c.completed_at).slice().sort((a,b)=>a.number-b.number);
+}
+function attemptAccuracy(c){
+ return Number.isInteger(c.correct)&&Number.isInteger(c.total)&&c.total>0&&c.correct>=0&&c.correct<=c.total?String(Number((100*c.correct/c.total).toFixed(1)))+'%':null;
+}
+function renderBookAttempts(book,root){
+ const completed=completedAttempts(book.cycles);
+ if(!completed.length)return;
+ const drawAttempts=()=>{
+  root.replaceChildren();
+  for(const c of completed){
+   const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');
+   label.textContent=attemptLabel(c.number);value.textContent=attemptAccuracy(c)||'—';row.append(label,value);root.append(row);
+  }
+ };
+ drawAttempts();
+ // Older Workers have no aggregated correct count. One authorized report supplies
+ // the completed-cycle comparison, so older deployed versions still work.
+ if(completed.some(c=>attemptAccuracy(c)===null)){
+  api(book.id+'/cycles/'+completed.at(-1).id+'/report').then(data=>{
+   if(!root.isConnected)return;
+   const counts=new Map((data.comparisons||[]).map(c=>[c.number,c.correct]));
+   for(const c of completed)if(counts.has(c.number))c.correct=counts.get(c.number);
+   drawAttempts();
+  }).catch(()=>{});
+ }
+}
 function renderBooks(){
  releaseCovers();const list=byId('study-books');list.replaceChildren();
  const visible=books.filter(b=>matches(b));
@@ -99,6 +131,8 @@ function renderBooks(){
   const badge=make('span','study-book-badge',latest?.completed_at?'Completed':latest?'In progress':book.assigned?'Assigned':'Ready to train');badge.dataset.state=latest?.completed_at?'completed':latest?'progress':'ready';content.append(badge);
   const heading=make('h3'),titleButton=make('button','study-book-title',book.title);titleButton.type='button';titleButton.onclick=()=>openStudy(book);heading.append(titleButton);content.append(heading);
   content.append(make('p','study-book-meta',book.total.toLocaleString()+' puzzles'+(studyParts(book).length?' · '+studyParts(book).length+' topics':'')+(book.assigned?' · Assigned to you':'')));
+  if(typeof book.ratingLevel==='string'&&book.ratingLevel.trim())content.append(make('p','study-book-rating','Rating level: '+book.ratingLevel));
+  const attempts=make('div','study-book-attempts');content.append(attempts);renderBookAttempts(book,attempts);
   if(book.description)content.append(make('p','study-description',book.description));
   const line=make('div','study-book-progress-label');line.append(make('span','',count+' / '+book.total+' attempted'),make('strong','',pct+'%'));content.append(line);
   const progress=document.createElement('progress');progress.max=book.total;progress.value=count;progress.setAttribute('aria-label','Study progress');content.append(progress);
@@ -368,7 +402,7 @@ byId('study-first').onclick=()=>review(0);byId('study-prev-move').onclick=()=>re
 function duration(n){return Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+n%60+'s'}
 function date(s){return s?new Date(s.replace(' ','T')+'Z').toLocaleString():'—'}
 function report(data){
- const {cycle:c,results:r,comparisons}=data;reportCycleNumber=c.number;const stats={correct:0,incorrect:0,assisted:0};let sum=0;for(const x of r){stats[x.status]++;sum+=x.seconds}
+ const {cycle:c,results:r,comparisons}=data;const stats={correct:0,incorrect:0,assisted:0};let sum=0;for(const x of r){stats[x.status]++;sum+=x.seconds}
  const accuracy=(stats.correct/c.total*100).toFixed(1)+'%',avg=(sum/c.total).toFixed(1)+'s';
  const root=byId('study-report-content');root.replaceChildren();
  const add=(tag,value,parent=root)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el};
@@ -380,7 +414,6 @@ function report(data){
  const row=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));table.append(tr)};
  row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,(x.correct/x.total*100).toFixed(1)+'%',duration(x.seconds)]);
  const missed=r.filter(x=>x.status==='incorrect').map(x=>x.puzzle);add('h3','Incorrect puzzles');add('p',missed.length?missed.join(', '):'None — well played!');
- reportLines=['Chess AnyTime | Study Arena',study.title+' - Cycle '+c.number,'Player: '+me.username,'Started: '+date(c.started_at),'Completed: '+date(c.completed_at),'',...values.map(x=>x.join(': ')),'','Cycle comparison',...comparisons.map(x=>'Cycle '+x.number+': '+(x.correct/x.total*100).toFixed(1)+'%, '+duration(x.seconds)),'','Incorrect puzzles:',...(missed.length?missed.join(', ').match(/.{1,88}(?:,|$)|.{1,88}/g):['None'])];
  show('study-workspace',false);show('study-report-view',true);
 }
 byId('study-report').onclick=()=>run(async()=>{
@@ -395,23 +428,6 @@ byId('study-report').onclick=()=>run(async()=>{
 byId('study-report-cycle').onchange=e=>run(async()=>{report(await api(study.id+'/cycles/'+e.target.value+'/report'))});
 
 byId('study-report-close').onclick=()=>{show('study-report-view',false);show('study-workspace',true);startClock();};
-byId('study-print').onclick=()=>{
- const clean=s=>String(s).normalize('NFKD').replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,x=>'\\'+x);
- const lines=reportLines.flatMap(line=>String(line).match(/.{1,88}/g)||['']);
- const pages=[];for(let i=0;i<lines.length;i+=44)pages.push(lines.slice(i,i+44));
- const objects=['<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
- const kids=[];
- for(const page of pages){
-  const p=objects.length+1,stream=p+1;kids.push(p+' 0 R');
-  const content='BT /F1 11 Tf 48 790 Td 16 TL '+page.map((line,i)=>(i?'T* ':'')+'('+clean(line)+') Tj').join('\n')+' ET';
-  objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+stream+' 0 R >>','<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
- }
- objects[1]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';
- let pdf='%PDF-1.4\n',offsets=[0];
- objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';});
- const xref=pdf.length;pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
- const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=study.id+'-cycle-'+reportCycleNumber+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
-};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();checkpoint().catch(()=>{});}else startClock();});
 setInterval(()=>{if(g&&!done&&!document.hidden&&!busy)checkpoint().catch(()=>{});},30000);
 document.addEventListener('lichess-session-change',()=>{if(!me||!lichessToken){clearState();show('study-login',true);status('');}else if(!study&&!busy)boot()});

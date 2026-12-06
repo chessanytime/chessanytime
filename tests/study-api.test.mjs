@@ -7,7 +7,7 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
  const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../cloudflare/study/schema.sql',import.meta.url),'utf8'));
  const prepare=(query,...args)=>({bind:(...values)=>prepare(query,...values),async all(){return{results:sql.prepare(query).all(...args)}},async first(){return sql.prepare(query).get(...args)||null},async run(){return sql.prepare(query).run(...args)}});
  const DB={prepare,async batch(statements){sql.exec('BEGIN');try{for(const q of statements)await q.run();sql.exec('COMMIT')}catch(e){sql.exec('ROLLBACK');throw e}}};
- const catalog={studies:[{id:'public',title:'Public',total:2,visibility:'public',format:'indexed-v1',parts:[{title:'Rook mates',start:1,end:1},{title:'Knight mates',start:2,end:2}]},{id:'private',title:'Private',total:1,visibility:'restricted',assigned:['alice']},{id:'draft',title:'Draft',total:1,visibility:'draft',assigned:['alice']}]};
+ const catalog={studies:[{id:'public',title:'Public',total:2,visibility:'public',format:'indexed-v1',ratingLevel:'1200–1600',parts:[{title:'Rook mates',start:1,end:1},{title:'Knight mates',start:2,end:2}]},{id:'private',title:'Private',total:1,visibility:'restricted',assigned:['alice']},{id:'draft',title:'Draft',total:1,visibility:'draft',assigned:['alice']}]};
  const packed=JSON.stringify({fen:'start',moves:[{uci:'e2e4',moves:[]}]});const env={DB,STUDY_SESSION_SECRET:'x'.repeat(64),STUDIES:{async get(key,options){if(key==='catalog.json')return{json:async()=>catalog};if(key==='public/index.json')return{json:async()=>[[0,packed.length],[packed.length+1,packed.length]]};if(key==='public/puzzles.ndjson'){assert.deepEqual(options.range,{offset:packed.length+1,length:packed.length});return{json:async()=>JSON.parse(packed)}};if(key.includes('/puzzles/'))return{json:async()=>({fen:'start',moves:[{uci:'e2e4',moves:[]}]})};return null}}};
  const prior=globalThis.fetch;globalThis.fetch=async(url,options)=>new Response(JSON.stringify({id:options.headers.Authorization.includes('alice')?'alice':'bob'}));
  try{
@@ -18,7 +18,7 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
   assert.deepEqual((await (await call('', 'GET',alice)).json()).studies.map(s=>s.id),['public','private']);
   assert.deepEqual((await (await call('', 'GET',bob)).json()).studies.map(s=>s.id),['public']);
   assert.equal((await call('private/cycles','GET',bob)).status,404);
-  const metadata=await (await call('public/cycles','GET',bob)).json();assert.deepEqual(metadata.study.parts,catalog.studies[0].parts);
+  const metadata=await (await call('public/cycles','GET',bob)).json();assert.deepEqual(metadata.study.parts,catalog.studies[0].parts);assert.equal(metadata.study.ratingLevel,'1200–1600');
   const valid=catalog.studies[0].parts;catalog.studies[0].parts=[{title:'One topic',start:1,end:2}];
   assert.deepEqual((await (await call('public/cycles','GET',alice)).json()).study.parts,catalog.studies[0].parts);
   catalog.studies[0].parts=[{title:'Gap',start:2,end:2}];
@@ -42,6 +42,9 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
   const retry=await (await call(route+'/result/1','POST',alice,{status:'correct',seconds:1})).json();assert.equal(retry.results[0].seconds,6);
   const two=await (await call(route+'/result/2','POST',alice,{status:'assisted',seconds:15})).json();assert.ok(two.cycle.completed_at);
   const report=await (await call(route+'/report','GET',alice)).json();assert.equal(report.results.length,2);assert.equal(report.comparisons[0].seconds,21);
+  const book=(await (await call('','GET',alice)).json()).studies.find(s=>s.id==='public');
+  assert.equal(book.ratingLevel,'1200–1600');assert.equal(book.cycles[0].attempted,2);assert.equal(book.cycles[0].correct,0);
+  const otherBook=(await (await call('','GET',bob)).json()).studies.find(s=>s.id==='public');assert.equal(otherBook.cycles.length,0);
   const next=await (await call('public/cycles','POST',alice,{})).json();assert.equal(next.cycle.number,2);assert.equal(next.results.length,0);
   assert.equal((await call('public/cycles','DELETE',alice,{confirm:'RESET'})).status,200);
   assert.equal((await (await call('public/cycles','GET',alice)).json()).cycles.length,0);

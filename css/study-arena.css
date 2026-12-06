@@ -159,3 +159,9 @@ button.study-cover:hover{filter:brightness(1.05)}
 #study-workspace #study-part-bar::-moz-progress-bar{background:var(--pw-success)}
 #study-workspace #study-choose-part{width:100%;margin:8px 0;background:var(--pw-subtle);color:var(--pw-ink);border-color:var(--pw-line)}
 #study-workspace #study-part-next{background:var(--pw-action);color:var(--pw-action-text)}
+
+.study-book-rating{font-size:.83rem;font-weight:650;color:var(--study-ink);overflow-wrap:anywhere}
+.study-book-attempts:empty{display:none}
+.study-book-attempts{display:grid;gap:5px;padding:9px 0;border-top:1px solid var(--study-line);border-bottom:1px solid var(--study-line);font-size:.8rem;color:var(--study-muted)}
+.study-book-attempts>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.study-book-attempts strong{color:var(--study-green);font-variant-numeric:tabular-nums}

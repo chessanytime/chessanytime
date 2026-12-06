@@ -51,11 +51,11 @@ function studyParts(s){
  }
  return start===s.total+1?parts.map(p=>({title:p.title.trim(),start:p.start,end:p.end})):[];
 }
-function info(s,user){return {id:s.id,title:s.title,description:s.description||'',total:s.total,assigned:assigned(s,user),cover:!!s.cover,parts:studyParts(s)};}
+function info(s,user){return {id:s.id,title:s.title,description:s.description||'',total:s.total,assigned:assigned(s,user),cover:!!s.cover,parts:studyParts(s),ratingLevel:typeof s.ratingLevel==='string'?s.ratingLevel.trim().slice(0,80):''};}
 function integer(n,min,max){if(!Number.isInteger(n)||n<min||n>max)fail('Invalid puzzle or time.');return n;}
 async function body(req){if(Number(req.headers.get('Content-Length'))>12000)fail('Request too large.',413);const text=await req.text();if(text.length>12000)fail('Request too large.',413);try{return JSON.parse(text)}catch{fail('Invalid request.');}}
 async function getCycles(env,user,id){
- const q=await env.DB.prepare(`SELECT c.*,COUNT(r.puzzle) AS attempted FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? GROUP BY c.id ORDER BY c.number DESC`).bind(user,id).all();
+ const q=await env.DB.prepare(`SELECT c.*,COUNT(r.puzzle) AS attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? GROUP BY c.id ORDER BY c.number DESC`).bind(user,id).all();
  return q.results;
 }
 async function ownedCycle(env,user,id,cycleId){
@@ -71,7 +71,7 @@ async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'topics-1'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'bookshelf-1'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -101,7 +101,7 @@ async function handler(req,env){
   const visible=studies.filter(s=>allowed(s,user)),features={positionCheckpoint:true};
   // Don't scan player records at all if the catalog is empty or inaccessible.
   if(!visible.length)return json({studies:[],features});
-  const q=await env.DB.prepare(`SELECT c.study_id,c.id,c.number,c.total,c.completed_at,c.current_puzzle,COUNT(r.puzzle) AS attempted FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? GROUP BY c.id ORDER BY c.number DESC`).bind(user).all();
+  const q=await env.DB.prepare(`SELECT c.study_id,c.id,c.number,c.total,c.completed_at,c.current_puzzle,COUNT(r.puzzle) AS attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? GROUP BY c.id ORDER BY c.number DESC`).bind(user).all();
   const groups=new Map();
   for(const row of q.results){if(!groups.has(row.study_id))groups.set(row.study_id,[]);groups.get(row.study_id).push(row);}
   return json({features,studies:visible.map(s=>({...info(s,user),cycles:groups.get(s.id)||[]}))});
