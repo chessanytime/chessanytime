@@ -135,6 +135,19 @@ function draw(){
   if(!sameSquare){d.replaceChildren();d.tabIndex=v===0?0:-1;}
   d.setAttribute('aria-label',sq+(pc?' '+(pc.color==='w'?'white':'black')+' '+({p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'}[pc.type]):' empty')+(targets[sq]?(targets[sq]==='cap'?', legal capture':', legal move'):''));
   d.setAttribute('aria-pressed',String(sel===sq));
+  const feedback=typeof puzzleMoveFeedback!=='undefined' && puzzleMoveFeedback?.square===sq ? puzzleMoveFeedback : null;
+  let badge=d.querySelector('.move-verdict');
+  if(feedback){
+   if(!badge){
+    badge=document.createElement('span');
+    badge.className='move-verdict';
+    badge.setAttribute('aria-hidden','true');
+    d.appendChild(badge);
+   }
+   badge.dataset.correct=String(feedback.correct);
+   badge.textContent=feedback.correct?'✓':'×';
+   d.setAttribute('aria-label',d.getAttribute('aria-label')+(feedback.correct?', correct move':', wrong move'));
+  }else if(badge)badge.remove();
   if(last?.includes(sq))d.classList.add('last');
   if(typeof puzzlePremove!=='undefined'&&puzzlePremove&&(puzzlePremove.from===sq||puzzlePremove.to===sq))d.classList.add('ca-premove');
   if(sel===sq)d.classList.add('sel');if(hintSq===sq)d.classList.add('hint');if(targets[sq])d.classList.add(targets[sq]);
