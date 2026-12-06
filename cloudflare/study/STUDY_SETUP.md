@@ -20,15 +20,15 @@ existing Puzzle Arena is unchanged. Do not upload any private book files to GitH
    Enter at least 32 cryptographically random characters (e.g. generated with
    a password manager), not a Lichess token. The secret signs 15-minute Study
    sessions only; Lichess identities are verified server-side.
-5. Attach only the narrow Worker route **chessanytime.in/study-api/*** (and
-   www.chessanytime.in/study-api/* if www is independently served). The zone
-   needs to be proxied through Cloudflare for Workers routes. Do not replace
-   the GitHub Pages root route or change unrelated DNS records. If DNS isn't
-   proxied, configure a dedicated API hostname and an explicit CORS allowlist
-   before changing the client API base.
-6. Verify `https://chessanytime.in/study-api/health` returns
-   `{"service":"chessanytime-study","version":1}` and an unauthenticated
-   call to `/study-api/` returns 401.
+5. The frontend uses the existing Worker URL
+   `https://chessanytime-study.sos-shubham.workers.dev/study-api/`.
+   No Cloudflare DNS zone, custom domain, or Worker route is needed. Cross-origin
+   requests are explicitly allowed only from the two HTTPS Chess AnyTime origins;
+   other website origins are rejected. All private API calls still require a
+   verified signed session. Keep the bucket private.
+6. Verify `https://chessanytime-study.sos-shubham.workers.dev/study-api/health`
+   returns `{"service":"chessanytime-study","version":2}` and an unauthenticated
+   call to `/study-api/` returns 401. Test login from the live Study Arena.
 
 Config additions (replace YOUR_D1_ID; no secrets here):
 ```toml

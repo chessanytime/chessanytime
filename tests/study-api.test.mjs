@@ -34,3 +34,23 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
   assert.equal((await (await call('public/cycles','GET',alice)).json()).cycles.length,0);
  }finally{globalThis.fetch=prior;sql.close();}
 });
+
+test('production browser origins and authenticated CORS preflight',async()=>{
+ const env={DB:{},STUDIES:{},STUDY_SESSION_SECRET:'x'.repeat(64)};
+ const base='https://chessanytime-study.sos-shubham.workers.dev/study-api/';
+ const call=(path,headers={},method='GET')=>worker.fetch(new Request(base+path,{headers,method}),env);
+ for(const origin of ['https://www.chessanytime.in','https://chessanytime.in']){
+  const health=await call('health',{Origin:origin});
+  assert.equal(health.status,200);assert.equal(health.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.equal((await health.json()).version,2);
+  const preflight=await call('session',{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type, authorization'},'OPTIONS');
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Credentials'),null);
+  const unauthorized=await call('',{Origin:origin});assert.equal(unauthorized.status,401);assert.equal(unauthorized.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.equal((await call('session',{Origin:origin,'Access-Control-Request-Method':'PATCH'},'OPTIONS')).status,403);
+ }
+ for(const origin of ['https://chessanytime.in.attacker.example','http://chessanytime.in','null']){
+  const rejected=await call('health',{Origin:origin});assert.equal(rejected.status,403);assert.equal(rejected.headers.get('Access-Control-Allow-Origin'),null);
+ }
+ assert.equal((await call('health')).status,200);
+});

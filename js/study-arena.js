@@ -7,13 +7,13 @@ let generation=0,timer=null,busy=false,pendingResult=null,reportLines=[],coverUr
 const byId=id=>document.getElementById(id);
 const show=(id,value)=>byId(id).hidden=!value;
 const text=(id,value)=>byId(id).textContent=value;
-const apiBase=new URL('study-api/',document.baseURI);
+const apiBase=new URL('https://chessanytime-study.sos-shubham.workers.dev/study-api/');
 function status(message='',retry=false){text('study-status',message);show('study-reconnect',retry)}
 async function exchange(){
  if(!lichessToken)throw Error('Please log in with Lichess.');
  const health=await fetch(new URL('health',apiBase),{cache:'no-store',redirect:'error'});
  const ready=await health.json().catch(()=>null);
- if(!health.ok||ready?.service!=='chessanytime-study'||ready.version!==1)throw Error('Study Arena is awaiting Cloudflare backend activation.');
+ if(!health.ok||ready?.service!=='chessanytime-study'||ready.version!==2)throw Error('Study Arena is awaiting Cloudflare backend activation.');
  const response=await fetch(new URL('session',apiBase),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:lichessToken}),cache:'no-store',redirect:'error'});
  const data=await response.json().catch(()=>null);
  if(!response.ok||!data?.session)throw Error(data?.error||'Study Arena is awaiting Cloudflare backend activation.');

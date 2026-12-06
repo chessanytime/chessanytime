@@ -1,5 +1,10 @@
 // Private study API. No client-provided username is ever trusted.
 const encoder = new TextEncoder();
+// The web frontend is hosted separately on GitHub Pages. Only these production
+// site origins may make browser requests across origins; no cookies are used.
+const siteOrigins=new Set(['https://www.chessanytime.in','https://chessanytime.in']);
+const methods=new Set(['GET','POST','DELETE']);
+const corsHeaders=new Set(['authorization','content-type']);
 const json = (data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const error = (message,status=400)=>json({error:message},status);
 const fail = (message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -54,10 +59,8 @@ const safeSeconds=n=>integer(n,0,86400);
 async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
- const origin=req.headers.get('Origin');
- if(origin&&origin!==url.origin)return error('Cross-origin requests are not allowed.',403);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:1});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -153,4 +156,20 @@ async function handler(req,env){
  }
  return error('Unknown route.',404);
 }
-export default {async fetch(req,env){try{return await handler(req,env)}catch(e){if(e.status)return error(e.message,e.status);console.error('Study API failure',e?.name);return error('Study service temporarily unavailable.',503);}}};
+export default {async fetch(req,env){
+ const origin=req.headers.get('Origin');
+ const permitted=origin===null||origin===new URL(req.url).origin||siteOrigins.has(origin);
+ let response;
+ if(!permitted)response=error('Cross-origin requests are not allowed.',403);
+ else if(req.method==='OPTIONS'){
+  const method=req.headers.get('Access-Control-Request-Method');
+  const headers=(req.headers.get('Access-Control-Request-Headers')||'').split(',').map(h=>h.trim().toLowerCase()).filter(Boolean);
+  if(!origin||!methods.has(method)||headers.some(h=>!corsHeaders.has(h)))response=error('Invalid preflight request.',403);
+  else response=new Response(null,{status:204,headers:{'Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600'}});
+ }else{
+  try{response=await handler(req,env)}catch(e){if(e.status)response=error(e.message,e.status);else{console.error('Study API failure',e?.name);response=error('Study service temporarily unavailable.',503);}}
+ }
+ response.headers.append('Vary','Origin');
+ if(permitted&&origin!==null)response.headers.set('Access-Control-Allow-Origin',origin);
+ return response;
+}};
