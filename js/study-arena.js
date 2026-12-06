@@ -69,27 +69,33 @@ async function boot(){
  }catch(e){status(e.message,true);}
  finally{busy=false;}
 }
-function matches(book){
+function matches(book,selected=filter){
  const cycles=book.cycles||[];
- if(filter==='assigned')return book.assigned;
- if(filter==='progress')return cycles.some(c=>!c.completed_at);
- if(filter==='completed')return cycles.some(c=>c.completed_at);
+ if(selected==='assigned')return book.assigned;
+ if(selected==='progress')return cycles.some(c=>!c.completed_at);
+ if(selected==='completed')return cycles.some(c=>c.completed_at);
  return true;
 }
 function renderBooks(){
  releaseCovers();const list=byId('study-books');list.replaceChildren();
- const visible=books.filter(matches);
- if(!visible.length){const p=document.createElement('p');p.className='study-panel';p.textContent=books.length?'No studies match this filter.':'No studies have been published for your account yet.';list.append(p);return;}
+ const visible=books.filter(b=>matches(b));
+ text('study-library-summary',books.length+' '+(books.length===1?'study':'studies')+' available');
+ document.querySelectorAll('[data-count]').forEach(el=>{el.textContent=books.filter(b=>matches(b,el.dataset.count)).length});
+ if(!visible.length){const empty=document.createElement('div');empty.className='study-empty';const icon=document.createElement('div');icon.textContent='♞';icon.setAttribute('aria-hidden','true');const h=document.createElement('h3');h.textContent=books.length?'No studies in this category':'Your bookshelf is empty';const p=document.createElement('p');p.textContent=books.length?'Try another filter to find your studies.':'No studies have been published for your account yet.';empty.append(icon,h,p);list.append(empty);return;}
+ const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el};
  for(const book of visible){
-  const card=document.createElement('article');card.className='study-book';
-  const cover=document.createElement('div');cover.className='study-cover';cover.textContent=book.title;card.append(cover);
+  const card=make('article','study-book');
+  const cover=make('div','study-cover',book.title);card.append(cover);
   if(book.cover)api(book.id+'/cover','GET',undefined,true).then(blob=>{if(!cover.isConnected)return;const url=URL.createObjectURL(blob);coverUrls.push(url);const img=document.createElement('img');img.alt='Cover of '+book.title;img.src=url;cover.replaceChildren(img)}).catch(()=>{});
-  const h=document.createElement('h3');h.textContent=book.title;card.append(h);
-  const desc=document.createElement('p');desc.textContent=book.total.toLocaleString()+' puzzles'+(book.assigned?' · Assigned to you':'');card.append(desc);
-  if(book.description){const p=document.createElement('p');p.textContent=book.description;card.append(p);}
-  const latest=book.cycles?.[0],count=latest?.attempted||0,progress=document.createElement('progress');progress.max=book.total;progress.value=count;progress.setAttribute('aria-label','Study progress');card.append(progress);
-  const p=document.createElement('p');p.textContent=count+' / '+book.total+' · '+Math.round(count/book.total*100)+'%';card.append(p);
-  const b=document.createElement('button');b.className='study-primary';b.textContent=latest?'Open study':'Start study';b.onclick=()=>openStudy(book);card.append(b);list.append(card);
+  const content=make('div','study-book-body');card.append(content);
+  const latest=book.cycles?.[0],count=latest?.attempted||0,pct=Math.round(count/book.total*100);
+  const badge=make('span','study-book-badge',latest?.completed_at?'Completed':latest?'In progress':book.assigned?'Assigned':'Ready to train');badge.dataset.state=latest?.completed_at?'completed':latest?'progress':'ready';content.append(badge);
+  content.append(make('h3','',book.title));
+  content.append(make('p','study-book-meta',book.total.toLocaleString()+' puzzles'+(book.assigned?' · Assigned to you':'')));
+  if(book.description)content.append(make('p','study-description',book.description));
+  const line=make('div','study-book-progress-label');line.append(make('span','',count+' / '+book.total+' attempted'),make('strong','',pct+'%'));content.append(line);
+  const progress=document.createElement('progress');progress.max=book.total;progress.value=count;progress.setAttribute('aria-label','Study progress');content.append(progress);
+  const button=make('button','study-primary',latest?.completed_at?'Open study':latest?'Continue study':'Start study');button.onclick=()=>openStudy(book);content.append(button);list.append(card);
  }
 }
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderBooks()});
@@ -130,6 +136,7 @@ function updateProgress(){
  const opt=[...byId('study-cycles').options].find(x=>x.value===cycle.id);if(opt)opt.textContent='Cycle '+cycle.number+' · '+count+'/'+total+(cycle.completed_at?' · Completed':'');
 }
 function controls(){
+ byId('study-verdict').closest('.study-play-card').dataset.phase=done&&g?(wrong?'incorrect':assisted?'assisted':'correct'):'active';
  const blocked=busy||!!pendingResult||!g||puzzleWaiting;
  ['study-prev','study-next','study-jump','study-new','study-reset','study-back','study-cycles'].forEach(id=>byId(id).disabled=busy||!!pendingResult||puzzleWaiting);
  byId('study-prev').disabled=blocked||number<=1;byId('study-next').disabled=blocked||!cycle||number>=cycle.total;
@@ -166,7 +173,7 @@ async function loadPuzzle(n){
  stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;g=new Chess(initialFen);cur={side0:g.turn()};
  tree=p.moves;played=[];reviewIndex=0;flip=cur.side0==='b';done=false;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
  skipMoveAnimation=true;draw();startClock();
- text('study-verdict',(flip?'Black':'White')+' to move');const previous=results.get(number);
+ text('study-turn-piece',flip?'♚':'♔');text('study-verdict',(flip?'Black':'White')+' to move');const previous=results.get(number);
  text('study-detail',previous?'First result: '+previous.status+'. Practice again without changing your report.':'Find the best move.');
  updateProgress();controls();preloadNext();
 }
