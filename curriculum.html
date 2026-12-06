@@ -11,22 +11,27 @@
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <style>
-.curriculum-lesson { width: min(100%, 36rem); margin: 0; justify-self: center; }
+.curriculum-lesson {
+  width: min(100%, 35rem); min-width: 0; margin: 0; justify-self: center;
+  overflow: hidden; border: 1px solid #ffffff24; border-radius: 16px;
+  background: #18293a; box-shadow: 0 18px 42px #09121e44;
+}
 .curriculum-lesson svg { display: block; width: 100%; height: auto; }
-.curriculum-lesson figcaption { margin-top: .65rem; color: #e8d4b6; font-size: .95rem; }
-.lesson-knight { transform: translate(56px, -28px); }
+.curriculum-lesson figcaption {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .85rem; padding: 1rem 1.25rem; border-top: 1px solid #ffffff20; color: #fff5e2;
+}
+#programs .curriculum-lesson figcaption p { margin: .3rem 0 0; font-size: .92rem; color: #d9e1e6; }
+#fork-toggle { padding: .65rem .95rem; background: #e4bb86; color: #142234; border: 0; border-radius: 7px; font: 600 .9rem system-ui; cursor: pointer; }
+#fork-toggle:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.lesson-knight { transform: translate(56px,-28px); }
+.curriculum-lesson.ready .lesson-knight { transform: translate(0,0); }
+.curriculum-lesson.ready .lesson-targets { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .lesson-knight { animation: curriculum-fork 3.2s ease-in-out both; }
-  .lesson-targets { animation: curriculum-targets 3.8s ease-out both; }
+  .curriculum-lesson.playing .lesson-knight { transition: transform .75s ease-in-out; }
+  .curriculum-lesson.playing .lesson-targets { transition: opacity .3s ease .75s; }
 }
-@keyframes curriculum-fork {
-  0%, 40% { transform: translate(0, 0); }
-  100% { transform: translate(56px, -28px); }
-}
-@keyframes curriculum-targets { 0%, 82% { opacity: 0; } 100% { opacity: 1; } }
-@media (max-width: 760px) {
-  #programs .cp-hero-inner { grid-template-columns: minmax(0, 1fr); }
-}
+@media (max-width: 760px) { #programs .cp-hero-inner { grid-template-columns: minmax(0,1fr); } }
 </style>
 </head>
 <body id="top" data-page="programs">
@@ -65,16 +70,18 @@
         </div>
       </div>
       <figure class="curriculum-lesson">
-        <svg viewBox="0 0 520 305" role="img" aria-labelledby="fork-title fork-desc">
+        <svg viewBox="35 0 448 289" role="img" aria-labelledby="fork-title fork-desc">
           <title id="fork-title">A coach demonstrates a knight fork</title>
           <desc id="fork-desc">The white knight moves from d5 to f6, checking the king on e8 and attacking the rook on h7.</desc>
-          <defs><pattern id="lesson-squares" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#eddac0"/><path d="M28 0h28v28H28zM0 28h28v28H0z" fill="#ad8564"/></pattern></defs>
-          <rect width="520" height="305" rx="16" fill="#203249"/>
+          <defs><linearGradient id="studio-light" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#345164"/><stop offset="1" stop-color="#172638"/></linearGradient><pattern id="lesson-squares" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#eddac0"/><path d="M28 0h28v28H28zM0 28h28v28H0z" fill="#849782"/></pattern></defs>
+          <rect width="520" height="305" rx="16" fill="url(#studio-light)"/>
           <!-- Easel and magnetic board -->
           <path d="M315 246l-18 37m78-37 18 37" fill="none" stroke="#ac825b" stroke-width="8"/>
           <g transform="translate(234 27)">
-            <rect x="-7" y="-7" width="238" height="238" rx="5" fill="#725640"/>
+            <rect x="-7" y="-7" width="238" height="238" rx="5" fill="#483d33"/>
+            <g fill="#efe5d2" font-size="8" text-anchor="middle" font-family="system-ui"><text x="14" y="237">a</text><text x="42" y="237">b</text><text x="70" y="237">c</text><text x="98" y="237">d</text><text x="126" y="237">e</text><text x="154" y="237">f</text><text x="182" y="237">g</text><text x="210" y="237">h</text><text x="-13" y="17">8</text><text x="-13" y="45">7</text><text x="-13" y="73">6</text><text x="-13" y="101">5</text><text x="-13" y="129">4</text><text x="-13" y="157">3</text><text x="-13" y="185">2</text><text x="-13" y="213">1</text></g>
             <rect width="224" height="224" fill="url(#lesson-squares)"/>
+            <g class="lesson-targets" fill="none" stroke="#9c581a" stroke-width="2" stroke-dasharray="4 3"><path d="M154 70L126 14M154 70L210 42"/></g>
             <g fill="#2b2421" font-family="DejaVu Sans, serif" font-size="29" text-anchor="middle"><text x="126" y="25">♚</text><text x="210" y="53">♜</text><text x="182" y="221" fill="#fff6db" stroke="#42362d" stroke-width=".8">♚</text></g>
             <g class="lesson-targets" fill="none" stroke="#794520" stroke-width="2.7"><circle cx="126" cy="14" r="13"/><circle cx="210" cy="42" r="13"/></g>
             <text class="lesson-knight" x="98" y="109" text-anchor="middle" font-family="DejaVu Sans, serif" font-size="30" fill="#fff6db" stroke="#42362d" stroke-width=".8">♞</text>
@@ -89,7 +96,10 @@
           <path d="M139 175l19 17" stroke="#548780" stroke-width="27" stroke-linecap="round"/>
           <path d="M218 172l42-43" stroke="#e8c895" stroke-width="3" stroke-linecap="round"/>
         </svg>
-        <figcaption>A knight fork. One move attacks the king and rook.</figcaption>
+        <figcaption>
+          <div><strong>The knight fork</strong><p id="fork-caption" aria-live="polite">Nf6+ checks the king and attacks the rook.</p></div>
+          <button id="fork-toggle" type="button" hidden>Show the move</button>
+        </figcaption>
       </figure>
     </div>
   </div>
@@ -220,4 +230,29 @@
 <a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
 <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>
 <span>Join WhatsApp</span></a>
+<script>
+(() => {
+  const lesson = document.querySelector('.curriculum-lesson');
+  const button = document.getElementById('fork-toggle');
+  const caption = document.getElementById('fork-caption');
+  function resetLesson() {
+    lesson.classList.remove('playing');
+    lesson.classList.add('ready');
+    caption.textContent = 'White to move. Can you attack two pieces at once?';
+    button.textContent = 'Show the move';
+  }
+  resetLesson();
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    if (lesson.classList.contains('ready')) {
+      lesson.classList.add('playing');
+      lesson.classList.remove('ready');
+      caption.textContent = 'Nf6+ checks the king on e8 and attacks the rook on h7.';
+      button.textContent = 'Try again';
+    } else {
+      resetLesson();
+    }
+  });
+})();
+</script>
 </body></html>
