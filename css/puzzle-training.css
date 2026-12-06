@@ -15,7 +15,7 @@
 .practice-summary span,.practice-summary strong{display:block}
 .practice-summary span{font-size:.7rem;color:#62758a}
 .practice-summary strong{font-size:.92rem;color:#20364f;margin-top:4px}
-#practice-source{font-size:.8rem;color:#294d77}
+:is(#practice-source,#practice-game){font-size:.8rem;color:#294d77}
 .practice-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .practice-upcoming h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .practice-upcoming h3 span{font:400 .7rem Figtree,sans-serif;color:#62758a}
@@ -35,7 +35,7 @@
 
 #puzzles .practice-actions{gap:10px;align-items:center}
 #puzzles #practice-next{background:#3c7d42;color:white;border-color:#3c7d42}
-#puzzles #practice-source{display:inline-flex;align-items:center;color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:8px;padding:9px 13px;font-size:.85rem;font-weight:600;margin:6px 0}
+#puzzles :is(#practice-source,#practice-game){display:inline-flex;align-items:center;color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:8px;padding:9px 13px;font-size:.85rem;font-weight:600;margin:6px 0}
 #puzzles #puzzle-themes,#puzzles #puzzle-solution{font-size:.85rem;line-height:1.65;overflow-wrap:anywhere;margin:10px 0;color:inherit}
 #puzzles #puzzle-solution{padding:10px 12px;border:1px solid var(--ln);border-radius:8px}
 #puzzles #bh:disabled{opacity:.45;cursor:default}
@@ -58,4 +58,4 @@ body dialog.ca-board-promotion .promotion-options button:hover,body dialog.ca-bo
 body dialog.ca-board-promotion .promotion-options button:disabled{opacity:.45}
 
 /* Analysis is available only after a mistake or completed puzzle. */
-#puzzles #practice-source[hidden]{display:none!important}
+#puzzles :is(#practice-source,#practice-game)[hidden]{display:none!important}
