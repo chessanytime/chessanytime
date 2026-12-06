@@ -56,3 +56,15 @@ test('result saves remain tied to their original puzzle even when player advance
  assert.equal(c.pendingResults.size,0);
  assert.equal(c.number,3);
 });
+test('study reuses Puzzle Arena header styles, real move icons and primary action controls',()=>{
+ const puzzle=fs.readFileSync(new URL('../puzzles.html',import.meta.url),'utf8');
+ const extractIcons=source=>[...source.matchAll(/<button id="(?:review-(?:first|prev|next|last)|study-(?:first|prev-move|next-move|last))"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/g)].map(m=>m[1]);
+ assert.equal(extractIcons(html).length,4);
+ assert.deepEqual(extractIcons(html),extractIcons(puzzle));
+ for(const id of ['puzzles','puzzle-review','ca-turn-piece','practice-next','bh','practice-giveup','st','mt'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/href="css\/puzzle-compact\.css\?v=19"/);
+ assert.match(html,/class="ca-puzzle-action-slot"/);
+ const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
+ assert.match(css,/--study-fit-board:max\(200px,calc\(100svh - 270px\)\)/);
+ assert.match(js,/innerHeight-top-occupiedHeight\(review\)-occupiedHeight\(drawing\)-12/);
+});

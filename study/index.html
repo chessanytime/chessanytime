@@ -1,7 +1,41 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><base href="../"><link rel="preconnect" href="https://chessanytime-study.sos-shubham.workers.dev" crossorigin><title>Study Arena | Chess AnyTime</title>
-<link rel="icon" href="header-logo-favicon.svg"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/site-layout.css"><link rel="stylesheet" href="css/chess-experience.css"><link rel="stylesheet" href="css/board-drawing.css?v=14"><link rel="stylesheet" href="css/rounded-ui.css?v=11"><link rel="stylesheet" href="css/study-arena.css?v=3">
-<script src="js/vendor/chess.min.js"></script></head><body data-page="study" id="top">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Figtree:wght@400;500;600;700;800&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chess-experience.css?v=8">
+<link rel="stylesheet" href="css/puzzle-training.css?v=14">
+<link rel="icon" type="image/svg+xml" href="header-logo-favicon.svg"><link rel="apple-touch-icon" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238"><link rel="stylesheet" href="css/site-layout.css?v=2">
+
+<script src="js/vendor/chess.min.js"></script>
+<link rel="stylesheet" href="css/board-drawing.css?v=14">
+<link rel="stylesheet" href="css/rounded-ui.css?v=11">
+<link rel="stylesheet" href="css/puzzle-tracking.css?v=7">
+<link rel="stylesheet" href="css/platform-refresh.css?v=2">
+<link rel="stylesheet" href="css/puzzle-compact.css?v=19">
+<style>
+#puzzles #bd { container-type: inline-size; }
+#puzzles #bd .sq.sel::before { background: rgba(40,104,44,.46); }
+#puzzles #bd .sq.dot::after {
+  width: 28%; height: 28%;
+  background: rgba(38,98,42,.52);
+}
+#puzzles #bd .sq.cap::after {
+  inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0;
+  background: radial-gradient(circle closest-side, transparent 111%, rgba(41,92,38,.43) 113%);
+  pointer-events: none;
+}
+#puzzles #bd .sq.drag-source .pc { opacity: .32; }
+#puzzles #bd .drag-ghost { opacity: 1; pointer-events: none; }
+#puzzles #bd .co { font: 700 clamp(10px, 2.85cqi, 19px)/1 Roboto, sans-serif; }
+#puzzles #bd .co.r { inset: 4% 5% auto auto; }
+#puzzles #bd .co.f { inset: auto auto 3% 6%; }
+body #puzzles .board-frame .ca-board-resize {
+  background: linear-gradient(135deg,transparent 43%,#44362c 45% 53%,transparent 55%) right bottom / 18px 18px no-repeat !important;
+}
+</style>
+<link rel="stylesheet" href="css/study-arena.css?v=4">
+</head><body data-page="study" id="top">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
 <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Menu</span></button>
@@ -31,24 +65,28 @@
 <div class="study-library-head"><div><p class="study-kicker">YOUR TRAINING COLLECTION</p><h2>Your bookshelf</h2></div><span id="study-library-summary" class="study-library-summary"></span></div>
 <div class="study-tabs" role="group" aria-label="Filter studies"><button data-filter="all" aria-pressed="true">All Studies <span data-count="all"></span></button><button data-filter="assigned">Assigned to Me <span data-count="assigned"></span></button><button data-filter="progress">In Progress <span data-count="progress"></span></button><button data-filter="completed">Completed <span data-count="completed"></span></button></div>
 <div id="study-books" class="study-books"></div></section>
-<section id="study-workspace" hidden>
-<div class="study-toolbar"><button id="study-back" class="study-secondary">← All studies</button><div class="study-current"><p class="study-kicker">STUDY ARENA</p><h2 id="study-title"></h2></div><div class="study-progress"><label for="study-progress">Study progress</label><span id="study-count"></span><progress id="study-progress" value="0" max="1"></progress></div></div>
-<div class="study-work-grid"><div class="study-board-panel" id="study-board-panel"><div class="board-frame"><div id="bd" aria-label="Chess board"></div></div>
-<div class="study-review" role="group" aria-label="Review moves">
-<button id="study-first" aria-label="First position" title="First position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M18 5l-7 7 7 7"/></svg></button>
-<button id="study-prev-move" aria-label="Previous move" title="Previous move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-<button id="study-next-move" aria-label="Next move" title="Next move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-<button id="study-last" aria-label="Last position" title="Last position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M6 5l7 7-7 7"/></svg></button></div>
-<div class="board-drawing-tools" role="group" aria-label="Board drawing tools"><button type="button" data-board-draw-mode aria-pressed="false">Draw: off</button><span class="board-brushes" role="group" aria-label="Drawing colour"><button type="button" data-board-brush="g" aria-label="Green" title="Green" aria-pressed="true"></button><button type="button" data-board-brush="r" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" data-board-brush="b" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" data-board-brush="y" aria-label="Yellow" title="Yellow" aria-pressed="false"></button></span><button type="button" data-board-clear-marks>Clear marks</button><button type="button" data-board-sound aria-pressed="true">Sound: on</button></div>
+<section id="study-workspace" hidden><div id="puzzles" class="is-practice">
+<div class="study-toolbar"><button id="study-back" class="study-secondary">← All studies</button><div class="study-current"><h2 id="study-title"></h2></div><div class="study-progress"><label for="study-progress">Study progress</label><span id="study-count"></span><progress id="study-progress" value="0" max="1"></progress></div></div>
+<div class="study-work-grid"><div class="study-board-panel" id="study-board-panel"><div class="board-frame ca-resizable-board"><div id="bd" aria-label="Chess board"></div><button type="button" class="ca-board-resize" aria-label="Resize chessboard" title="Drag to resize board"></button></div>
+<div id="puzzle-review"><div class="review-nav" role="group" aria-label="Navigate puzzle moves">
+<!-- Jump icons from lichess-org/lila public/font/lichess.woff2, U+E034–E037. -->
+<button id="study-first" disabled type="button" aria-label="First position" title="First position"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" transform="translate(0 512) scale(1 -1)" d="M499 472Q506 477 508 475Q512 474 512 466V46Q512 38 508 37Q506 35 499 40L296 243L293 249V46Q293 39 289.0 37.0Q285 35 280 40L77 243Q75 245 73 249V55Q73 49 68 42Q63 37 55 37H18Q10 37 5 42Q0 49 0 55V457Q0 463 5 470Q10 475 18 475H55Q63 475 68 470Q73 463 73 457V263Q74 266 77 269L280 472Q285 477 289.0 475.0Q293 473 293 466V263L296 269Z"/></svg></button>
+<button id="study-prev-move" disabled type="button" aria-label="Previous move" title="Previous move"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" transform="translate(0 512) scale(1 -1)" d="M389 472Q396 477 399 475Q402 474 402 466V46Q402 38 399 37Q396 35 389 40L187 243Q185 245 183 249V55Q183 48 177 42Q173 37 165 37H128Q120 37 115 42Q110 49 110 55V457Q110 463 115 470Q120 475 128 475H165Q173 475 177 470Q183 464 183 457V263Q184 266 187 269Z"/></svg></button>
+<button id="study-next-move" disabled type="button" aria-label="Next move" title="Next move"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" transform="translate(0 512) scale(1 -1)" d="M123 40Q116 35 113 37Q110 38 110 46V466Q110 474 113 475Q116 477 123 472L325 269Q328 266 329 263V457Q329 464 335 470Q339 475 347 475H384Q392 475 397 470Q402 463 402 457V55Q402 49 397 42Q392 37 384 37H347Q339 37 335 42Q329 48 329 55V249Q327 245 325 243Z"/></svg></button>
+<button id="study-last" disabled type="button" aria-label="Last position" title="Last position"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" transform="translate(0 512) scale(1 -1)" d="M13 40Q6 35 4 37Q0 38 0 46V466Q0 474 4 475Q6 477 13 472L216 269L219 263V466Q219 473 223.0 475.0Q227 477 232 472L435 269Q438 266 439 263V457Q439 463 444 470Q449 475 457 475H494Q502 475 507 470Q512 463 512 457V55Q512 49 507 42Q502 37 494 37H457Q449 37 444 42Q439 49 439 55V249Q437 245 435 243L232 40Q227 35 223.0 37.0Q219 39 219 46V249L216 243Z"/></svg></button>
+</div></div><div class="board-drawing-tools" role="group" aria-label="Board drawing tools"><button type="button" data-board-draw-mode aria-pressed="false">Draw: off</button><span class="board-brushes" role="group" aria-label="Drawing colour"><button type="button" data-board-brush="g" aria-label="Green" title="Green" aria-pressed="true"></button><button type="button" data-board-brush="r" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" data-board-brush="b" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" data-board-brush="y" aria-label="Yellow" title="Yellow" aria-pressed="false"></button></span><button type="button" data-board-clear-marks>Clear marks</button><button type="button" data-board-sound aria-pressed="true">Sound: on</button></div>
 <dialog id="promotion-dialog" class="promotion-dialog ca-board-promotion" aria-label="Choose a promotion piece"><div class="promotion-options"><button type="button" data-promotion="q" aria-label="Promote to Queen">Queen</button><button type="button" data-promotion="n" aria-label="Promote to Knight">Knight</button><button type="button" data-promotion="r" aria-label="Promote to Rook">Rook</button><button type="button" data-promotion="b" aria-label="Promote to Bishop">Bishop</button></div></dialog>
 </div>
 <aside class="study-side" aria-label="Puzzle controls">
-<div class="study-panel study-play-card" id="study-play-card"><p class="study-kicker" id="study-puzzle-label"></p><div class="study-turn"><div id="study-turn-piece" class="study-turn-piece" aria-hidden="true">♔</div><div><h3 id="study-verdict" aria-live="polite">Find the best move</h3><p id="study-detail"></p></div></div>
-<div class="study-actions"><button id="study-next" class="study-primary" hidden>Next puzzle <span aria-hidden="true">→</span></button><button id="study-skip" class="study-secondary">Skip · Solve later <span aria-hidden="true">→</span></button><div class="study-help" id="study-help"><button id="study-hint" class="study-secondary">Get a hint</button><button id="study-solution" class="study-secondary">View solution</button></div><button id="study-retry" class="study-secondary" hidden>Retry puzzle</button><button id="study-save" class="study-primary" hidden>Retry saving</button></div></div>
+<div class="study-panel study-play-card side" id="study-play-card"><div class="puzzle-status">
+<p class="study-kicker" id="study-puzzle-label"></p><div class="ca-turn-line"><img id="ca-turn-piece" alt="" width="48" height="48"><div><div id="st" aria-live="polite">Find the best move</div><div class="meta" id="mt"></div></div></div>
+<div class="ca-puzzle-action-slot"><div class="practice-actions"><button id="practice-next" class="btn" type="button" hidden>Next Puzzle →</button></div><div class="row" id="study-help"><button id="bh" class="btn g" type="button">Hint</button><button id="practice-giveup" class="btn g" type="button">View solution</button></div></div>
+<div class="study-extra-actions"><button id="study-skip" class="btn g" type="button">Skip · Solve later →</button><button id="study-retry" class="btn g" type="button" hidden>Retry puzzle</button><button id="study-save" class="btn g" type="button" hidden>Retry saving</button></div>
+</div></div>
 <div class="study-panel study-completion" id="study-completion" hidden><p class="study-kicker">WELL PLAYED</p><h3>Study completed!</h3><p>You've attempted every puzzle. Your performance report is ready.</p><button id="study-report" class="study-primary">View performance report</button><button id="study-new" class="study-secondary">Solve again</button></div>
 </aside>
-</div></section>
+</div></div></section>
 <section id="study-report-view" class="study-panel study-report" hidden><div class="study-report-toolbar"><button id="study-report-close" class="study-secondary">← Back to study</button><button id="study-print" class="study-primary">Download PDF ↓</button></div><div id="study-report-history" class="study-report-history" hidden><label for="study-report-cycle">Previous reports</label><select id="study-report-cycle"></select></div><div id="study-report-content"></div></section>
 </main>
-<script src="js/main.js?v=9"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=2"></script><script src="js/lichess-login.js?v=7"></script><script src="js/board-sound.js?v=4"></script><script src="js/study-arena.js?v=5"></script><script src="js/chessboard-v5.js?v=20"></script>
+<script src="js/main.js?v=9"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=7"></script><script src="js/board-sound.js?v=4"></script><script src="js/study-arena.js?v=6"></script><script src="js/chessboard-v5.js?v=20"></script>
 </body></html>
