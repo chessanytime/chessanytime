@@ -204,3 +204,62 @@ main.pg :is(.ca-home-panel,.ca-ac-band,.ca-event-panel,.cp-hero,.ca-journal-head
     opacity:.07;
   }
 }
+
+/* Shared editorial scale. Puzzle destinations keep their own board-oriented styles. */
+main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo, #login, #pgn) {
+  --page-title: clamp(2.35rem, 1.45rem + 3.4vw, 4.5rem);
+  --section-title: clamp(1.75rem, 1.25rem + 1.9vw, 3rem);
+  --item-title: clamp(1.19rem, 1.05rem + .65vw, 1.55rem);
+  --page-lead: clamp(1.0625rem, 1rem + .32vw, 1.25rem);
+  --page-edge: max(clamp(18px, 6vw, 96px), calc((100% - 1440px) / 2));
+  --section-space: clamp(44px, 5.6vw, 88px);
+}
+/* Some earlier page templates use important inline-page rules for type sizes. */
+body main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo, #login) :is(h1, .ca-editorial-title) {
+  font-family: 'Bricolage Grotesque', Figtree, sans-serif !important;
+  font-size: var(--page-title) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.035em;
+  margin-block: .2em .32em;
+  overflow-wrap: break-word;
+}
+body main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo, #login) :is(h2:not(#academy-benefits-title), .community-album > h3, .community-event h3, .band h3, .contact-team > h3) {
+  font-family: 'Bricolage Grotesque', Figtree, sans-serif;
+  font-size: var(--section-title) !important;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+body main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo) :is(article h3, .hub-resource-grid h3, .contact-person h4) {
+  font-family: 'Bricolage Grotesque', Figtree, sans-serif;
+  font-size: var(--item-title) !important;
+  line-height: 1.25;
+}
+body main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo, #login) :is(h1 + p, .ca-editorial-title + p) {
+  font: 400 var(--page-lead)/1.65 Figtree, system-ui, sans-serif !important;
+  max-width: 60ch;
+  margin-block: 0 1.4em;
+}
+body main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo) :is(article p, .hub-resource-grid p, .contact-person p, .level-card li) {
+  font: 400 1rem/1.65 Figtree, system-ui, sans-serif;
+}
+body main#community.pg .ca-community-chapter,
+body main#tournaments.pg .ca-event-panel,
+body main#home.pg .ca-home-panel {
+  padding-inline: var(--page-edge);
+  padding-block: var(--section-space);
+}
+body main#community.pg .ca-community-wrap { width: 100%; max-width: 1440px; }
+body main#about.pg .ca-ac-wrap,
+body main#programs.pg .cp-wrap,
+body main.pg:is(#contact, #demo, #blog) > .w {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--page-edge);
+}
+body main#about.pg .ca-ac-band { padding-block: var(--section-space); }
+body main#pgn.pg .pgn-heading h1 {
+  font-family: 'Bricolage Grotesque', Figtree, sans-serif;
+  font-size: var(--item-title);
+  line-height: 1.2;
+}
