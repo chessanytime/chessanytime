@@ -67,7 +67,7 @@ body #puzzles .board-frame .ca-board-resize {
 <div id="study-books" class="study-books"></div></section>
 <section id="study-parts-view" class="study-panel study-parts-view" hidden>
 <button id="study-parts-back" class="study-secondary" type="button">← All studies</button>
-<h2 id="study-parts-title"></h2><p id="study-parts-summary"></p><p>Choose a part to practice, or solve the entire book in order. All results count toward the same book progress.</p>
+<h2 id="study-parts-title"></h2><p id="study-parts-summary"></p><p>Choose a topic to practice, or solve the entire book in order. All results count toward the same book progress.</p>
 <div id="study-parts-list" class="study-parts-list"></div>
 </section>
 <section id="study-workspace" hidden><div id="puzzles" class="is-practice"><div class="w">
@@ -89,7 +89,7 @@ body #puzzles .board-frame .ca-board-resize {
 <div class="ca-puzzle-action-slot"><div class="practice-actions"><button id="practice-next" class="btn" type="button" hidden>Next Puzzle →</button></div><div class="row" id="study-help"><button id="bh" class="btn g" type="button">Hint</button><button id="practice-giveup" class="btn g" type="button">View solution</button></div></div>
 <div class="study-extra-actions"><button id="study-skip" class="btn g" type="button">Skip · Solve later →</button><button id="study-retry" class="btn g" type="button" hidden>Retry puzzle</button><button id="study-save" class="btn g" type="button" hidden>Retry saving</button></div>
 </div>
-<div class="study-completion" id="study-part-completion" hidden><h3>Part completed!</h3><p>Your results are saved to the book. Choose another part to continue.</p><button id="study-part-next" class="btn">Choose another part →</button></div>
+<div class="study-completion" id="study-part-completion" hidden><h3>Topic completed!</h3><p>Your results are saved to the book. Choose another topic to continue.</p><button id="study-part-next" class="btn">Choose another topic →</button></div>
 <div class="study-completion" id="study-completion" hidden><h3>Study completed!</h3><p>You've attempted every puzzle. Your performance report is ready.</p><button id="study-report" class="btn">View performance report</button><button id="study-new" class="btn g">Solve again</button></div>
 </aside>
 <aside class="ca-puzzle-account" aria-label="Study progress" id="study-account">
@@ -99,11 +99,11 @@ body #puzzles .board-frame .ca-board-resize {
 <div><span>Attempted</span><strong id="study-attempted">0</strong></div>
 <div><span>Remaining</span><strong id="study-remaining">0</strong></div>
 </div>
-<div id="study-part-progress" class="study-part-progress" hidden><strong id="study-part-name"></strong><progress id="study-part-bar" value="0" max="1" aria-label="Part progress"></progress><span id="study-part-count"></span></div>
-<div class="ca-training-filter"><h3 class="ca-training-title">Current study</h3><p id="study-puzzle-label"></p><button id="study-choose-part" class="btn g" type="button" hidden>Choose part</button><button id="study-back" type="button" class="btn g">← All studies</button></div>
+<div id="study-part-progress" class="study-part-progress" hidden><strong id="study-part-name"></strong><progress id="study-part-bar" value="0" max="1" aria-label="Topic progress"></progress><span id="study-part-count"></span></div>
+<div class="ca-training-filter"><h3 class="ca-training-title">Current study</h3><p id="study-puzzle-label"></p><button id="study-choose-part" class="btn g" type="button" hidden>Choose topic</button><button id="study-back" type="button" class="btn g">← All studies</button></div>
 </aside>
 </div></div></div></section>
 <section id="study-report-view" class="study-panel study-report" hidden><div class="study-report-toolbar"><button id="study-report-close" class="study-secondary">← Back to study</button><button id="study-print" class="study-primary">Download PDF ↓</button></div><div id="study-report-history" class="study-report-history" hidden><label for="study-report-cycle">Previous reports</label><select id="study-report-cycle"></select></div><div id="study-report-content"></div></section>
 </main>
-<script src="js/main.js?v=9"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=7"></script><script src="js/board-sound.js?v=4"></script><div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/study-arena.js?v=9"></script><script src="js/chessboard-v5.js?v=20"></script>
+<script src="js/main.js?v=9"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=7"></script><script src="js/board-sound.js?v=4"></script><div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/study-arena.js?v=10"></script><script src="js/chessboard-v5.js?v=20"></script>
 </body></html>

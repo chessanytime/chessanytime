@@ -43,7 +43,7 @@ async function catalog(env){
 // Only named, contiguous, complete ranges are exposed. Puzzle numbers remain immutable.
 function studyParts(s){
  const parts=s.parts;
- if(!Array.isArray(parts)||parts.length<2||parts.length>s.total)return [];
+ if(!Array.isArray(parts)||parts.length<1||parts.length>s.total)return [];
  let start=1;
  for(const p of parts){
   if(!p||typeof p.title!=='string'||!p.title.trim()||p.title.length>160||p.start!==start||!Number.isInteger(p.end)||p.end<p.start||p.end>s.total)return [];
@@ -71,7 +71,7 @@ async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'parts-1'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'topics-1'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);

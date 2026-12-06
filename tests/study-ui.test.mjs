@@ -148,14 +148,16 @@ test('premoves cannot be queued when the opponent reply ends a puzzle or during 
  assert.equal(other.c.puzzleCanPremove(),false);
 });
 
-test('large books have safe default ranges and named chapters take precedence',()=>{
+test('only explicitly named topics are offered, irrespective of book or topic size',()=>{
  const c=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function studyParts('),js.indexOf('function nextTarget()')),c);
  assert.equal(c.studyParts({total:100}).length,0);
- const blocks=c.studyParts({total:1001});assert.equal(blocks.length,11);
- assert.deepEqual(JSON.parse(JSON.stringify(blocks.at(-1))),{title:'Part 11',start:1001,end:1001});
+ assert.equal(c.studyParts({total:1001}).length,0);
+ assert.equal(c.studyParts({total:20000}).length,0);
  const parts=[{title:'Rook mates',start:1,end:300},{title:'Knight mates',start:301,end:1001}];
  assert.equal(c.studyParts({total:1001,parts})[1].title,'Knight mates');
- assert.equal(c.studyParts({total:1001,parts:[{...parts[0],end:299},parts[1]]}).length,11);
+ assert.equal(c.studyParts({total:1001,parts:[{...parts[0],end:299},parts[1]]}).length,0);
+ assert.equal(c.studyParts({total:1001,parts:[{title:'All mates',start:1,end:1001}]}).length,1);
+ assert.equal(c.studyParts({total:2,parts:[{title:'A',start:1,end:1},{title:'B',start:2,end:2}]}).length,2);
 });
 test('chapter navigation stays inside range, wraps skips, and never repeats confirmed or pending puzzles',()=>{
  const c=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function studyParts('),js.indexOf('function nextTarget()')),c);

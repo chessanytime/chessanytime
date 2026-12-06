@@ -98,7 +98,7 @@ function renderBooks(){
   const latest=book.cycles?.[0],count=latest?.attempted||0,pct=Math.round(count/book.total*100);
   const badge=make('span','study-book-badge',latest?.completed_at?'Completed':latest?'In progress':book.assigned?'Assigned':'Ready to train');badge.dataset.state=latest?.completed_at?'completed':latest?'progress':'ready';content.append(badge);
   const heading=make('h3'),titleButton=make('button','study-book-title',book.title);titleButton.type='button';titleButton.onclick=()=>openStudy(book);heading.append(titleButton);content.append(heading);
-  content.append(make('p','study-book-meta',book.total.toLocaleString()+' puzzles'+(studyParts(book).length?' · '+studyParts(book).length+' parts':'')+(book.assigned?' · Assigned to you':'')));
+  content.append(make('p','study-book-meta',book.total.toLocaleString()+' puzzles'+(studyParts(book).length?' · '+studyParts(book).length+' topics':'')+(book.assigned?' · Assigned to you':'')));
   if(book.description)content.append(make('p','study-description',book.description));
   const line=make('div','study-book-progress-label');line.append(make('span','',count+' / '+book.total+' attempted'),make('strong','',pct+'%'));content.append(line);
   const progress=document.createElement('progress');progress.max=book.total;progress.value=count;progress.setAttribute('aria-label','Study progress');content.append(progress);
@@ -124,9 +124,9 @@ function applyState(data){cycle=data.cycle;results=new Map(data.results.map(x=>[
 // Parts are contiguous ranges in the original PGN numbering, sharing a single cycle.
 function studyParts(book){
  const total=book.total,parts=book.parts;
- if(Array.isArray(parts)&&parts.length>1&&parts.every((p,i)=>p&&typeof p.title==='string'&&p.title.trim()&&Number.isInteger(p.start)&&Number.isInteger(p.end)&&p.start===(i?parts[i-1].end+1:1)&&p.end>=p.start&&p.end<=total)&&parts.at(-1).end===total)return parts;
- if(total<=100)return [];
- return Array.from({length:Math.ceil(total/100)},(_,i)=>({title:'Part '+(i+1),start:i*100+1,end:Math.min(total,(i+1)*100)}));
+ if(Array.isArray(parts)&&parts.length>0&&parts.every((p,i)=>p&&typeof p.title==='string'&&p.title.trim()&&Number.isInteger(p.start)&&Number.isInteger(p.end)&&p.start===(i?parts[i-1].end+1:1)&&p.end>=p.start&&p.end<=total)&&parts.at(-1).end===total)return parts;
+ // An untagged book is always one collection, regardless of size.
+ return [];
 }
 function rangeCount(part,confirmed){let count=0;for(let n=part.start;n<=part.end;n++)if(confirmed.has(n))count++;return count;}
 function firstInRange(part,confirmed,current=part.start){
@@ -247,7 +247,7 @@ async function loadPuzzle(n){
  tree=p.moves;played=[];reviewIndex=0;flip=cur.side0==='b';done=false;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
  skipMoveAnimation=true;draw();startClock();
  byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
- text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this part.':'Last remaining puzzle — finish it to complete the study.') : '');
+ text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this topic.':'Last remaining puzzle — finish it to complete the study.') : '');
  updateProgress();controls();preloadNext();
 }
 function navigate(){

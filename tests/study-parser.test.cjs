@@ -18,7 +18,8 @@ test('explicit topic tags preserve PGN order and generate contiguous ranges',()=
  assert.equal(games.length,3);
  assert.deepEqual(detectParts(topics),[{title:'Rook mates',start:1,end:2},{title:'Knight mates',start:3,end:3}]);
  assert.deepEqual(detectParts(['a','b','a']),[]);
- assert.deepEqual(detectParts(['a','b','c']),[]);
+ assert.deepEqual(detectParts(['a','b','c']),[{title:'a',start:1,end:1},{title:'b',start:2,end:2},{title:'c',start:3,end:3}]);
+ assert.deepEqual(detectParts(Array(1200).fill('Mate in two')),[{title:'Mate in two',start:1,end:1200}]);
  assert.deepEqual(detectParts(['a','','b']),[]);
  assert.throws(()=>validateParts([{title:'A',start:1,end:1},{title:'B',start:3,end:3}],3),/consecutive/);
  assert.throws(()=>validateParts([{title:'A',start:1,end:1},{title:'B',start:2,end:2}],3),/every puzzle/);

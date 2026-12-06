@@ -38,7 +38,7 @@ function parsePGN(text,topics=null){
 }
 function strip(node){return {uci:node.uci,moves:node.moves.map(strip)};}
 function validateParts(parts,total){
- if(!Array.isArray(parts)||parts.length<2||parts.length>total)throw Error('Parts must be an array of at least two ranges.');
+ if(!Array.isArray(parts)||parts.length<1||parts.length>total)throw Error('Parts must be an array of at least one range.');
  let start=1;
  const cleaned=parts.map(p=>{
   if(!p||typeof p.title!=='string'||!p.title.trim()||p.title.length>160||p.start!==start||!Number.isInteger(p.end)||p.end<p.start||p.end>total)throw Error('Parts must cover all puzzles in consecutive, non-overlapping ranges.');
@@ -56,7 +56,7 @@ function detectParts(topics){
   if(seen.has(title))return []; // Ambiguous non-contiguous groups require explicit ranges.
   seen.add(title);parts.push({title,start:i+1,end:i+1});
  }
- return parts.length>1&&parts.some(p=>p.end>p.start)?validateParts(parts,topics.length):[];
+ return parts.length?validateParts(parts,topics.length):[];
 }
 if(require.main===module){
  const [pgn,cover,slug,title,visibility='draft',...assigned]=process.argv.slice(2);

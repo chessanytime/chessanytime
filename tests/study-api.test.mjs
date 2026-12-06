@@ -19,7 +19,9 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
   assert.deepEqual((await (await call('', 'GET',bob)).json()).studies.map(s=>s.id),['public']);
   assert.equal((await call('private/cycles','GET',bob)).status,404);
   const metadata=await (await call('public/cycles','GET',bob)).json();assert.deepEqual(metadata.study.parts,catalog.studies[0].parts);
-  const valid=catalog.studies[0].parts;catalog.studies[0].parts=[{title:'Gap',start:2,end:2}];
+  const valid=catalog.studies[0].parts;catalog.studies[0].parts=[{title:'One topic',start:1,end:2}];
+  assert.deepEqual((await (await call('public/cycles','GET',alice)).json()).study.parts,catalog.studies[0].parts);
+  catalog.studies[0].parts=[{title:'Gap',start:2,end:2}];
   assert.deepEqual((await (await call('public/cycles','GET',alice)).json()).study.parts,[]);catalog.studies[0].parts=valid;
   const init=await (await call('public/cycles','POST',alice,{})).json(),id=init.cycle.id,route='public/cycles/'+id;
   assert.equal((await call(route,'GET',bob)).status,404);
