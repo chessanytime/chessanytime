@@ -120,6 +120,16 @@ const puzzleVerdictSvg = {
 };
 
 function draw(){
+ const frame=typeof liveReviewFrame==='undefined'?null:liveReviewFrame;
+ if(typeof replayBounds==='function'){
+  const {ply,end}=replayBounds();
+  updateReplayButtons(ply,end);
+ }
+ puzzleBoard.inert=!!frame;
+ const feedback=frame||typeof puzzleMoveFeedback==='undefined'?null:puzzleMoveFeedback;
+ renderPuzzleBoard(frame?frame.position:g,frame?frame.last:last,feedback,frame?null:hintSq);
+}
+function renderPuzzleBoard(g,last,puzzleMoveFeedback,hintSq){
  const bd=puzzleBoard;
  if(!g){bd.replaceChildren();previousBoard=null;boardOrientation=null;return}
  const bo=g.board(),targets={},position={};
@@ -162,7 +172,7 @@ function draw(){
   if(typeof puzzlePremove!=='undefined'&&puzzlePremove&&(puzzlePremove.from===sq||puzzlePremove.to===sq))d.classList.add('ca-premove');
   if(sel===sq)d.classList.add('sel');if(hintSq===sq)d.classList.add('hint');if(targets[sq])d.classList.add(targets[sq]);
   if(checkSquare===sq)d.classList.add('in-check');
-  if(pc&&caCanInput()&&pc.color===cur?.side0&&(!puzzleWaiting?pc.color===g.turn():true))d.classList.add('can-grab');
+  if(pc&&!bd.inert&&caCanInput()&&pc.color===cur?.side0&&(!puzzleWaiting?pc.color===g.turn():true))d.classList.add('can-grab');
   if(activeGesture?.mode==='piece'&&activeGesture.moved&&activeGesture.from===sq)d.classList.add('drag-source');
   let im=d.querySelector('.pc');
   if(im&&(!pc||im.dataset.piece!==position[sq])){im.remove();im=null}
