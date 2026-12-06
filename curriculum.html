@@ -11,13 +11,19 @@
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <style>
-#programs .curriculum-study-photo {
-  display: block;
-  width: min(100%, 36rem);
-  height: auto;
-  justify-self: center;
-  border-radius: 14px;
+.curriculum-lesson { width: min(100%, 36rem); margin: 0; justify-self: center; }
+.curriculum-lesson svg { display: block; width: 100%; height: auto; }
+.curriculum-lesson figcaption { margin-top: .65rem; color: #e8d4b6; font-size: .95rem; }
+.lesson-knight { transform: translate(56px, -28px); }
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-knight { animation: curriculum-fork 3.2s ease-in-out both; }
+  .lesson-targets { animation: curriculum-targets 3.8s ease-out both; }
 }
+@keyframes curriculum-fork {
+  0%, 40% { transform: translate(0, 0); }
+  100% { transform: translate(56px, -28px); }
+}
+@keyframes curriculum-targets { 0%, 82% { opacity: 0; } 100% { opacity: 1; } }
 @media (max-width: 760px) {
   #programs .cp-hero-inner { grid-template-columns: minmax(0, 1fr); }
 }
@@ -58,10 +64,33 @@
           <a class="cp-hero-link" href="curriculum.html#cp-levels">Explore the programmes <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <img class="curriculum-study-photo" src="images/academy/group-analysis.webp"
-        srcset="images/academy/group-analysis-400.webp 400w, images/academy/group-analysis.webp 800w"
-        sizes="(max-width: 760px) 90vw, 42vw" width="800" height="600"
-        fetchpriority="high" alt="Chess AnyTime players studying a position together">
+      <figure class="curriculum-lesson">
+        <svg viewBox="0 0 520 305" role="img" aria-labelledby="fork-title fork-desc">
+          <title id="fork-title">A coach demonstrates a knight fork</title>
+          <desc id="fork-desc">The white knight moves from d5 to f6, checking the king on e8 and attacking the rook on h7.</desc>
+          <defs><pattern id="lesson-squares" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#eddac0"/><path d="M28 0h28v28H28zM0 28h28v28H0z" fill="#ad8564"/></pattern></defs>
+          <rect width="520" height="305" rx="16" fill="#203249"/>
+          <!-- Easel and magnetic board -->
+          <path d="M315 246l-18 37m78-37 18 37" fill="none" stroke="#ac825b" stroke-width="8"/>
+          <g transform="translate(234 27)">
+            <rect x="-7" y="-7" width="238" height="238" rx="5" fill="#725640"/>
+            <rect width="224" height="224" fill="url(#lesson-squares)"/>
+            <g fill="#2b2421" font-family="DejaVu Sans, serif" font-size="29" text-anchor="middle"><text x="126" y="25">♚</text><text x="210" y="53">♜</text><text x="182" y="221" fill="#fff6db" stroke="#42362d" stroke-width=".8">♚</text></g>
+            <g class="lesson-targets" fill="none" stroke="#794520" stroke-width="2.7"><circle cx="126" cy="14" r="13"/><circle cx="210" cy="42" r="13"/></g>
+            <text class="lesson-knight" x="98" y="109" text-anchor="middle" font-family="DejaVu Sans, serif" font-size="30" fill="#fff6db" stroke="#42362d" stroke-width=".8">♞</text>
+          </g>
+          <!-- Instructor in profile, pointing toward the lesson -->
+          <path d="M47 281l9-76q3-42 41-52l28 1q34 9 42 41l17 86z" fill="#548780"/>
+          <path d="M96 130v26q13 18 29 0v-31" fill="#bd825e"/>
+          <path d="M78 96q0-35 33-35 30 0 31 34l6 15-7 3q-1 25-22 29-31 4-38-24z" fill="#dfa780"/>
+          <path d="M78 113q-17-36 5-53 25-20 52-2 14 9 9 28l-15-9q-14 14-36 14l-4 24z" fill="#302c31"/>
+          <circle cx="133" cy="97" r="2.3" fill="#302c31"/>
+          <path d="M150 183l27 19 39-29" fill="none" stroke="#dfa780" stroke-width="14" stroke-linecap="round"/>
+          <path d="M139 175l19 17" stroke="#548780" stroke-width="27" stroke-linecap="round"/>
+          <path d="M218 172l42-43" stroke="#e8c895" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <figcaption>A knight fork. One move attacks the king and rook.</figcaption>
+      </figure>
     </div>
   </div>
 
