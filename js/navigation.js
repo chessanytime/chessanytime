@@ -13,6 +13,12 @@
   ];
   const existing = primary.querySelector(':scope > a[data-p="puzzles"]');
   const exploreDropdown = explore.querySelector(".resources-dropdown");
+  if (exploreDropdown && !exploreDropdown.querySelector('[data-p="study"]')) {
+    const study = document.createElement("a");
+    study.href = "study/"; study.dataset.p = "study"; study.textContent = "Study";
+    const before = exploreDropdown.querySelector('[data-p="blog"]');
+    exploreDropdown.insertBefore(study, before || null);
+  }
   if (existing && exploreDropdown) {
     const puzzles = document.createElement("details");
     puzzles.className = "resources-menu puzzles-menu";

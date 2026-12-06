@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import worker from '../cloudflare/study/worker.mjs';
+test('study access, cycle persistence, first attempt, report gate, and reset',async()=>{
+ const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../cloudflare/study/schema.sql',import.meta.url),'utf8'));
+ const prepare=(query,...args)=>({bind:(...values)=>prepare(query,...values),async all(){return{results:sql.prepare(query).all(...args)}},async first(){return sql.prepare(query).get(...args)||null},async run(){return sql.prepare(query).run(...args)}});
+ const DB={prepare,async batch(statements){sql.exec('BEGIN');try{for(const q of statements)await q.run();sql.exec('COMMIT')}catch(e){sql.exec('ROLLBACK');throw e}}};
+ const catalog={studies:[{id:'public',title:'Public',total:2,visibility:'public',format:'indexed-v1'},{id:'private',title:'Private',total:1,visibility:'restricted',assigned:['alice']},{id:'draft',title:'Draft',total:1,visibility:'draft',assigned:['alice']}]};
+ const packed=JSON.stringify({fen:'start',moves:[{uci:'e2e4',moves:[]}]});const env={DB,STUDY_SESSION_SECRET:'x'.repeat(64),STUDIES:{async get(key,options){if(key==='catalog.json')return{json:async()=>catalog};if(key==='public/index.json')return{json:async()=>[[0,packed.length],[packed.length+1,packed.length]]};if(key==='public/puzzles.ndjson'){assert.deepEqual(options.range,{offset:packed.length+1,length:packed.length});return{json:async()=>JSON.parse(packed)}};if(key.includes('/puzzles/'))return{json:async()=>({fen:'start',moves:[{uci:'e2e4',moves:[]}]})};return null}}};
+ const prior=globalThis.fetch;globalThis.fetch=async(url,options)=>new Response(JSON.stringify({id:options.headers.Authorization.includes('alice')?'alice':'bob'}));
+ try{
+  async function call(path,method='GET',token,data){return worker.fetch(new Request('https://chessanytime.in/study-api/'+path,{method,headers:token?{Authorization:'Bearer '+token}:{},body:data===undefined?undefined:JSON.stringify(data)}),env);}
+  const login=async name=>(await (await call('session','POST',null,{token:name})).json()).session;
+  const alice=await login('alice'),bob=await login('bob');
+  assert.equal((await call('', 'GET')).status,401);
+  assert.deepEqual((await (await call('', 'GET',alice)).json()).studies.map(s=>s.id),['public','private']);
+  assert.deepEqual((await (await call('', 'GET',bob)).json()).studies.map(s=>s.id),['public']);
+  assert.equal((await call('private/cycles','GET',bob)).status,404);
+  const init=await (await call('public/cycles','POST',alice,{})).json(),id=init.cycle.id,route='public/cycles/'+id;
+  assert.equal((await call(route,'GET',bob)).status,404);
+  assert.equal((await call(route+'/report','GET',alice)).status,403);
+  assert.equal((await call(route+'/position/2','POST',alice,{})).status,200);
+  assert.equal((await (await call(route+'/puzzle/2','GET',alice)).json()).puzzle.moves[0].uci,'e2e4');
+  assert.equal((await (await call(route,'GET',alice)).json()).cycle.current_puzzle,2);
+  await call(route+'/checkpoint/1','POST',alice,{wrong:true,assisted:false,seconds:5});
+  const one=await (await call(route+'/result/1','POST',alice,{status:'correct',seconds:6})).json();assert.equal(one.results[0].status,'incorrect');
+  const retry=await (await call(route+'/result/1','POST',alice,{status:'correct',seconds:1})).json();assert.equal(retry.results[0].seconds,6);
+  const two=await (await call(route+'/result/2','POST',alice,{status:'assisted',seconds:15})).json();assert.ok(two.cycle.completed_at);
+  const report=await (await call(route+'/report','GET',alice)).json();assert.equal(report.results.length,2);assert.equal(report.comparisons[0].seconds,21);
+  const next=await (await call('public/cycles','POST',alice,{})).json();assert.equal(next.cycle.number,2);assert.equal(next.results.length,0);
+  assert.equal((await call('public/cycles','DELETE',alice,{confirm:'RESET'})).status,200);
+  assert.equal((await (await call('public/cycles','GET',alice)).json()).cycles.length,0);
+ }finally{globalThis.fetch=prior;sql.close();}
+});

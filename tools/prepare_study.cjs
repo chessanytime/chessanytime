@@ -1,0 +1,57 @@
+// Prepare legal sequential PGN puzzles, including recursive PGN variations, for private R2.
+const fs=require('node:fs'),path=require('node:path');
+const {Chess}=require('../js/vendor/chess.min.js');
+function parsePGN(text){
+ const games=[];let tags={},root=null,current=null,board=null,stack=[],hasMoves=false;
+ function start(){const fen=tags.FEN||new Chess().fen();const ch=new Chess();if(!ch.load(fen))throw Error('Invalid FEN');root={fen:ch.fen(),moves:[]};current=root;board=ch;stack=[];hasMoves=false;}
+ function finish(){if(!root&&!Object.keys(tags).length)return;if(stack.length)throw Error('Unclosed variation');if(!root||!root.moves.length)throw Error('Puzzle '+(games.length+1)+' has no solution');games.push(root);tags={};root=null;current=null;board=null;hasMoves=false;}
+ // The tokenizer consumes comments, tags, variations, NAGs and moves in sequence.
+ const tokens=text.replace(/^\uFEFF/,'').match(/\[(?:[^\]"\\]|"(?:[^"\\]|\\.)*"|\\.)*\]|\{[^}]*\}|;[^\r\n]*|\(|\)|\$\d+|[^\s()[\]{};]+/g)||[];
+ for(let t of tokens){
+  if(t.startsWith('{')||t.startsWith(';')||t.startsWith('$'))continue;
+  if(t.startsWith('[')){
+   if(hasMoves)finish();
+   const m=/^\[\s*(\w+)\s+"((?:[^"\\]|\\.)*)"\s*\]$/.exec(t);
+   if(!m)throw Error('Invalid PGN tag: '+t);tags[m[1]]=m[2].replace(/\\(["\\])/g,'$1');continue;
+  }
+  if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)){if(!stack.length)finish();continue;}
+  if(!root)start();
+  if(t==='('){
+   if(!current.parent)throw Error('Variation without previous move');
+   stack.push(current);current=current.parent;board=new Chess(current.fen);continue;
+  }
+  if(t===')'){
+   if(!stack.length)throw Error('Unexpected variation end');
+   current=stack.pop();board=new Chess(current.fen);continue;
+  }
+  t=t.replace(/^\d+\.(?:\.\.)?/,'').replace(/^\.\.\./,'').replace(/\$\d+$/,'').replace(/[!?]+$/,'');
+  if(!t||/^\.+$/.test(t)||t==='e.p.')continue;
+  const move=board.move(t,{sloppy:true});if(!move)throw Error('Puzzle '+(games.length+1)+': illegal move '+t);
+  const u=move.from+move.to+(move.promotion||'');
+  let node=current.moves.find(n=>n.uci===u);
+  if(!node){node={uci:u,fen:board.fen(),moves:[]};Object.defineProperty(node,'parent',{value:current});current.moves.push(node);}
+  current=node;hasMoves=true;
+ }
+ finish();
+ if(!games.length)throw Error('No puzzles found');
+ return games.map(game=>({fen:game.fen,moves:game.moves.map(strip)}));
+}
+function strip(node){return {uci:node.uci,moves:node.moves.map(strip)};}
+if(require.main===module){
+ const [pgn,cover,slug,title,visibility='draft',...assigned]=process.argv.slice(2);
+ if(!pgn||!cover||!slug||!title||!(/^[a-z0-9][a-z0-9_-]{0,79}$/.test(slug))||!['draft','public','restricted'].includes(visibility)){console.error('Usage: node tools/prepare_study.cjs input.pgn cover.webp study-slug "Title" draft|public|restricted [username ...]');process.exit(1);}
+ const puzzles=parsePGN(fs.readFileSync(pgn,'utf8')),ext=path.extname(cover).toLowerCase();
+ if(!['.webp','.png','.jpg','.jpeg'].includes(ext))throw Error('Cover must be PNG, JPEG or WebP');
+ const out=path.resolve('study-upload'),dir=path.join(out,slug);
+ fs.mkdirSync(dir,{recursive:true});
+ const catalogPath=path.join(out,'catalog.json'),catalog=fs.existsSync(catalogPath)?JSON.parse(fs.readFileSync(catalogPath,'utf8')):{studies:[]};
+ if(catalog.studies.some(s=>s.id===slug))throw Error('Study slug already exists; use a new version slug to avoid corrupting progress.');
+ fs.copyFileSync(pgn,path.join(dir,'puzzles.pgn'));fs.copyFileSync(cover,path.join(dir,'cover'+ext));
+ const lines=[],index=[];let offset=0;
+ for(const p of puzzles){const line=JSON.stringify(p),len=Buffer.byteLength(line);index.push([offset,len]);lines.push(line);offset+=len+1;}
+ fs.writeFileSync(path.join(dir,'puzzles.ndjson'),lines.join('\n')+'\n');fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify(index));
+ catalog.studies.push({id:slug,title,description:'',total:puzzles.length,format:'indexed-v1',cover:'cover'+ext,visibility,assigned:assigned.map(x=>x.toLowerCase())});
+ fs.writeFileSync(catalogPath,JSON.stringify(catalog,null,2)+'\n');
+ console.log('Prepared '+puzzles.length+' puzzles. Upload '+dir+' to private R2, then catalog.json last.');
+}
+module.exports={parsePGN};

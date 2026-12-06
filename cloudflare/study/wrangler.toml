@@ -1,0 +1,8 @@
+name = "chessanytime-study"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+# Add route chessanytime.in/study-api/* in the Cloudflare dashboard after deployment.
+# Add D1 binding DB to a new chessanytime-studies database.
+# Add R2 binding STUDIES to the PRIVATE chessanytime-studies bucket.
+# Set STUDY_SESSION_SECRET as a Worker secret (32+ random bytes).

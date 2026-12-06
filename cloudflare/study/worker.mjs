@@ -1,0 +1,156 @@
+// Private study API. No client-provided username is ever trusted.
+const encoder = new TextEncoder();
+const json = (data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const error = (message,status=400)=>json({error:message},status);
+const fail = (message,status=400)=>{throw Object.assign(new Error(message),{status});};
+const b64 = bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64 = text=>Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const key = env=>crypto.subtle.importKey('raw',encoder.encode(env.STUDY_SESSION_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+async function session(user,env){
+ const payload=b64(encoder.encode(JSON.stringify({user,exp:Date.now()+15*60*1000})));
+ return payload+'.'+b64(new Uint8Array(await crypto.subtle.sign('HMAC',await key(env),encoder.encode(payload))));
+}
+async function identity(req,env){
+ const token=req.headers.get('Authorization')?.match(/^Bearer ([\w.-]+)$/)?.[1];
+ if(!token||token.length>2048)fail('Please log in with Lichess.',401);
+ try{
+  const [payload,sig,...extra]=token.split('.');
+  if(!payload||!sig||extra.length||!await crypto.subtle.verify('HMAC',await key(env),unb64(sig),encoder.encode(payload)))throw Error();
+  const claims=JSON.parse(new TextDecoder().decode(unb64(payload)));
+  if(!/^[a-z0-9_-]{1,40}$/.test(claims.user)||claims.exp<Date.now())throw Error();
+  return claims.user;
+ }catch{fail('Study session expired. Please reconnect.',401);}
+}
+const slug=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9_-]{0,79}$/.test(s);
+const assigned=(s,user)=>Array.isArray(s.assigned)&&s.assigned.some(x=>typeof x==='string'&&x.toLowerCase()===user);
+const allowed=(s,user)=> s.visibility==='public'||s.visibility==='restricted'&&assigned(s,user);
+async function catalog(env){
+ const obj=await env.STUDIES.get('catalog.json');
+ if(!obj)return [];
+ const data=await obj.json();
+ if(!Array.isArray(data.studies))fail('Study catalog is invalid.',503);
+ const seen=new Set();
+ return data.studies.filter(s=>{
+  if(!slug(s.id)||seen.has(s.id)||typeof s.title!=='string'||!Number.isInteger(s.total)||s.total<1||s.total>20000)return false;
+  seen.add(s.id);return true;
+ });
+}
+function info(s,user){return {id:s.id,title:s.title,description:s.description||'',total:s.total,assigned:assigned(s,user),cover:!!s.cover};}
+function integer(n,min,max){if(!Number.isInteger(n)||n<min||n>max)fail('Invalid puzzle or time.');return n;}
+async function body(req){if(Number(req.headers.get('Content-Length'))>12000)fail('Request too large.',413);const text=await req.text();if(text.length>12000)fail('Request too large.',413);try{return JSON.parse(text)}catch{fail('Invalid request.');}}
+async function getCycles(env,user,id){
+ const q=await env.DB.prepare(`SELECT c.*,COUNT(r.puzzle) AS attempted FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? GROUP BY c.id ORDER BY c.number DESC`).bind(user,id).all();
+ return q.results;
+}
+async function ownedCycle(env,user,id,cycleId){
+ const c=await env.DB.prepare('SELECT * FROM study_cycles WHERE id=? AND username=? AND study_id=?').bind(cycleId,user,id).first();
+ if(!c)fail('Cycle not found.',404);return c;
+}
+async function state(env,c){
+ const rows=await env.DB.prepare('SELECT puzzle,status,seconds FROM study_results WHERE cycle_id=? ORDER BY puzzle').bind(c.id).all();
+ return {cycle:c,results:rows.results};
+}
+const safeSeconds=n=>integer(n,0,86400);
+async function handler(req,env){
+ const url=new URL(req.url);
+ if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
+ const origin=req.headers.get('Origin');
+ if(origin&&origin!==url.origin)return error('Cross-origin requests are not allowed.',403);
+ const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:1});
+ if(path[0]==='session'&&req.method==='POST'){
+  const {token}=await body(req);
+  if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
+  const r=await fetch('https://lichess.org/api/account',{headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error'});
+  if(!r.ok)return error(r.status===401?'Lichess session expired.':'Unable to verify Lichess session.',r.status===401?401:503);
+  const account=await r.json(),user=String(account.id||'').toLowerCase();
+  if(!/^[a-z0-9_-]{1,40}$/.test(user))return error('Invalid Lichess account.',401);
+  return json({session:await session(user,env),username:account.username||user});
+ }
+ const user=await identity(req,env);
+ const studies=await catalog(env);
+ if(path.length===0&&req.method==='GET'){
+  const q=await env.DB.prepare(`SELECT c.study_id,c.id,c.number,c.total,c.completed_at,c.current_puzzle,COUNT(r.puzzle) AS attempted FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? GROUP BY c.id ORDER BY c.number DESC`).bind(user).all();
+  return json({studies:studies.filter(s=>allowed(s,user)).map(s=>({...info(s,user),cycles:q.results.filter(c=>c.study_id===s.id)}))});
+ }
+ const [id,action,cycleId,sub,puzzleStr]=path;
+ const s=studies.find(x=>x.id===id&&allowed(x,user));
+ if(!s)return error('Study not found.',404);
+ if(action==='cover'&&req.method==='GET'){
+  if(!s.cover||!(/^cover\.(jpg|jpeg|png|webp)$/i.test(s.cover)))return error('Cover not found.',404);
+  const image=await env.STUDIES.get(id+'/'+s.cover);if(!image)return error('Cover not found.',404);
+  const type=s.cover.endsWith('.png')?'image/png':s.cover.endsWith('.webp')?'image/webp':'image/jpeg';
+  return new Response(image.body,{headers:{'Content-Type':type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+ }
+ if(action==='cycles'&&!cycleId){
+  if(req.method==='GET')return json({study:info(s,user),cycles:await getCycles(env,user,id)});
+  if(req.method==='POST'){
+   const newId=crypto.randomUUID();
+   await env.DB.prepare(`INSERT INTO study_cycles(id,username,study_id,number,total) SELECT ?,?,?,COALESCE(MAX(number),0)+1,? FROM study_cycles WHERE username=? AND study_id=?`).bind(newId,user,id,s.total,user,id).run();
+   const c=await ownedCycle(env,user,id,newId);return json(await state(env,c),201);
+  }
+  if(req.method==='DELETE'){
+   const {confirm}=await body(req);if(confirm!=='RESET')return error('Confirmation required.');
+   await env.DB.batch([
+    env.DB.prepare('DELETE FROM study_checkpoints WHERE cycle_id IN (SELECT id FROM study_cycles WHERE username=? AND study_id=?)').bind(user,id),
+    env.DB.prepare('DELETE FROM study_results WHERE cycle_id IN (SELECT id FROM study_cycles WHERE username=? AND study_id=?)').bind(user,id),
+    env.DB.prepare('DELETE FROM study_cycles WHERE username=? AND study_id=?').bind(user,id)
+   ]);return json({ok:true});
+  }
+ }
+ if(action!=='cycles'||!cycleId)return error('Unknown route.',404);
+ const c=await ownedCycle(env,user,id,cycleId);
+ // Never silently change an existing collection's puzzle numbering.
+ if(c.total!==s.total)return error('This study version has changed. Contact Chess AnyTime.',409);
+ if(!sub&&req.method==='GET')return json(await state(env,c));
+ if(sub==='report'&&req.method==='GET'){
+  const data=await state(env,c);
+  if(data.results.length!==c.total||!c.completed_at)return error('Complete the entire cycle before viewing the report.',403);
+  const comparisonRows=await env.DB.prepare(`SELECT c.number,c.total,c.completed_at,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct,SUM(r.seconds) AS seconds
+    FROM study_cycles c JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? AND c.completed_at IS NOT NULL GROUP BY c.id ORDER BY c.number`).bind(user,id).all();
+  const comparisons=comparisonRows.results;
+  return json({...data,comparisons});
+ }
+ const puzzle=integer(Number(puzzleStr),1,c.total);
+ if(sub==='puzzle'&&req.method==='GET'){
+  // A single packed object enables direct R2 uploads without thousands of separate files.
+  let obj;
+  if(s.format==='indexed-v1'){
+   const indexObject=await env.STUDIES.get(id+'/index.json');if(!indexObject)return error('Study index is unavailable.',503);
+   const index=await indexObject.json(),range=index[puzzle-1];
+   if(!Array.isArray(range)||range.length!==2||!Number.isSafeInteger(range[0])||range[0]<0||!Number.isSafeInteger(range[1])||range[1]<1||range[1]>1000000)return error('Invalid study index.',503);
+   obj=await env.STUDIES.get(id+'/puzzles.ndjson',{range:{offset:range[0],length:range[1]}});
+  }else obj=await env.STUDIES.get(id+'/puzzles/'+puzzle+'.json');
+  if(!obj)return error('Puzzle unavailable. The study may not have finished uploading.',503);
+  const data=await obj.json();
+  if(!data.fen||!Array.isArray(data.moves)||!data.moves.length)return error('Puzzle has no valid solution.',503);
+  const checkpoint=await env.DB.prepare('SELECT wrong,assisted,seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle).first();
+  // Only the requested puzzle is sent, not the source PGN or other solutions.
+  return json({puzzle:data,checkpoint});
+ }
+ if(sub==='position'&&req.method==='POST'){
+  await env.DB.prepare('UPDATE study_cycles SET current_puzzle=? WHERE id=? AND username=?').bind(puzzle,c.id,user).run();
+  return json({ok:true});
+ }
+ if(sub==='checkpoint'&&req.method==='POST'){
+  const data=await body(req),seconds=safeSeconds(data.seconds);
+  // Flags and elapsed time cannot be reset by retrying. Existing final rows are immutable.
+  await env.DB.prepare(`INSERT INTO study_checkpoints(cycle_id,puzzle,wrong,assisted,seconds)
+    SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM study_results WHERE cycle_id=? AND puzzle=?)
+    ON CONFLICT(cycle_id,puzzle) DO UPDATE SET wrong=MAX(wrong,excluded.wrong),assisted=MAX(assisted,excluded.assisted),seconds=MAX(seconds,excluded.seconds)`).bind(c.id,puzzle,data.wrong===true?1:0,data.assisted===true?1:0,seconds,c.id,puzzle).run();
+  return json({ok:true});
+ }
+ if(sub==='result'&&req.method==='POST'){
+  const data=await body(req),seconds=safeSeconds(data.seconds);
+  if(!['correct','incorrect','assisted'].includes(data.status))return error('Invalid result.');
+  await env.DB.batch([
+   env.DB.prepare(`INSERT OR IGNORE INTO study_results(cycle_id,puzzle,status,seconds)
+    VALUES(?,?,CASE WHEN ?='incorrect' OR COALESCE((SELECT wrong FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'incorrect' WHEN ?='assisted' OR COALESCE((SELECT assisted FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'assisted' ELSE 'correct' END,MAX(?,COALESCE((SELECT seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)))`).bind(c.id,puzzle,data.status,c.id,puzzle,data.status,c.id,puzzle,seconds,c.id,puzzle),
+   env.DB.prepare('DELETE FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle),
+   env.DB.prepare('UPDATE study_cycles SET completed_at=COALESCE(completed_at,CURRENT_TIMESTAMP) WHERE id=? AND (SELECT COUNT(*) FROM study_results WHERE cycle_id=?)=total').bind(c.id,c.id)
+  ]);
+  return json(await state(env,await ownedCycle(env,user,id,c.id)));
+ }
+ return error('Unknown route.',404);
+}
+export default {async fetch(req,env){try{return await handler(req,env)}catch(e){if(e.status)return error(e.message,e.status);console.error('Study API failure',e?.name);return error('Study service temporarily unavailable.',503);}}};

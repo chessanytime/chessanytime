@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {parsePGN}=require('../tools/prepare_study.cjs');
+test('original order, nested alternatives, and black-to-move FEN',()=>{
+ const games=parsePGN('[Event "One"]\n1. e4 (1. d4 d5 (1... Nf6)) e5 2. Nf3 (2. Bc4) *\n[Event "Two"]\n[SetUp "1"]\n[FEN "7k/8/8/8/8/8/6p1/K7 b - - 0 1"]\n1... g1=Q+ (1... g1=R+) *');
+ assert.equal(games.length,2);assert.deepEqual(games[0].moves.map(x=>x.uci),['e2e4','d2d4']);
+ assert.deepEqual(games[0].moves[1].moves.map(x=>x.uci),['d7d5','g8f6']);
+ assert.deepEqual(games[1].moves.map(x=>x.uci),['g2g1q','g2g1r']);
+});
+test('no solution and illegal variation reject the entire import',()=>{
+ assert.throws(()=>parsePGN('[Event "No solution"]\n*'),/no solution/);
+ assert.throws(()=>parsePGN('1. e4 (1. e5) *'),/illegal/);
+});

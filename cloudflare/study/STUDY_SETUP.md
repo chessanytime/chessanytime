@@ -1,0 +1,106 @@
+# Study Arena — Cloudflare activation and uploads
+
+The GitHub Pages frontend is at `/study/` (Explore → Study). It intentionally
+does not display mock studies, use Supabase or save player results to browser
+storage. Until the Worker is configured, it displays a waiting message. The
+existing Puzzle Arena is unchanged. Do not upload any private book files to GitHub.
+
+## One-time activation (Cloudflare free tier)
+
+1. In Cloudflare, create an R2 Standard bucket named **chessanytime-studies** if
+   it does not exist. Keep public access (including r2.dev and public custom
+   domains) disabled. Create a D1 database named **chessanytime-studies**.
+2. Install/authorize Wrangler using your Cloudflare account. From the repo root,
+   copy `cloudflare/study/wrangler.toml` to a local config; fill in the database
+   ID Cloudflare gives you and the R2 binding, as shown below. Never commit
+   tokens or secrets. Use the existing bucket if already created.
+3. Initialize D1 with `npx wrangler d1 execute chessanytime-studies --remote --file cloudflare/study/schema.sql --config cloudflare/study/wrangler.toml`.
+4. Deploy via `npx wrangler deploy --config cloudflare/study/wrangler.toml`, and
+   set a secret with `npx wrangler secret put STUDY_SESSION_SECRET --config cloudflare/study/wrangler.toml`.
+   Enter at least 32 cryptographically random characters (e.g. generated with
+   a password manager), not a Lichess token. The secret signs 15-minute Study
+   sessions only; Lichess identities are verified server-side.
+5. Attach only the narrow Worker route **chessanytime.in/study-api/*** (and
+   www.chessanytime.in/study-api/* if www is independently served). The zone
+   needs to be proxied through Cloudflare for Workers routes. Do not replace
+   the GitHub Pages root route or change unrelated DNS records. If DNS isn't
+   proxied, configure a dedicated API hostname and an explicit CORS allowlist
+   before changing the client API base.
+6. Verify `https://chessanytime.in/study-api/health` returns
+   `{"service":"chessanytime-study","version":1}` and an unauthenticated
+   call to `/study-api/` returns 401.
+
+Config additions (replace YOUR_D1_ID; no secrets here):
+```toml
+[[d1_databases]]
+binding = "DB"
+database_name = "chessanytime-studies"
+database_id = "YOUR_D1_ID"
+
+[[r2_buckets]]
+binding = "STUDIES"
+bucket_name = "chessanytime-studies"
+```
+
+## Upload a book
+
+Each PGN game is one puzzle, beginning at its FEN or the initial chess position.
+The main line and all legal SAN variations are treated as accepted solutions.
+Include a solution for every game; the packer rejects the entire collection if
+one is missing or illegal. The original sequence is preserved. Use only content
+you own, have permission to distribute, or that is openly licensed.
+
+Use Node.js on your computer, in a clone of this repository:
+
+```bash
+node tools/prepare_study.cjs mybook.pgn cover.webp my-book "My Chess Book" draft
+node tools/prepare_study.cjs fork.pgn fork.jpg forks "Knight Forks" restricted student1 student2
+```
+
+Use a portrait cover (2:3). The tool produces the following local files (the
+folder is gitignored):
+```
+study-upload/
+  catalog.json
+  my-book/
+    puzzles.pgn
+    cover.webp
+    puzzles.ndjson
+    index.json
+```
+
+Upload each study's four files under its exact folder in **private** R2 first.
+Upload the aggregate catalog last. If the catalog already exists on Cloudflare,
+download it into study-upload/ before adding another study, to preserve other
+entries. Do not overwrite/destroy previous studies. Each immutable study slug
+must retain its exact original puzzle count and ordering; create a new slug
+for an edited/reordered PGN so historical cycles remain correct.
+
+To publish or change access, edit the catalog visibility and assigned usernames:
+```json
+{"studies":[{"id":"my-book","title":"My Chess Book","description":"","total":1200,"cover":"cover.webp","format":"indexed-v1","visibility":"restricted","assigned":["student1","student2"]}]}
+```
+- public: every verified Lichess user
+- restricted: only the listed Lichess usernames (case insensitive)
+- draft: hidden from all players until published
+- assignment list is also how public books appear in Assigned to Me
+
+Access is checked on every request, including cover and puzzle requests.
+Catalog metadata is private in R2. D1 contains only player cycles, per-puzzle
+first outcomes, and attempt checkpoints. No Supabase changes.
+
+A player's result is final once they finish the solution or reveal it; a wrong
+move makes the completed attempt incorrect, and a hint without a wrong move
+makes it assisted. The first recorded final result and time are immutable
+within each cycle. Incomplete cycles remain selectable when starting a new
+cycle; deleting history requires a clear confirmation. Reports unlock on full
+completion, compare completed cycles and can be downloaded as PDFs.
+Only one authorized puzzle is sent to the browser at a time, not the entire
+PGN; its recorded solution tree is client-visible to support efficient practice,
+not suitable for high-stakes examinations. The dedicated admin page is deferred.
+
+## Tests
+
+`node --test tests/study-parser.test.cjs tests/study-api.test.mjs` (Node 24+).
+The API test uses in-memory SQLite/R2 and mock Lichess authentication; it is
+not a substitute for verifying the live Cloudflare account after activation.
