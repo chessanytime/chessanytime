@@ -1,92 +1,11 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
-<title>PGN Study Workspace | Chess AnyTime</title>
-<meta name="description" content="Import multiple PGN files, choose a game and practise, replay or analyse its moves on an interactive chessboard.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&amp;family=Figtree:wght@400;500;600&amp;family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/site-layout.css">
-<link rel="stylesheet" href="css/puzzle-training.css?v=12"><link rel="stylesheet" href="css/pgn-study.css?v=8">
-<link rel="icon" type="image/svg+xml" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238">
-<script src="js/vendor/chess.min.js"></script>
-<link rel="stylesheet" href="css/board-drawing.css?v=14"><link rel="stylesheet" href="css/pgn-editor.css?v=13">
-<link rel="stylesheet" href="css/rounded-ui.css?v=11">
-<link rel="stylesheet" href="css/platform-refresh.css?v=1">
-<link rel="stylesheet" href="css/pgn-study-layout.css?v=1">
-</head><body id="top" data-page="pgn">
-<header><div class="w"><nav aria-label="Main navigation">
-<a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
-<button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Menu</span></button>
-<div class="primary-navigation" id="primary-navigation">
-  <a class="l" href="community.html" data-p="community">Community</a>
-  <a class="l" href="academy.html" data-p="about">Academy</a>
-  <a class="l" href="puzzles.html?mode=practice" data-p="puzzles">Puzzles</a>
-  <details class="resources-menu"><summary>Explore <span aria-hidden="true">▾</span></summary><div class="resources-dropdown">
-    <span class="nav-group-label">Play &amp; discover</span>
-    <a href="events.html" data-p="tournaments">Events &amp; tournaments</a>
-    <a href="puzzles.html" data-p="puzzles">Daily puzzle</a>
-    <a href="pgn.html" data-p="pgn">PGN study</a>
-    <a href="blog.html" data-p="blog">Chess articles</a>
-    <a href="videos.html" data-p="videos">Video lessons</a>
-    <span class="nav-group-label">Academy &amp; support</span>
-    <a href="curriculum.html" data-p="programs">Curriculum</a>
-    <a href="demo.html" data-p="demo">Book a demo</a>
-    <a href="contact.html" data-p="contact">Contact</a>
-  </div></details>
-</div><div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
-</nav></div></header>
-<main class="pg pgn-pinned" id="pgn"><div class="pgn-shell">
-  <div class="pgn-heading"><h1>Study</h1><span>Local workspace</span></div>
-  <div class="pgn-layout">
-    <aside class="pgn-library" aria-labelledby="pgn-library-title">
-      <div class="study-sidebar-head"><h2 id="pgn-library-title">My study</h2><span id="pgn-count">0 chapters</span></div><div class="study-chapter-bar"><strong>Chapters</strong><button id="pgn-new-chapter" type="button" title="Add an empty chapter" aria-label="Add chapter">＋</button><button id="pgn-import-toggle" type="button">Import</button></div>
-      <div class="pgn-library-games"><label class="pgn-search-label" for="pgn-search">Search chapters</label><input id="pgn-search" type="search" placeholder="Find a chapter">
-        <div id="pgn-game-list" tabindex="0" role="region" aria-label="Imported games"><div id="pgn-spacer"></div><div id="pgn-game-window"></div></div>
-      </div>
-      <p id="pgn-status" role="status" aria-live="polite">Add a chapter or import PGN.</p>
-      <details id="pgn-import-errors" hidden><summary>Import details</summary><ul id="pgn-errors"></ul></details>
-      <details id="pgn-import-panel" class="pgn-settings"><summary>Import / manage PGN</summary>
-        <label class="pgn-upload" for="pgn-files">Choose PGN files<input id="pgn-files" type="file" accept=".pgn,application/x-chess-pgn,text/plain" multiple></label>
-        <p class="pgn-help">Select several files at once. Multiple games per file are supported. Files stay in your browser.</p>
-        <label class="pgn-search-label" for="pgn-paste-text">Or paste PGN notation</label><textarea id="pgn-paste-text" rows="4" placeholder="Paste one or more games"></textarea><button type="button" class="btn" id="pgn-paste-import">Import pasted PGN</button><button class="btn g" id="pgn-clear" type="button">Clear library</button>
-      </details>
-    </aside>
-    <section class="pgn-board-panel" aria-labelledby="pgn-game-title">
-      <div class="study-board-title"><h2 id="pgn-game-title">Analysis board</h2><p id="pgn-game-detail">Starting position</p></div><p id="pgn-board-status" role="status" aria-live="polite"></p>
-      <div class="board-frame ca-resizable-board"><div id="bd" aria-label="Chess board" tabindex="0"></div><button type="button" class="ca-board-resize" aria-label="Resize chessboard" title="Drag to resize board"></button><div id="pgn-placeholder" hidden></div></div>
-      <div class="board-drawing-tools" role="group" aria-label="Board drawing tools"><button type="button" data-board-draw-mode aria-pressed="false">Draw: off</button><span class="board-brushes" role="group" aria-label="Drawing colour"><button type="button" data-board-brush="g" aria-label="Green" title="Green" aria-pressed="true"></button><button type="button" data-board-brush="r" aria-label="Red" title="Red" aria-pressed="false"></button><button type="button" data-board-brush="b" aria-label="Blue" title="Blue" aria-pressed="false"></button><button type="button" data-board-brush="y" aria-label="Yellow" title="Yellow" aria-pressed="false"></button></span><button type="button" data-board-clear-marks>Clear marks</button><button type="button" data-board-sound aria-pressed="true">Sound: on</button></div><div class="pgn-board-tools"><div class="pgn-position-tools"><button type="button" id="pgn-open-editor">Board editor / FEN</button><input id="pgn-current-fen" aria-label="Current position FEN" readonly placeholder="Current FEN"><button type="button" id="pgn-copy-fen">Copy FEN</button></div><div class="pgn-toolbar">
-        <button type="button" id="pgn-first" aria-label="First position">|←</button><button type="button" id="pgn-board-prev" aria-label="Previous move" disabled>←</button><button type="button" id="pgn-board-next" aria-label="Next move" disabled>→</button>
-        <button type="button" id="pgn-last" aria-label="Last move">→|</button><button type="button" id="pgn-flip">Flip board</button><button type="button" id="pgn-lichess-analysis">Analyse on Lichess ↗</button><button type="button" id="pgn-focus" aria-pressed="false" disabled>Focus board</button>
-        <label class="pgn-pin-control"><input type="checkbox" id="pgn-sticky" checked> Pin board</label>
-      </div></div>
-      <dialog id="pgn-editor-dialog" class="pgn-editor-dialog" aria-labelledby="pgn-editor-title">
- <div class="pgn-editor-heading"><h2 id="pgn-editor-title">Board editor</h2><button type="button" id="pgn-editor-close" aria-label="Close editor">✕</button></div>
- <div class="pgn-editor-layout"><div><div id="pgn-editor-palette" aria-label="Choose a piece"></div><div class="editor-board-frame"><div id="pgn-editor-board" aria-label="Position editor board"></div><button type="button" class="ca-board-resize" aria-label="Resize position editor board" title="Drag to resize board"></button></div><div class="pgn-editor-actions"><button type="button" id="pgn-editor-start">Starting position</button><button type="button" id="pgn-editor-empty">Clear board</button><button type="button" id="pgn-editor-flip">Flip</button></div></div>
- <div class="pgn-editor-fields"><label for="pgn-editor-turn">Side to move</label><select id="pgn-editor-turn"><option value="w">White</option><option value="b">Black</option></select>
- <fieldset><legend>Castling rights</legend><label><input type="checkbox" value="K" data-editor-castle> White O-O</label><label><input type="checkbox" value="Q" data-editor-castle> White O-O-O</label><label><input type="checkbox" value="k" data-editor-castle> Black O-O</label><label><input type="checkbox" value="q" data-editor-castle> Black O-O-O</label></fieldset>
- <label for="pgn-editor-ep">En passant square</label><input id="pgn-editor-ep" value="-" maxlength="2">
- <div class="pgn-editor-counters"><label>Halfmove clock<input id="pgn-editor-half" type="number" min="0" value="0"></label><label>Fullmove number<input id="pgn-editor-full" type="number" min="1" value="1"></label></div>
- <label for="pgn-editor-fen">Paste or edit FEN</label><textarea id="pgn-editor-fen" rows="3" spellcheck="false"></textarea><div class="pgn-editor-actions"><button type="button" id="pgn-editor-paste">Load FEN into editor</button><button type="button" id="pgn-editor-copy">Copy FEN</button></div>
- <p id="pgn-editor-error" role="status" aria-live="polite"></p><button type="button" id="pgn-editor-use">Open position in analysis</button></div></div>
- </dialog>
- <dialog id="promotion-dialog" class="promotion-dialog ca-board-promotion" aria-label="Choose a promotion piece"><div class="promotion-options"><button type="button" data-promotion="q" aria-label="Promote to Queen">Queen</button><button type="button" data-promotion="n" aria-label="Promote to Knight">Knight</button><button type="button" data-promotion="r" aria-label="Promote to Rook">Rook</button><button type="button" data-promotion="b" aria-label="Promote to Bishop">Bishop</button></div></dialog>
-    </section>
-    <aside class="pgn-play-panel" aria-labelledby="pgn-play-title">
-      <div class="study-analysis-head"><h2 id="pgn-play-title">Analysis</h2><button type="button" id="pgn-settings-toggle" aria-label="Analysis settings" title="Analysis settings">⚙</button></div>
-      <div class="pgn-turn"><div id="st">Ready when you are</div><p id="mt">Import your files and select any game from the left.</p></div>
-      <div class="pgn-panel-heading"><h3>Moves</h3><span id="pgn-progress">No game selected</span></div><div id="pgn-moves" aria-label="PGN main-line moves"></div>
-      <div class="pgn-controls"><button type="button" id="pgn-prev" disabled aria-label="Previous move">← Previous</button><button type="button" id="pgn-next" disabled>Next →</button><button type="button" id="pgn-hint" disabled>Show next move</button><button type="button" id="pgn-reset">Reset game</button></div>
-      <div id="pgn-size-control"><div class="board-options"><label><input type="checkbox" data-board-legal-moves checked> Legal moves</label><button id="pgn-fit" type="button">Fit screen</button></div></div>
-      <details id="pgn-play-settings" class="pgn-settings"><summary>Play settings</summary>
-        <div class="pgn-settings-fields"><div><label for="pgn-mode">Mode</label><select id="pgn-mode"><option value="practice">Play with automatic replies</option><option value="replay">Replay move by move</option><option value="analysis" selected>Free analysis</option></select></div>
-          <div id="pgn-side-field"><label class="pgn-side-label" for="pgn-side">Play as</label><select id="pgn-side"><option value="auto">Side to move at the start</option><option value="w">White</option><option value="b">Black</option></select></div></div>
-        <p class="pgn-help">←/→ replay · Escape clears drawings and exits drawing mode when the board has focus. Local analysis; engine evaluation is not enabled.</p>
-      </details>
-    </aside>
-  </div>
-</div></main>
-<footer class="pgn-footer"><small>© 2026 <a href="index.html">Chess AnyTime</a></small><a href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join WhatsApp ↗</a></footer>
-<script src="js/main.js"></script><script src="js/navigation.js"></script><script src="js/header.js"></script>
-<script src="js/board-sound.js?v=4"></script><script src="js/puzzles.js?v=15"></script><script src="js/chessboard-v5.js?v=14"></script><script src="js/pgn-study.js?v=16"></script><script src="js/pgn-editor.js?v=8.1"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Chess AnyTime</title>
+  <script>location.replace("index.html");</script>
+  <meta http-equiv="refresh" content="0;url=index.html">
+</head>
+<body><a href="index.html">Return to Chess AnyTime</a></body>
+</html>
