@@ -280,7 +280,7 @@ function setUpPuzzleReview(moves){
   const m=position.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
   if(!m)return;
   const ply=frames.length;
-  frames.push({fen:position.fen(),last:[m.from,m.to]});
+  frames.push({fen:position.fen(),last:[m.from,m.to],move:m});
   const button=document.createElement('button');
   button.type='button';button.textContent=m.san;button.setAttribute('aria-label','Review '+m.san);
   button.onclick=()=>reviewPly(ply);list.append(button);
@@ -293,6 +293,10 @@ function setUpPuzzleReview(moves){
 function reviewPly(ply){
  if(!done||!puzzleReview||!puzzleReview.frames[ply])return;
  const review=puzzleReview,frame=review.frames[ply];
+ if(ply!==review.ply){
+  const crossedPly=ply<review.ply?ply+1:ply;
+  window.boardSound?.(review.frames[crossedPly].move);
+ }
  review.ply=ply;g=new Chess(frame.fen);last=frame.last;
  puzzleMoveFeedback=ply===review.moves.length?review.feedback:null;
  Array.from(document.getElementById('review-moves').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===ply)));
@@ -325,6 +329,9 @@ function navigateReplay(action){
   }
   frame={ply:target,position,last:previous};
  }
+ const crossedPly=target<ply?target+1:target;
+ const move=g.history({verbose:true})[crossedPly-1];
+ if(move)window.boardSound?.(move);
  liveReviewFrame=frame;
  sel=null;
  draw();
