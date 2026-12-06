@@ -263,3 +263,6 @@ body main#pgn.pg .pgn-heading h1 {
   font-size: var(--item-title);
   line-height: 1.2;
 }
+
+/* Temporarily retire the PGN workspace and its entry points. */
+a:is([data-p="pgn"], [href$="pgn.html"], [href*="pgn.html?"], [href*="pgn.html#"]) { display: none !important; }
