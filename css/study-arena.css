@@ -42,7 +42,7 @@ main.study-shell{--study-ink:#18263b;--study-muted:#657184;--study-line:#deded8;
 .study-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,265px));gap:18px;align-items:stretch}
 .study-book{background:white;border:1px solid var(--study-line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column;box-shadow:0 3px 12px #1c2a3606;transition:border-color .15s,box-shadow .15s}
 .study-book:hover{border-color:#bfb3a2;box-shadow:0 8px 25px #1c2a3610}
-.study-cover{position:relative;aspect-ratio:2/3;max-height:325px;display:grid;place-items:center;background:linear-gradient(145deg,#263e5c,#101b30);color:#edce8c;text-align:center;padding:15px;font:700 1.5rem/1.2 Georgia,serif;overflow:hidden;overflow-wrap:anywhere}
+.study-cover{position:relative;aspect-ratio:16/9;box-sizing:border-box;display:grid;place-items:center;background:linear-gradient(145deg,#263e5c,#101b30);color:#edce8c;text-align:center;padding:12px;font:700 clamp(.95rem,1.5vw,1.35rem)/1.2 Georgia,serif;overflow:hidden;overflow-wrap:anywhere}
 .study-cover:has(img){padding:0}
 .study-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .study-book-body{display:flex;flex-direction:column;align-items:stretch;gap:9px;flex:1;padding:15px}

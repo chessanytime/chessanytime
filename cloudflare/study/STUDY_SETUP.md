@@ -58,7 +58,8 @@ node tools/prepare_study.cjs mybook.pgn cover.webp my-book "My Chess Book" draft
 node tools/prepare_study.cjs fork.pgn fork.jpg forks "Knight Forks" restricted student1 student2
 ```
 
-Use a portrait cover (2:3). The tool produces the following local files (the
+Use a landscape cover (16:9), ideally 1280 × 720 pixels. Existing covers are
+center-cropped to the landscape thumbnail without changing the stored image. The tool produces the following local files (the
 folder is gitignored):
 ```
 study-upload/

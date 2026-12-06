@@ -177,3 +177,11 @@ test('cover and book title share the original open-study action and native keybo
  assert.match(js,/show\('study-part-completion',!finished&&partComplete\(\)\)/);
  assert.match(js,/show\('study-completion',finished\)/);
 });
+
+test('bookshelf thumbnails use landscape 16:9 while preserving clickable covers',()=>{
+ const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
+ assert.match(css,/\.study-cover\{[^}]*aspect-ratio:16\/9/);
+ assert.match(css,/\.study-cover img\{[^}]*object-fit:cover/);
+ assert.match(html,/css\/study-arena\.css\?v=8/);
+ assert.match(js,/cover.onclick=\(\)=>openStudy\(book\)/);
+});
