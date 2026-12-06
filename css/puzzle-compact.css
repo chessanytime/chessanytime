@@ -44,7 +44,7 @@ body #puzzles.is-practice .puzzle-status{border-top:0;padding:0}
 #puzzles .side :is(#bh,#practice-giveup){min-height:52px;font-size:1rem;min-width:0;padding:12px 8px;white-space:normal;line-height:1.3}
 #puzzles :is(.side,.ca-puzzle-account) :is(#practice-next,#ca-apply-filter){display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;font-size:1.05rem;font-weight:700;padding:13px 12px;box-sizing:border-box}
 #puzzles .ca-puzzle-account #ca-apply-filter{margin-top:5px}
-#puzzles .side #practice-source{min-height:42px;box-sizing:border-box}
+#puzzles .side :is(#practice-source,#practice-game){min-height:42px;box-sizing:border-box}
 
 /* Balanced workspace: use matching panel surfaces and move progress metrics beside XP. */
 #puzzles .ca-puzzle-account{
@@ -191,7 +191,7 @@ body #puzzles .side :is(#bh,#practice-giveup,#practice-retry){
 body #puzzles .side :is(#bh,#practice-giveup,#practice-retry):not(:disabled):hover{background:var(--pw-hover);color:var(--pw-ink)!important}
 body #puzzles .side :is(#bh,#practice-giveup,#practice-retry):disabled{opacity:.48}
 body #puzzles .side #practice-next{background:var(--pw-success);color:#fff!important;border-color:var(--pw-success);font-size:1.08rem;min-height:54px}
-body #puzzles .side #practice-source{color:var(--pw-accent);border-color:var(--pw-line);font-size:.93rem;border-radius:8px!important;margin:12px 0 4px}
+body #puzzles .side :is(#practice-source,#practice-game){color:var(--pw-accent);border-color:var(--pw-line);font-size:.93rem;border-radius:8px!important;margin:12px 0 4px}
 body #puzzles .ca-puzzle-account #practice-panel{background:none;border:0;border-radius:0;padding:0;margin:0}
 body #puzzles .ca-puzzle-account .ca-training-filter{padding:18px 0 0;margin:0;border-color:var(--pw-line);gap:12px}
 #puzzles .ca-puzzle-account .ca-training-grid label{color:var(--pw-muted);font:600 .9rem/1.4 Figtree,Roboto,sans-serif}
