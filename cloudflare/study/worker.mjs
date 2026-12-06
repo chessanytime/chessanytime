@@ -60,15 +60,29 @@ async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'auth-2'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
-  const r=await fetch('https://lichess.org/api/account',{headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error'});
-  if(!r.ok)return error(r.status===401?'Lichess session expired.':'Unable to verify Lichess session.',r.status===401?401:503);
-  const account=await r.json(),user=String(account.id||'').toLowerCase();
+  // Manual mode is supported on older Worker compatibility dates too.
+  // Never follow redirects carrying the user's Lichess bearer token.
+  let r;
+  try{
+   r=await fetch('https://lichess.org/api/account',{headers:{Authorization:'Bearer '+token,Accept:'application/json','User-Agent':'ChessAnyTime/1.0 (+https://chessanytime.in)'},redirect:'manual'});
+  }catch(e){
+   console.error('Study auth: upstream fetch failed',e?.name);
+   return error('Study login: could not reach Lichess. Please try again.',503);
+  }
+  if(r.status>=300&&r.status<400)return error('Study login: unexpected Lichess redirect. Please try again.',503);
+  if(r.status===401)return error('Lichess session expired. Please log in again.',401);
+  if(r.status===429)return error('Lichess is rate limiting requests. Wait a minute and try again.',429);
+  if(!r.ok)return error('Study login: Lichess returned HTTP '+r.status+'. Please try again.',503);
+  let account;
+  try{account=await r.json();}catch{return error('Study login: invalid response from Lichess.',503);}
+  const user=String(account?.id||'').toLowerCase();
   if(!/^[a-z0-9_-]{1,40}$/.test(user))return error('Invalid Lichess account.',401);
-  return json({session:await session(user,env),username:account.username||user});
+  try{return json({session:await session(user,env),username:account.username||user});}
+  catch(e){console.error('Study auth: session signing failed',e?.name);return error('Study login: session signing failed. Contact Chess AnyTime.',503);}
  }
  const user=await identity(req,env);
  const studies=await catalog(env);

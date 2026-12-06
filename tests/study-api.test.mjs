@@ -54,3 +54,26 @@ test('production browser origins and authenticated CORS preflight',async()=>{
  }
  assert.equal((await call('health')).status,200);
 });
+
+test('Lichess authentication uses manual redirects and fails closed',async()=>{
+ const env={DB:{},STUDIES:{},STUDY_SESSION_SECRET:'x'.repeat(64)};
+ const original=globalThis.fetch;
+ const call=()=>worker.fetch(new Request('https://chessanytime-study.sos-shubham.workers.dev/study-api/session',{method:'POST',headers:{Origin:'https://chessanytime.in'},body:JSON.stringify({token:'test-token'})}),env);
+ try{
+  let count=0;
+  globalThis.fetch=async(url,options)=>{
+   count++;assert.equal(url,'https://lichess.org/api/account');assert.equal(options.redirect,'manual');
+   assert.equal(options.headers.Authorization,'Bearer test-token');
+   return new Response(null,{status:302,headers:{Location:'https://example.com'}});
+  };
+  const redirect=await call();assert.equal(redirect.status,503);assert.match((await redirect.json()).error,/unexpected Lichess redirect/);assert.equal(count,1);
+  globalThis.fetch=async()=>new Response('Invalid token',{status:401});
+  assert.equal((await call()).status,401);
+  globalThis.fetch=async()=>new Response('Slow down',{status:429});
+  assert.equal((await call()).status,429);
+  globalThis.fetch=async()=>new Response('not JSON');
+  assert.match((await (await call()).json()).error,/invalid response/);
+  globalThis.fetch=async()=>new Response(JSON.stringify({id:'shubham-singh',username:'Shubham-Singh'}));
+  const ok=await call();assert.equal(ok.status,200);assert.ok((await ok.json()).session);
+ }finally{globalThis.fetch=original;}
+});
