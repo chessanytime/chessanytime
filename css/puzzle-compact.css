@@ -367,3 +367,11 @@ body #puzzles .side #puzzle-solution strong{background:var(--pw-accent);color:va
 body #puzzles .side #mt:empty{display:none}
 body #puzzles .side .ca-turn-line{min-height:48px}
 body #puzzles .side :is(#practice-source,#practice-game){min-height:32px;padding:4px 7px;border:0;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+
+#puzzles #bd .sq .move-verdict{
+ position:absolute;z-index:8;inset:3% 3% auto auto;width:36%;aspect-ratio:1;
+ display:grid;place-items:center;border-radius:50%;pointer-events:none;
+ color:white;background:#198c38;box-shadow:0 1px 3px #0006;
+ font:900 clamp(12px,2.4vmin,28px)/1 system-ui,sans-serif;
+}
+#puzzles #bd .sq .move-verdict[data-correct="false"]{background:#ce4146}
