@@ -320,7 +320,8 @@ body #puzzles .side #practice-next{width:100%;min-height:52px}
  body #puzzles .side :is(#bh,#practice-giveup){min-height:44px;font-size:.93rem!important}
  body #puzzles .board-drawing-tools{grid-column:1;grid-row:3;margin:8px 0;padding:0 8px;gap:5px;min-height:0}
  body #puzzles .board-drawing-tools button:not([data-board-brush]){min-height:32px;padding:6px;font-size:.73rem}
- body #puzzles .board-drawing-tools [data-board-brush]{width:22px;height:22px}
+ body #puzzles .board-brushes{flex:none}
+ body #puzzles .board-drawing-tools [data-board-brush]{box-sizing:border-box;flex:none;width:28px;height:28px;min-height:28px}
  body #puzzles .ca-puzzle-account #practice-panel{
   margin:0!important;padding:14px 0!important;
   background:var(--pw-surface);border:1px solid var(--pw-line)!important;border-radius:10px;
