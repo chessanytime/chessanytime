@@ -22,3 +22,37 @@ test('bookshelf filters include all qualifying cycles rather than just latest cy
  assert.equal(c.matches({assigned:false,cycles:[]},'assigned'),false);
  assert.equal(c.matches({cycles:[]},'progress'),false);
 });
+
+test('sequential navigation wraps to deferred puzzles, ignoring saved and pending results',()=>{
+ const start=js.indexOf('function nextUnattempted('),end=js.indexOf('function nextTarget()',start);
+ const c=vm.createContext({});vm.runInContext(js.slice(start,end),c);
+ const saved=new Map([[1,{}],[3,{}],[5,{}]]),pending=new Map([[4,{}]]);
+ assert.equal(c.nextUnattempted(3,5,saved,pending),2);
+ assert.equal(c.nextUnattempted(1,5,saved,pending),2);
+ assert.equal(c.nextUnattempted(2,5,saved,pending),null);
+ assert.equal(c.nextUnattempted(1,1,new Map()),null);
+ assert.equal(c.nextUnattempted(4,6,new Map([[5,{}]])),6);
+});
+test('solver has skip and completion-only actions, not a navigator or cycle manager',()=>{
+ for(const id of ['study-number','study-grid','study-jump','study-cycles','study-reset','study-prev'])assert.ok(!html.includes('id="'+id+'"'),id);
+ assert.match(html,/id="study-skip"/);
+ assert.match(html,/id="study-completion" hidden/);
+ assert.match(js,/show\('study-completion',finished\)/);
+ assert.match(js,/if\(!complete\(\)\)return;run\(/);
+});
+test('result saves remain tied to their original puzzle even when player advances',async()=>{
+ const start=js.indexOf('async function saveResults()'),end=js.indexOf("byId('study-save').onclick",start);
+ const calls=[],resolvers=[];
+ const c=vm.createContext({pendingResults:new Map([[1,{status:'correct',seconds:3}]]),saving:null,saveFailed:false,lichessToken:'owner',cycle:{id:'c',total:3},number:2,done:false,
+  api:(path,method,payload)=>new Promise(resolve=>{calls.push([path,payload]);resolvers.push(resolve)}),
+  route:p=>p,applyState:()=>{},persistQueue:()=>{},updateProgress:()=>{},controls:()=>{},text:()=>{},status:()=>{}});
+ vm.runInContext(js.slice(start,end),c);
+ const work=c.saveResults();
+ assert.equal(calls[0][0],'result/1');
+ c.pendingResults.set(2,{status:'incorrect',seconds:7});c.number=3;
+ resolvers.shift()({});await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls[1][0],'result/2');
+ resolvers.shift()({});await work;
+ assert.equal(c.pendingResults.size,0);
+ assert.equal(c.number,3);
+});
