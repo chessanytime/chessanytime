@@ -76,6 +76,23 @@
   function closeMenus(except = null) {
     menus.forEach(menu => { if (menu !== except) menu.open = false; });
   }
+  menus.forEach(menu => {
+    const region = menu.closest(".puzzles-nav-group") || menu;
+    let closeTimer;
+    const cancelClose = () => clearTimeout(closeTimer);
+    region.addEventListener("pointerenter", event => {
+      if (mobile.matches || event.pointerType !== "mouse") return;
+      cancelClose();
+      closeMenus(menu);
+      menu.open = true;
+    });
+    region.addEventListener("pointerleave", event => {
+      if (mobile.matches || event.pointerType !== "mouse") return;
+      closeTimer = setTimeout(() => {
+        if (!menu.querySelector(".resources-dropdown")?.contains(document.activeElement)) menu.open = false;
+      }, 180);
+    });
+  });
   function closeNavigation() {
     closeMenus();
     header.classList.remove("is-menu-open");
