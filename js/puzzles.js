@@ -28,7 +28,7 @@ function startPuzzle(resume=false){
  boardMarks=[];userBoardMarks=[];activeGesture=null;puzzleWaiting=false;puzzleRetrying=false;clearGhost();flip=g.turn()==='b';cur.side0=g.turn();
  // The supplied FEN already represents the solver's turn. Never animate between unrelated puzzles.
  if(typeof skipMoveAnimation!=='undefined')skipMoveAnimation=true;
- say('Your turn','','Find the best move for '+(g.turn()==='w'?'white':'black')+(cur.practice?'':' · Rating '+cur.rating));
+ showSolverTurn();
  draw();
 }
 async function loadDaily(){
@@ -109,9 +109,8 @@ function finishPuzzle(won){
  puzzleClearPremove();
  if(done)return;
  done=true;puzzleWaiting=false;puzzleRetrying=false;puzzleRevealing=false;sel=null;hintSq=null;boardMarks=[];
- revealPuzzleAnalysis();
  const hint=document.getElementById('bh');if(hint)hint.disabled=true;const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup)dailyGiveup.disabled=true;
- say(won?'Puzzle complete!':'Solution revealed',won?'ok':'no',won?(failed?'Solved after a mistake. Review or continue when ready.':'Well played!'):'Review the solution before continuing.');
+ showPuzzleResult(won);
  draw();
  document.dispatchEvent(new CustomEvent('puzzle-result',{detail:{won:won&&!failed,solved:won,puzzle:cur}}));
 }
@@ -124,10 +123,17 @@ function playSolutionSequence(resume=false,san=[]){
  puzzleRevealSan=[...san];
  document.getElementById('promotion-dialog')?.close();
  for(const id of ['bh','practice-giveup','daily-giveup']){const button=document.getElementById(id);if(button)button.disabled=true;}
- revealPuzzleAnalysis();
- const showSan=()=>{const el=document.getElementById('puzzle-solution');if(el){el.textContent='Remaining solution: '+puzzleRevealSan.join(' ');el.hidden=!puzzleRevealSan.length;}};
+ const showSan=()=>{
+  const line=document.getElementById('puzzle-solution');
+  if(!line)return;
+  const current=document.createElement('strong');
+  current.textContent=puzzleRevealSan.at(-1)||'';
+  const previous=puzzleRevealSan.slice(0,-1).join(' ');
+  line.replaceChildren(previous?previous+' ':'',current);
+  line.hidden=!puzzleRevealSan.length;
+ };
  if(!resume)window.caPuzzleTracking?.event('giveup');
- say('Showing solution…','','Watch the moves one by one.');showSan();draw();puzzleCheckpoint();
+ say('Solution replay','','');showSan();draw();puzzleCheckpoint();
  const step=()=>{
   if(generation!==puzzleGeneration||cur!==puzzle||!g||!puzzleRevealing)return;
   puzzleReplyTimer=null;
@@ -209,7 +215,7 @@ function play(from,to,promotion){
    if(generation!==puzzleGeneration||!cur||!g)return;
    puzzleReplyTimer=null;g.undo();last=previousLast;sel=null;hintSq=null;puzzleRetrying=false;puzzleWaiting=false;
    controls.forEach((el,i)=>el.disabled=priorDisabled[i]);
-   revealPuzzleAnalysis();say('Try again','no','Find a better move.');draw();
+   showSolverTurn('Try another move.');draw();
   },500);
   return;
  }
@@ -226,7 +232,7 @@ function play(from,to,promotion){
   idx++;last=[result.from,result.to];puzzleWaiting=false;
   if(idx>=cur.moves.length){finishPuzzle(true);return}
   const queued=puzzlePremove;puzzleClearPremove();
-  say('Your turn','','Find the next best move');draw();puzzleCheckpoint();
+  showSolverTurn();draw();puzzleCheckpoint();
   if(queued&&queued.generation===puzzleGeneration&&g.moves({square:queued.from,verbose:true}).some(m=>m.to===queued.to&&(m.promotion||undefined)===(queued.promotion||undefined)))play(queued.from,queued.to,queued.promotion);
  },320);
 }
@@ -236,11 +242,22 @@ function showPuzzleHint(){
  const expected=cur.moves[idx];
  if(!expected)return;
  window.caPuzzleTracking?.event('hint');
- sel=null;hintSq=expected.slice(0,2);boardMarks=[];revealPuzzleThemes();
- say('Hint','','Find the best move with the highlighted piece.');draw();puzzleCheckpoint();
+ sel=null;hintSq=expected.slice(0,2);boardMarks=[];
+ showSolverTurn();draw();puzzleCheckpoint();
+}
+function showSolverTurn(message=''){
+ const side=cur.side0==='w'?'White':'Black';
+ say(side+' to play','',hintSq?'Move the highlighted piece.':message);
+}
+function showPuzzleResult(solved){
+ say(solved?'Puzzle solved!':'Solution reviewed',solved?'ok':'','');
+ revealPuzzleThemes();
+ revealPuzzleAnalysis();
 }
 function puzzleCheckpoint(){if(cur?.practice&&!window.pgnStudy)document.dispatchEvent(new CustomEvent('ca-puzzle-checkpoint'));}
 function say(text,className,message){
+ const card=document.querySelector('.puzzle-status');
+ if(card)card.classList.toggle('is-replaying',puzzleRevealing);
  $('#st').textContent=text;$('#st').className=className;$('#mt').textContent=message;
  const icon=document.getElementById('ca-turn-piece');if(icon){const side=cur?.side0||'w';icon.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+side+'K.svg';}
 }
