@@ -361,3 +361,9 @@ body #puzzles .side .ca-retry-actions:has(#practice-retry:not([hidden])){margin:
 @keyframes ca-network-pulse{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#ca-network-status::before{animation:none!important}}
 @media(max-width:820px){#ca-network-status{left:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));padding:6px 9px;font-size:.72rem}}
+
+body #puzzles .side .puzzle-status.is-replaying .ca-puzzle-action-slot{display:none}
+body #puzzles .side #puzzle-solution strong{background:var(--pw-accent);color:var(--pw-surface);border-radius:4px;padding:2px 6px}
+body #puzzles .side #mt:empty{display:none}
+body #puzzles .side .ca-turn-line{min-height:48px}
+body #puzzles .side :is(#practice-source,#practice-game){min-height:32px;padding:4px 7px;border:0;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
