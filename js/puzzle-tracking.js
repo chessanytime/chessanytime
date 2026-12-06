@@ -86,12 +86,12 @@ function start(p,resume=false){
  const body={action:"start",attempt_id:a.id,puzzle_id:p.id,mode:p.daily?"daily":"practice",chunk:p.chunk,fen:p.fen};
  a.requests.push(body);journal(a);enqueue(a,body,()=>{if(current===a)status("Ranked puzzle · 100 XP available");});
 }
-function event(type,uci){
+function event(type,uci,mate=false){
  const a=current;if(!a||a.finished)return;if(type==="giveup")a.finished=true;
- const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:type,uci};
+ const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:type,uci,...(mate?{mate:true}:{})};
  a.requests.push(body);journal(a);enqueue(a,body,r=>acceptResult(a,r,type));
 }
-window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>drain(),profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
+window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>drain(),missed:()=>api({action:"missed"}),profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
 function td(tr,value){const d=document.createElement("td");d.textContent=String(value??"—");tr.append(d);return d}
 function row(parent){const tr=document.createElement("tr");parent.append(tr);return tr}
 function msg(id,t){if(el(id))el(id).textContent=t}

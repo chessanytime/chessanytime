@@ -1,4 +1,31 @@
 (() => {
+  if(new URLSearchParams(location.search).get("mode")==="missed"){
+    let queue=[],index=0;
+    const button=document.getElementById("practice-next");
+    const giveup=document.getElementById("practice-giveup");
+    const status=document.getElementById("puzzles");
+    status.classList.add("is-practice");
+    document.querySelector(".ca-puzzle-account").hidden=true;
+    status.querySelector("h1").textContent="Practise missed puzzles";
+    function advanceReview(){
+      const row=queue[index++];
+      if(!row){location.assign("account.html#puzzles");return;}
+      cur={id:row.puzzle_id,fen:row.fen,moves:row.solution,theme:row.themes.join(" "),rating:row.puzzle_rating,practice:true,unranked:true};
+      startPuzzle();button.hidden=true;giveup.disabled=false;
+    }
+    document.addEventListener("puzzle-result",()=>{button.hidden=false;button.textContent=index===queue.length?"Back to dashboard":"Next missed puzzle →";});
+    button.addEventListener("click",advanceReview);
+    giveup.addEventListener("click",giveUpPuzzle);
+    lichessReady.then(async()=>{
+      if(!me){location.replace("login.html?next="+encodeURIComponent("puzzles.html?mode=missed"));return;}
+      try{
+        queue=(await window.caPuzzleTracking.missed()).rows;
+        if(queue.length)advanceReview();
+        else {say("No missed puzzles","","");button.textContent="Back to dashboard";button.hidden=false;}
+      }catch{say("Could not load missed puzzles","","Refresh to try again.");button.textContent="Back to dashboard";button.hidden=false;}
+    });
+    return;
+  }
   let mode="practice",library=null,queue=[],seen=new Set(),operation=0,nextTimer=null,active=null,loading=false;
   let streak=0, trainingFilter={mode:"adaptive"}, wins=0,losses=0,accountId=null,pendingResult=null,practiceRating=null,recentSolved=new Set();
   const cooldown=30*24*60*60*1000;
@@ -45,7 +72,7 @@
   }
   function readSaved(){try{const s=JSON.parse(sessionStorage.getItem(storageKey(identity()))||"null");return s?.puzzle?.id&&Array.isArray(s.puzzle.moves)&&s.uid===identity()?s:null;}catch{return null;}}
   function clearSaved(){try{sessionStorage.removeItem(storageKey(identity()));}catch{}}
-  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,revealing:puzzleRevealing,revealSan:puzzleRevealSan,hintSq,themeRevealed,flip,fen:done?g.fen():null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
+  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{sessionStorage.setItem(storageKey(accountId),JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintUsed:puzzleHintUsed,reviewMoves:puzzleReview?.moves,revealing:puzzleRevealing,revealSan:puzzleRevealSan,hintSq,themeRevealed,flip,fen:done?(puzzleReview?.frames.at(-1).fen||g.fen()):null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating}));}catch{}}
   document.addEventListener("ca-puzzle-checkpoint",saveState);
   const targetRating=()=>Math.max(100,Math.min(3500,Math.round((practiceRating??1500)+appliedDifficulty)));
   function selectionRange(){const target=targetRating();return signedIn()?[Math.max(0,target-125),Math.min(4000,target+125)]:guestRange()}
@@ -106,10 +133,10 @@
       const count=Math.max(0,Math.min(prepared.moves.length,Number(saved.idx)||0));
       for(let i=0;i<count;i++){const u=prepared.moves[i],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)throw Error("Could not restore the saved puzzle position.");last=[m.from,m.to];idx++;}
       if(!saved.done&&!saved.revealing&&g.turn()!==prepared.side0&&idx<prepared.moves.length){const u=prepared.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m){last=[m.from,m.to];idx++;}}
-      failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||(!saved.revealing&&idx>=prepared.moves.length);
+      puzzleHintUsed=!!(saved.hintUsed??(saved.hintSq||(!saved.done&&saved.themeRevealed)));failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||(!saved.revealing&&idx>=prepared.moves.length);
       if(done&&saved.fen){const terminal=new Chess(saved.fen);g=terminal;}
       if(done&&saved.solution){const node=element("puzzle-solution");node.textContent=saved.solution;node.hidden=false;}
-      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;showPuzzleResult(pendingResult.solved??!(saved.solution||saved.revealSan?.length));}
+      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;setUpPuzzleReview(saved.reviewMoves||prepared.moves.slice(0,count));showPuzzleResult(pendingResult.solved??!(saved.solution||saved.revealSan?.length));}
       else showSolverTurn(failed?"Try another move.":"");
       draw();
     }
