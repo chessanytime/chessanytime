@@ -112,6 +112,13 @@ function createDragGhost(sq,e){
 function caInputPosition(){return typeof puzzleInputPosition==='function'?puzzleInputPosition():g;}
 function caCanInput(){return !done&&(!puzzleWaiting||(typeof puzzleCanPremove==='function'&&puzzleCanPremove()));}
 function caLegalFrom(sq){return caInputPosition()?.moves({square:sq,verbose:true})||[];}
+// Puzzle glyphs from lichess-org/chessground, src/glyph.ts (GPL-3.0-or-later).
+// First annotation in the stack, as used by lila/ui/puzzle/src/autoShape.ts.
+const puzzleVerdictSvg = {
+ correct: '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="ca-verdict-shadow"><feDropShadow dx="4" dy="7" flood-opacity=".5" stdDeviation="5"/></filter></defs><g transform="matrix(.4 0 0 .4 71 -12)"><circle cx="50" cy="50" r="50" fill="#22ac38" filter="url(#ca-verdict-shadow)"/><path fill="#fff" d="M87 32.8q0 2-1.4 3.2L51 70.6 44.6 77q-1.7 1.3-3.4 1.3-1.8 0-3.1-1.3L14.3 53.3Q13 52 13 50q0-2 1.3-3.2l6.4-6.5Q22.4 39 24 39q1.9 0 3.2 1.3l14 14L72.7 23q1.3-1.3 3.2-1.3 1.6 0 3.3 1.3l6.4 6.5q1.3 1.4 1.3 3.4z"/></g></svg>',
+ wrong: '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="ca-verdict-shadow"><feDropShadow dx="4" dy="7" flood-opacity=".5" stdDeviation="5"/></filter></defs><g transform="matrix(.4 0 0 .4 71 -12)"><circle cx="50" cy="50" r="50" fill="#df5353" filter="url(#ca-verdict-shadow)"/><path fill="#fff" d="M79.4 68q0 1.8-1.4 3.2l-6.7 6.7q-1.4 1.4-3.5 1.4-1.9 0-3.3-1.4L50 63.4 35.5 78q-1.4 1.4-3.3 1.4-2 0-3.5-1.4L22 71.2q-1.4-1.4-1.4-3.3 0-1.7 1.4-3.5L36.5 50 22 35.4Q20.6 34 20.6 32q0-1.7 1.4-3.5l6.7-6.5q1.2-1.4 3.5-1.4 2 0 3.3 1.4L50 36.6 64.5 22q1.2-1.4 3.3-1.4 2.3 0 3.5 1.4l6.7 6.5q1.4 1.8 1.4 3.5 0 2-1.4 3.3L63.5 49.9 78 64.4q1.4 1.8 1.4 3.5z"/></g></svg>'
+};
+
 function draw(){
  const bd=puzzleBoard;
  if(!g){bd.replaceChildren();previousBoard=null;boardOrientation=null;return}
@@ -144,8 +151,11 @@ function draw(){
     badge.setAttribute('aria-hidden','true');
     d.appendChild(badge);
    }
-   badge.dataset.correct=String(feedback.correct);
-   badge.textContent=feedback.correct?'✓':'×';
+   const verdict=feedback.correct?'correct':'wrong';
+   if(badge.dataset.verdict!==verdict){
+    badge.innerHTML=puzzleVerdictSvg[verdict];
+    badge.dataset.verdict=verdict;
+   }
    d.setAttribute('aria-label',d.getAttribute('aria-label')+(feedback.correct?', correct move':', wrong move'));
   }else if(badge)badge.remove();
   if(last?.includes(sq))d.classList.add('last');
