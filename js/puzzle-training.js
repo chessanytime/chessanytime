@@ -107,11 +107,10 @@
       for(let i=0;i<count;i++){const u=prepared.moves[i],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)throw Error("Could not restore the saved puzzle position.");last=[m.from,m.to];idx++;}
       if(!saved.done&&!saved.revealing&&g.turn()!==prepared.side0&&idx<prepared.moves.length){const u=prepared.moves[idx],m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m){last=[m.from,m.to];idx++;}}
       failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||(!saved.revealing&&idx>=prepared.moves.length);
-      if(saved.themeRevealed)revealPuzzleThemes();
       if(done&&saved.fen){const terminal=new Chess(saved.fen);g=terminal;}
-      if(saved.solution){const node=element("puzzle-solution");node.textContent=saved.solution;node.hidden=false;}
-      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;revealPuzzleAnalysis();say(failed?"Review puzzle":"Puzzle complete!",failed?"no":"ok","Review or continue when ready.");}
-      else {if(failed)revealPuzzleAnalysis();say(hintSq?"Hint":failed?"Try again":"Your turn",failed?"no":"","Continue your saved puzzle.");}
+      if(done&&saved.solution){const node=element("puzzle-solution");node.textContent=saved.solution;node.hidden=false;}
+      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;showPuzzleResult(pendingResult.solved??!(saved.solution||saved.revealSan?.length));}
+      else showSolverTurn(failed?"Try another move.":"");
       draw();
     }
     updateLevel();
@@ -205,7 +204,7 @@
   document.addEventListener("puzzle-result",event=>{
     if(mode!=="practice"||event.detail.puzzle!==active||pendingResult)return;
     const won=event.detail.won;
-    pendingResult={won};
+    pendingResult={won,solved:event.detail.solved};
     if(won){wins++;streak++;rememberCorrect(active.id);}else{losses++;streak=0;}
     if(!active.unranked&&!window.caPuzzleTracking?.ranked())recordRating(won,active.rating);updateLevel();updateScore();
     element("practice-giveup").disabled=true;
