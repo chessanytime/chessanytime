@@ -153,7 +153,7 @@ function draw(){
    }
   }
   if(!sameSquare){
-   if(v%8===0){const c=document.createElement('i');c.className='co r';c.textContent=8-r;d.appendChild(c)}
+   if(v%8===(bd.closest('#puzzles') ? 7 : 0)){const c=document.createElement('i');c.className='co r';c.textContent=8-r;d.appendChild(c)}
    if(v>55){const c=document.createElement('i');c.className='co f';c.textContent='abcdefgh'[f];d.appendChild(c)}
   }
  }
