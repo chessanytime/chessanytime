@@ -10,6 +10,18 @@
 <link rel="icon" type="image/svg+xml" href="header-logo-favicon.svg"><link rel="apple-touch-icon" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238"><link rel="stylesheet" href="css/site-layout.css">
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
+<style>
+#programs .curriculum-study-photo {
+  display: block;
+  width: min(100%, 36rem);
+  height: auto;
+  justify-self: center;
+  border-radius: 14px;
+}
+@media (max-width: 760px) {
+  #programs .cp-hero-inner { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
 </head>
 <body id="top" data-page="programs">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -45,27 +57,11 @@
           <a class="cp-btn cp-btn-primary" href="demo.html">Book a demo class <span aria-hidden="true">↗</span></a>
           <a class="cp-hero-link" href="curriculum.html#cp-levels">Explore the programmes <span aria-hidden="true">↓</span></a>
         </div>
-        <div class="cp-hero-facts">
-          <div><b>24</b><span>classes per package</span></div>
-          <i aria-hidden="true"></i>
-          <div><b>4</b><span>learning levels</span></div>
-          <i aria-hidden="true"></i>
-          <div><b>4 months</b><span>maximum package validity</span></div>
-        </div>
       </div>
-      <div class="cp-hero-art" aria-hidden="true">
-        <div class="cp-art-glow"></div>
-        <div class="cp-board">
-          <span>♜</span><span></span><span>♞</span><span></span><span>♝</span><span></span>
-          <span></span><span>♟</span><span></span><span>♛</span><span></span><span>♟</span>
-          <span>♟</span><span></span><span>♙</span><span></span><span>♙</span><span></span>
-          <span></span><span>♙</span><span></span><span>♘</span><span></span><span>♙</span>
-          <span>♖</span><span></span><span>♘</span><span></span><span>♗</span><span></span>
-          <span></span><span>♙</span><span></span><span>♕</span><span></span><span>♙</span>
-        </div>
-        <div class="cp-art-note"><span class="cp-note-icon">✦</span><span><b>One step at a time</b><small>Learn · Practise · Progress</small></span></div>
-        <div class="cp-art-number">01 <span>/ 04</span></div>
-      </div>
+      <img class="curriculum-study-photo" src="images/academy/group-analysis.webp"
+        srcset="images/academy/group-analysis-400.webp 400w, images/academy/group-analysis.webp 800w"
+        sizes="(max-width: 760px) 90vw, 42vw" width="800" height="600"
+        fetchpriority="high" alt="Chess AnyTime players studying a position together">
     </div>
   </div>
 
