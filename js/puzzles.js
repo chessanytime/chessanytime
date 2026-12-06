@@ -57,7 +57,7 @@ async function loadDaily(){
   }
   if(request.signal.aborted||generation!==puzzleGeneration)return;
   dailyRequest=null;
-  cur={fen,moves:p.solution,rating:p.rating||'Daily',theme:(p.themes||[]).join(' ')||'Daily challenge',daily:true,id:p.id};
+  cur={fen,moves:p.solution,rating:p.rating||'Daily',theme:(p.themes||[]).join(' ')||'Daily challenge',daily:true,id:p.id,gameId:data.game.id,gamePly:p.initialPly+1};
   startPuzzle();
   if(info)info.textContent='Today’s puzzle · Rating '+cur.rating;
  }catch(error){
@@ -72,19 +72,38 @@ async function loadDaily(){
 }
 function resetPuzzleFeedback(){
  const themes=document.getElementById('puzzle-themes'),source=document.getElementById('practice-source'),solution=document.getElementById('puzzle-solution'),hint=document.getElementById('bh');
- if(themes){themes.hidden=true;themes.textContent=''}if(source){source.hidden=true;source.removeAttribute('href')}if(solution){solution.hidden=true;solution.textContent=''}if(hint)hint.disabled=false;const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup){dailyGiveup.hidden=true;dailyGiveup.disabled=false;}
+ if(themes){themes.hidden=true;themes.textContent=''}for(const link of [source,document.getElementById('practice-game')]){if(link){link.hidden=true;link.removeAttribute('href')}}if(solution){solution.hidden=true;solution.textContent=''}if(hint)hint.disabled=false;const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup){dailyGiveup.hidden=true;dailyGiveup.disabled=false;}
 }
 function revealPuzzleThemes(){
  themeRevealed=true;const el=document.getElementById('puzzle-themes');if(!el||!cur)return;
  const themes=String(cur.theme||'').split(/[\s,]+/).filter(Boolean).map(x=>x.replace(/([a-z])([A-Z])/g,'$1 $2'));
  el.textContent=themes.length?'Themes: '+themes.join(' · '):'Themes unavailable';el.hidden=false;
 }
-function revealPuzzleAnalysis(){
- const a=document.getElementById('practice-source');if(!a||!cur||!g)return;
- // Library and daily puzzles retain their original Lichess puzzle ID.
- const id=String(cur.id||'');
- a.href=/^[A-Za-z0-9]{5}$/.test(id)?'https://lichess.org/training/'+encodeURIComponent(id):'https://lichess.org/analysis/standard/'+cur.fen.replace(/ /g,'_')+'?color='+(cur.side0==='w'?'white':'black');
- a.hidden=false;
+const puzzleGameLookups=new WeakSet();
+async function revealPuzzleAnalysis(){
+ const solve=document.getElementById('practice-source');
+ if(!cur||!g||!solve||!/^[A-Za-z0-9]{5}$/.test(cur.id||''))return;
+ const puzzle=cur;
+ solve.href='https://lichess.org/training/'+puzzle.id;
+ solve.hidden=false;
+ const game=document.getElementById('practice-game');
+ if(!game)return;
+ if(!puzzle.gameId){
+  if(puzzleGameLookups.has(puzzle))return;
+  puzzleGameLookups.add(puzzle);
+  try{
+   const response=await fetch('https://lichess.org/api/puzzle/'+puzzle.id,{signal:AbortSignal.timeout(8000)});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(data.puzzle?.id!==puzzle.id)return;
+   puzzle.gameId=data.game?.id;
+   if(Number.isInteger(data.puzzle.initialPly))puzzle.gamePly=data.puzzle.initialPly+1;
+  }catch{return}
+  finally{puzzleGameLookups.delete(puzzle)}
+ }
+ if(cur!==puzzle||solve.hidden||!/^[A-Za-z0-9]{8}$/.test(puzzle.gameId||''))return;
+ game.href='https://lichess.org/'+puzzle.gameId+(puzzle.side0==='b'?'/black':'')+(Number.isInteger(puzzle.gamePly)?'#'+puzzle.gamePly:'');
+ game.hidden=false;
 }
 function finishPuzzle(won){
  puzzleClearPremove();
