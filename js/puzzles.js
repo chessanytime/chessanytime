@@ -1,6 +1,7 @@
 let g,cur,idx=0,sel,last,flip=false,done=false,failed=false,hintSq,themeRevealed=false;
 let boardMarks=[],userBoardMarks=[],activeGesture=null,puzzleWaiting=false,puzzleReplyTimer=null,puzzleGeneration=0,dailyRequest=null;
 let puzzlePremove=null,puzzleRetrying=false,puzzleRevealing=false,puzzleRevealSan=[];
+let puzzleMoveFeedback=null;
 const PUZZLE_REVEAL_DELAY=650;
 function puzzleCanPremove(){return !!g&&!!cur?.practice&&!done&&puzzleWaiting&&!puzzleRetrying&&!puzzleRevealing&&!window.pgnStudy;}
 function puzzleInputPosition(){if(!puzzleCanPremove())return g;const next=new Chess(g.fen()),u=cur.moves[idx];if(!u||!next.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))return null;return next;}
@@ -71,6 +72,7 @@ async function loadDaily(){
  }
 }
 function resetPuzzleFeedback(){
+ puzzleMoveFeedback=null;
  const themes=document.getElementById('puzzle-themes'),source=document.getElementById('practice-source'),solution=document.getElementById('puzzle-solution'),hint=document.getElementById('bh');
  if(themes){themes.hidden=true;themes.textContent=''}for(const link of [source,document.getElementById('practice-game')]){if(link){link.hidden=true;link.removeAttribute('href')}}if(solution){solution.hidden=true;solution.textContent=''}if(hint)hint.disabled=false;const dailyGiveup=document.getElementById('daily-giveup');if(dailyGiveup){dailyGiveup.hidden=true;dailyGiveup.disabled=false;}
 }
@@ -120,6 +122,7 @@ function playSolutionSequence(resume=false,san=[]){
  clearTimeout(puzzleReplyTimer);puzzleReplyTimer=null;
  const generation=++puzzleGeneration,puzzle=cur;
  puzzleWaiting=true;puzzleRevealing=true;failed=true;sel=null;hintSq=null;boardMarks=[];
+ puzzleMoveFeedback=null;
  puzzleRevealSan=[...san];
  document.getElementById('promotion-dialog')?.close();
  for(const id of ['bh','practice-giveup','daily-giveup']){const button=document.getElementById(id);if(button)button.disabled=true;}
@@ -206,6 +209,7 @@ function play(from,to,promotion){
  window.boardSound?.(move);
  window.caPuzzleTracking?.event('move',uci);
  if(uci!==expected&&(!g.in_checkmate()||window.caPuzzleTracking?.ranked())){
+  puzzleMoveFeedback={square:to,correct:false};
   failed=true;puzzleRetrying=true;puzzleWaiting=true;puzzleClearPremove();
   const controls=['bh','practice-giveup','daily-giveup'].map(id=>document.getElementById(id)).filter(Boolean);
   const priorDisabled=controls.map(el=>el.disabled);controls.forEach(el=>el.disabled=true);
@@ -213,12 +217,13 @@ function play(from,to,promotion){
   const generation=puzzleGeneration;
   puzzleReplyTimer=setTimeout(()=>{
    if(generation!==puzzleGeneration||!cur||!g)return;
-   puzzleReplyTimer=null;g.undo();last=previousLast;sel=null;hintSq=null;puzzleRetrying=false;puzzleWaiting=false;
+   puzzleReplyTimer=null;puzzleMoveFeedback=null;g.undo();last=previousLast;sel=null;hintSq=null;puzzleRetrying=false;puzzleWaiting=false;
    controls.forEach((el,i)=>el.disabled=priorDisabled[i]);
    showSolverTurn('Try another move.');draw();
   },500);
   return;
  }
+ puzzleMoveFeedback={square:to,correct:true};
  idx++;
  if(idx>=cur.moves.length||g.in_checkmate()){finishPuzzle(true);return}
  puzzleWaiting=true;
@@ -228,6 +233,7 @@ function play(from,to,promotion){
   if(generation!==puzzleGeneration||!cur)return;
   const reply=cur.moves[idx],result=g.move({from:reply.slice(0,2),to:reply.slice(2,4),promotion:reply[4]});
   if(!result){puzzleClearPremove();done=true;puzzleWaiting=false;say('Invalid puzzle','no','The stored reply is illegal. Please load another puzzle.');draw();return}
+  puzzleMoveFeedback=null;
   window.boardSound?.(result);
   idx++;last=[result.from,result.to];puzzleWaiting=false;
   if(idx>=cur.moves.length){finishPuzzle(true);return}
