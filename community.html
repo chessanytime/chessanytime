@@ -12,6 +12,47 @@
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <link rel="stylesheet" href="css/platform-refresh.css?v=1">
 <link rel="stylesheet" href="css/page-polish.css?v=1">
+<style>
+#community.pg{padding:0;font-family:Figtree,system-ui,sans-serif}
+#community.pg::before{content:none}
+#community .ca-community-chapter{position:relative;isolation:isolate;padding:clamp(48px,7vw,100px) clamp(18px,5vw,68px);background:var(--bg);color:var(--tx);scroll-margin-top:84px;--bg:#faf8f3;--bg2:#fff;--tx:#172536;--mut:#526173;--ln:#dedbd4;--ac:#875d28;--ac2:#875d28}
+#community .ca-community-chapter.dark{--bg:#111a2b;--bg2:#1c283b;--tx:#f7f4ed;--mut:#c4cddd;--ln:#ffffff24;--ac:#e2b977;--ac2:#e2b977}
+#community .ca-community-chapter::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--watermark-rook) right -25px bottom -45px/clamp(200px,31vw,430px) auto no-repeat;opacity:.08}
+#community .ca-community-chapter.dark::before{background-image:var(--watermark-knight);background-position:left -30px bottom -40px;opacity:.11}
+#community .ca-community-wrap{max-width:1240px;margin:auto;min-width:0}
+#community .ca-community-chapter :is(h1,h2,h3){color:var(--tx);font-family:'Bricolage Grotesque',Figtree,sans-serif;letter-spacing:-.035em}
+#community .ca-community-chapter :is(p,figcaption){color:var(--mut)}
+#community .ca-community-chapter .hub-kicker{color:var(--ac)}
+#community .ca-community-chapter a:not(.btn):not(.hub-btn){color:inherit}
+#community .ca-community-chapter .community-intro{background:transparent;border:0;border-radius:0!important;padding:0;overflow:visible;gap:clamp(24px,5vw,76px)}
+#community .community-intro::before{content:none}
+#community .community-intro>div{padding:0}
+#community .community-bookmark{display:none}
+#community .community-intro h1{font-size:clamp(3rem,6vw,5.8rem);line-height:1.02}
+#community .community-hero-photo{padding:0;max-width:none;width:100%}
+#community .ca-community-hero{background:radial-gradient(ellipse at 85% 15%,#293c55,#111a2b 75%)}
+#community .ca-community-chapter .ca-community-nav{margin:0 0 32px}
+#community .hub-community-links{margin:0}
+#community .hub-community-links>a{padding:clamp(22px,3vw,38px);display:flex;flex-direction:column;min-height:210px}
+#community .hub-community-links h3{font-size:clamp(1.45rem,2.5vw,2rem)}
+#community .ca-community-chapter :is(.community-album,.meetup-archive){margin:0;padding:0;border:0;background:transparent;border-radius:0}
+#community .ca-community-chapter :is(.community-album h3,.meetup-archive>h2,.community-event h3,.band h3){font-size:clamp(2.1rem,4.6vw,3.8rem);line-height:1.08;margin:12px 0 20px}
+#community .community-album .album-grid{gap:clamp(12px,2vw,26px);margin-top:28px}
+#community .community-album .album-grid img{max-height:none;aspect-ratio:4/3;object-fit:contain;background:var(--bg2)}
+#community .meetup-entry{padding:clamp(18px,3vw,34px);background:var(--bg2)}
+#community .meetup-photo-grid img{max-height:340px}
+#community .meetup-photo-grid-pair{max-width:none}
+#community .community-event{margin:0;background:transparent;border:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,80px)}
+#community .community-event img{width:100%;max-width:none;max-height:480px;object-fit:contain}
+#community .ca-community-chapter .band{margin:0;background:transparent;box-shadow:none;border:0;padding:0}
+#community .ca-community-chapter .band::after{content:none}
+#community .ca-community-chapter .band .row{flex-wrap:wrap;gap:12px}
+#community .ca-community-chapter .btn{background:#e2b977;color:#172536!important;border-color:#e2b977}
+#community .ca-community-chapter .btn.g{background:transparent;color:var(--tx)!important;border:1px solid var(--ln)}
+@media(min-width:900px){#community .ca-community-hero{min-height:calc(100svh - 84px);display:grid;align-items:center}}
+@media(max-width:680px){#community .community-intro,#community .community-event{grid-template-columns:minmax(0,1fr)}#community .community-intro h1{font-size:clamp(2.8rem,10vw,4.2rem)}#community .ca-community-chapter .hub-community-links{grid-template-columns:1fr}#community .ca-community-chapter .community-hero-photo{max-width:100%}#community .community-album .album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#community .ca-community-chapter .band{align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){#community .community-album .album-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body id="top" data-page="community">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -36,14 +77,16 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg" id="community"><div class="w">
-<div class="community-intro"><span class="community-bookmark" aria-hidden="true">♞</span><div><span class="hub-kicker">A SEAT FOR EVERY PLAYER</span><h1>Chess is better together.</h1><p>Pull up a chair. Find practice partners, discuss games, join our activities and connect with fellow chess lovers, regardless of your rating.</p><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener">Join our WhatsApp community ↗</a></div>
+<main class="pg" id="community"><div class="ca-community-chapter dark ca-community-hero"><div class="ca-community-wrap"><div class="community-intro"><span class="community-bookmark" aria-hidden="true">♞</span><div><span class="hub-kicker">A SEAT FOR EVERY PLAYER</span><h1>Chess is better together.</h1><p>Pull up a chair. Find practice partners, discuss games, join our activities and connect with fellow chess lovers, regardless of your rating.</p><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener">Join our WhatsApp community ↗</a></div>
 <figure class="community-hero-photo"><img src="images/academy/group-analysis.webp" srcset="images/academy/group-analysis-400.webp 400w, images/academy/group-analysis.webp 800w" sizes="(max-width: 650px) calc(100vw - 88px), (max-width: 1000px) calc(50vw - 68px), 510px" width="800" height="600" fetchpriority="high" decoding="async" alt="Community players gathered around a chessboard, playing and studying the position together"><figcaption>Community games · Thinking together</figcaption></figure></div>
-<div class="ca-community-nav" aria-label="Community shortcuts"><a href="#community-meetups">Meetup gallery</a><a href="#meetup-archive-title">Event memories</a><a href="events.html">Upcoming tournaments</a><a href="puzzle-leaderboard.html">Puzzle rankings</a></div><div class="hub-resource-grid hub-community-links"><a href="events.html"><span>♜</span><h3>Play together</h3><p>Explore online events and competition.</p><b>Events →</b></a><a href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer"><span>♞</span><h3>Find chess friends</h3><p>Meet practice partners and join the conversation.</p><b>Open WhatsApp ↗</b></a><a href="blog.html"><span>♝</span><h3>Share ideas</h3><p>Read articles and discover new perspectives.</p><b>Explore articles →</b></a></div><section class="community-album" id="community-meetups"><span class="hub-kicker">COMMUNITY GALLERY</span><h3>Meetups</h3><p class="ca-gallery-intro">Friendly games, conversations and memories. Select any photograph to view it full-size.</p>
+</div></div>
+<div class="ca-community-chapter light"><div class="ca-community-wrap"><div class="ca-community-nav" aria-label="Community shortcuts"><a href="#community-meetups">Meetup gallery</a><a href="#meetup-archive-title">Event memories</a><a href="events.html">Upcoming tournaments</a><a href="puzzle-leaderboard.html">Puzzle rankings</a></div><div class="hub-resource-grid hub-community-links"><a href="events.html"><span>♜</span><h3>Play together</h3><p>Explore online events and competition.</p><b>Events →</b></a><a href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer"><span>♞</span><h3>Find chess friends</h3><p>Meet practice partners and join the conversation.</p><b>Open WhatsApp ↗</b></a><a href="blog.html"><span>♝</span><h3>Share ideas</h3><p>Read articles and discover new perspectives.</p><b>Explore articles →</b></a></div></div></div>
+<div class="ca-community-chapter dark"><div class="ca-community-wrap"><section class="community-album" id="community-meetups"><span class="hub-kicker">COMMUNITY GALLERY</span><h3>Meetups</h3><p class="ca-gallery-intro">Friendly games, conversations and memories. Select any photograph to view it full-size.</p>
 <div class="album-grid"><figure><a class="ca-gallery-photo" href="images/academy/park-game.webp" target="_blank" rel="noopener" aria-label="Open full-size photograph"><img src="images/academy/park-game.webp" width="800" height="600" loading="lazy" decoding="async" alt="Two players playing chess on a tiled bench outdoors" srcset="images/academy/park-game-400.webp 400w, images/academy/park-game.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 33vw"></a><figcaption>Chess in the park</figcaption></figure>
 <figure><a class="ca-gallery-photo" href="images/academy/handshake.webp" target="_blank" rel="noopener" aria-label="Open full-size photograph"><img src="images/academy/handshake.webp" width="800" height="600" loading="lazy" decoding="async" alt="Two players shaking hands across a chessboard" srcset="images/academy/handshake-400.webp 400w, images/academy/handshake.webp 800w" sizes="(max-width: 680px) calc(100vw - 36px), 33vw"></a><figcaption>Across the board</figcaption></figure>
 <figure><a class="ca-gallery-photo" href="images/academy/indoor-game.webp" target="_blank" rel="noopener" aria-label="Open full-size photograph"><img src="images/academy/indoor-game.webp" width="800" height="600" loading="lazy" decoding="async" alt="Two players studying a position beside an orange wall"></a><figcaption>A café game</figcaption></figure></div></section>
-<section class="community-album"><span class="hub-kicker">AT THE BOARD</span><h3>Practice games</h3>
+</div></div>
+<div class="ca-community-chapter light"><div class="ca-community-wrap"><section class="community-album"><span class="hub-kicker">AT THE BOARD</span><h3>Practice games</h3>
 <div class="album-grid"><a class="ca-gallery-photo" href="images/academy/calculation.webp" target="_blank" rel="noopener" aria-label="Open full-size photograph"><img src="images/academy/calculation.webp" width="600" height="800" loading="lazy" decoding="async" alt="Player considering a move with a hand at his chin"></a>
 <a class="ca-gallery-photo" href="images/academy/practice.webp" target="_blank" rel="noopener" aria-label="Open full-size photograph"><img src="images/academy/practice.webp" width="600" height="800" loading="lazy" decoding="async" alt="Smiling player reaching towards a chessboard"></a>
 <a class="ca-gallery-photo" href="images/academy/window-game.webp" target="_blank" rel="noopener" aria-label="Open full-size photograph"><img src="images/academy/window-game.webp" width="600" height="800" loading="lazy" decoding="async" alt="Player seated at the board by a window"></a></div>
@@ -57,7 +100,8 @@
 <figure><a href="images/academy/cafe-endgame.webp" target="_blank" rel="noopener" aria-label="Open the full cafe endgame photo"><img src="images/academy/cafe-endgame.webp" srcset="images/academy/cafe-endgame-400.webp 400w, images/academy/cafe-endgame.webp 750w" sizes="(max-width: 650px) 45vw, 30vw" width="750" height="1000" loading="lazy" decoding="async" class="photo-uncropped" data-local-photo alt="Player studying an endgame with a few pieces remaining"></a><figcaption>Taking time in the endgame</figcaption></figure>
 <figure><a href="images/academy/focused-play.webp" target="_blank" rel="noopener" aria-label="Open the full focused practice photo"><img src="images/academy/focused-play.webp" srcset="images/academy/focused-play-400.webp 400w, images/academy/focused-play.webp 800w" sizes="(max-width: 650px) 45vw, 30vw" width="800" height="600" loading="lazy" decoding="async" class="photo-uncropped" data-local-photo alt="Player concentrating on a chess game with a clock beside the board"></a><figcaption>Focused practice</figcaption></figure>
 </div></details></section>
-<section class="meetup-archive" aria-labelledby="meetup-archive-title">
+</div></div>
+<div class="ca-community-chapter dark"><div class="ca-community-wrap"><section class="meetup-archive" aria-labelledby="meetup-archive-title">
   <h2 id="meetup-archive-title">Community meetup highlights</h2>
   <p class="meetup-intro">Real games, new friends and moments from our past meetups. Photos and original event posters from Chess AnyTime's Instagram.</p>
   <article class="meetup-entry" id="meetup-3" aria-labelledby="meetup-3-title">
@@ -77,9 +121,11 @@
     </div>
   </article>
 </section>
-<section class="community-event"><img src="images/academy/presentation.webp" width="800" height="647" loading="lazy" alt="Trophy presentation"><div><h3>Tournament days</h3><a href="events.html">See tournament photos</a></div></section>
-<div class="band"><div><h3>Join us online</h3><p class="sub" style="margin:0">Join our WhatsApp community for discussions, practice partners, tournament reminders and updates. Follow our other channels for more chess.</p></div><div class="row" style="margin:0"><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener">WhatsApp</a><a class="btn g" href="https://www.youtube.com/@ChessAnyTime" target="_blank" rel="noopener">YouTube</a><a class="btn g" href="https://twitch.tv/chessanytime" target="_blank" rel="noopener">Twitch</a><a class="btn g" href="https://www.instagram.com/ChessAnyTime" target="_blank" rel="noopener">Instagram</a></div></div>
-</div></main>
+</div></div>
+<div class="ca-community-chapter light"><div class="ca-community-wrap"><section class="community-event"><img src="images/academy/presentation.webp" width="800" height="647" loading="lazy" alt="Trophy presentation"><div><h3>Tournament days</h3><a href="events.html">See tournament photos</a></div></section>
+</div></div>
+<div class="ca-community-chapter dark"><div class="ca-community-wrap"><div class="band"><div><h3>Join us online</h3><p class="sub" style="margin:0">Join our WhatsApp community for discussions, practice partners, tournament reminders and updates. Follow our other channels for more chess.</p></div><div class="row" style="margin:0"><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener">WhatsApp</a><a class="btn g" href="https://www.youtube.com/@ChessAnyTime" target="_blank" rel="noopener">YouTube</a><a class="btn g" href="https://twitch.tv/chessanytime" target="_blank" rel="noopener">Twitch</a><a class="btn g" href="https://www.instagram.com/ChessAnyTime" target="_blank" rel="noopener">Instagram</a></div></div>
+</div></div></main>
 <footer class="academy-footer" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
