@@ -6,6 +6,7 @@ function renderMe(){
  const header=document.getElementById('tl');if(!header)return;
  const link=document.createElement('a');link.href=me?'account.html':'login.html';
  const puzzlePage=document.body.dataset.page==='puzzles';
+ if (!me && puzzlePage) link.href = 'login.html?next=puzzles.html%3Fmode%3Dpractice';
  link.textContent=me?(puzzlePage?me.username:'My games'):'Log in';
  link.setAttribute('aria-label',me?me.username+': view your games':'Log in with Lichess');
  header.replaceChildren(link);
