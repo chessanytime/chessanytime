@@ -68,7 +68,8 @@ main#study-arena:not(:has(#study-workspace:not([hidden])))::before{display:none}
 main#study-arena:has(#study-workspace:not([hidden])){max-width:none;width:100%;padding:0;min-height:0}
 body #study-workspace #puzzles{--study-fit-board:max(200px,calc(100svh - 270px))}
 #study-workspace #puzzles .ca-arena-header h1{color:var(--pw-ink)}
-#study-workspace #puzzles .ca-puzzle-account .ca-panel-kicker{overflow-wrap:anywhere}
+body #study-workspace #puzzles .ca-puzzle-panel-heading h2{font:750 clamp(1.45rem,1.8vw,1.8rem)/1.25 Figtree,Roboto,sans-serif!important}
+body #study-workspace #puzzles #study-title{display:block;font:650 clamp(1.12rem,1.3vw,1.35rem)/1.35 Figtree,Roboto,sans-serif;color:var(--pw-muted);margin-top:5px;overflow-wrap:anywhere}
 #study-workspace #puzzles .ca-puzzle-account #study-percent{font:800 clamp(2rem,3vw,2.75rem)/1.15 Figtree,Roboto,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:5px 0 12px}
 #study-workspace #study-progress{height:8px;background:var(--pw-line);margin:0 0 7px}
 #study-workspace #study-progress::-webkit-progress-bar{background:var(--pw-line)}

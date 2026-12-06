@@ -94,3 +94,56 @@ test('progress displays confirmed attempts and remaining positions without count
  assert.equal(fields['study-puzzle-label'],'Puzzle 22 of 33');
  assert.equal(progress.max,33);assert.equal(progress.value,19);
 });
+
+function premoveHarness(tree,fen){
+ const timers=[],messages=[],draws=[];
+ const c=vm.createContext({tree,fen,timers,g:null,cur:null,done:false,puzzleWaiting:false,studyReplyPending:false,puzzlePremove:null,busy:false,saveFailed:false,generation:1,played:[],reviewIndex:0,last:null,sel:null,hintSq:null,boardMarks:[],userBoardMarks:[],wrong:false,puzzleMoveFeedback:null,timer:null,window:{},
+  setTimeout:fn=>timers.push(fn),stopClock:()=>{},startClock:()=>{},draw:()=>draws.push(c.puzzleCanPremove()),controls:()=>{},text:(...args)=>messages.push(args),status:msg=>messages.push(msg),checkpoint:async()=>{},finish:()=>{c.done=true;c.puzzleWaiting=false;c.studyReplyPending=false;c.puzzleClearPremove()}});
+ vm.runInContext(fs.readFileSync(new URL('../js/vendor/chess.min.js',import.meta.url),'utf8'),c);
+ vm.runInContext('g=fen?new Chess(fen):new Chess();cur={side0:g.turn()}',c);
+ vm.runInContext(js.slice(js.indexOf('function puzzleCanPremove()'),js.indexOf("byId('bh').onclick")),c);
+ return {c,timers,draws,messages};
+}
+const line=(...moves)=>moves.reduceRight((children,uci)=>[{uci,moves:children}],[]);
+test('study premoves are projected after the opponent reply and execute through normal solution checking',()=>{
+ const {c,timers,draws}=premoveHarness(line('e2e4','e7e5','g1f3','b8c6','f1b5'));
+ c.play('e2','e4');
+ assert.equal(c.puzzleCanPremove(),true);
+ assert.equal(draws.at(-1),true);
+ assert.equal(c.g.turn(),'b');
+ assert.equal(c.puzzleInputPosition().turn(),'w');
+ c.play('g1','f3');
+ assert.equal(c.puzzlePremove.from,'g1');
+ assert.equal(c.puzzlePremove.to,'f3');
+ assert.deepEqual([...c.played],['e2e4']);
+ timers.shift()();
+ assert.deepEqual([...c.played],['e2e4','e7e5','g1f3']);
+ assert.equal(c.puzzlePremove,null);
+ c.play('f1','b5');timers.shift()();
+ assert.deepEqual([...c.played],['e2e4','e7e5','g1f3','b8c6','f1b5']);
+ assert.equal(c.done,true);assert.equal(c.wrong,false);
+});
+test('wrong premoves are recorded as mistakes and cannot queue during rollback',()=>{
+ const {c,timers}=premoveHarness(line('e2e4','e7e5','g1f3'));
+ c.play('e2','e4');c.play('d2','d4');timers.shift()();
+ assert.equal(c.wrong,true);assert.equal(c.puzzleCanPremove(),false);
+ c.play('g1','f3');assert.equal(c.puzzlePremove,null);
+ timers.shift()();assert.equal(c.g.get('d2').type,'p');
+ c.play('g1','f3');assert.equal(c.done,true);
+});
+test('premoves may be cancelled and stale timers cannot move a new puzzle',()=>{
+ const {c,timers}=premoveHarness(line('e2e4','e7e5','g1f3'));
+ c.play('e2','e4');c.play('g1','f3');c.puzzleClearPremove();timers.shift()();
+ assert.deepEqual([...c.played],['e2e4','e7e5']);
+ const other=premoveHarness(line('e2e4','e7e5','g1f3'));
+ other.c.play('e2','e4');other.c.play('g1','f3');other.c.generation++;other.timers.shift()();
+ assert.deepEqual([...other.c.played],['e2e4']);
+});
+test('premoves cannot be queued when the opponent reply ends a puzzle or during solution replay',()=>{
+ const {c,timers}=premoveHarness(line('e2e4','e7e5'));
+ c.play('e2','e4');assert.equal(c.puzzleCanPremove(),false);
+ timers.shift()();assert.equal(c.done,true);
+ const other=premoveHarness(line('e2e4','e7e5','g1f3'));
+ other.c.play('e2','e4');other.c.studyReplyPending=false;
+ assert.equal(other.c.puzzleCanPremove(),false);
+});
