@@ -237,20 +237,21 @@ test('promotion picker matches the board file, order and piece colour on both or
  c.generation++;buttons[0].onclick();assert.equal(plays.length,1);
  assert.match(html,/id="promotion-dialog" class="promotion-dialog ca-board-promotion"/);
 });
-test('Analyze on Lichess uses the displayed FEN, including replay, and no authentication data',()=>{
+test('Analyze on Lichess uses the initial FEN regardless of moves, replay or board flips',()=>{
  const first='8/8/8/8/8/8/4K3/6k1 w - - 0 1',second='8/8/8/8/8/8/5K2/6k1 b - - 1 1';
- const c=vm.createContext({g:{fen:()=>first},liveReviewFrame:null,flip:false});
+ const c=vm.createContext({g:{fen:()=>first},initialFen:first,unavailablePosition:false,liveReviewFrame:null,flip:false});
  vm.runInContext(js.slice(js.indexOf('function studyAnalysisUrl('),js.indexOf('function controls()')),c);
  assert.equal(c.studyAnalysisUrl(),'https://lichess.org/analysis/'+first.replace(/ /g,'_')+'?color=white');
- c.liveReviewFrame={position:{fen:()=>second}};c.flip=true;
- assert.equal(c.studyAnalysisUrl(),'https://lichess.org/analysis/'+second.replace(/ /g,'_')+'?color=black');
+ c.g={fen:()=>second};c.liveReviewFrame={position:{fen:()=>second}};c.flip=true;
+ assert.equal(c.studyAnalysisUrl(),'https://lichess.org/analysis/'+first.replace(/ /g,'_')+'?color=white');
+ c.initialFen=second;assert.equal(c.studyAnalysisUrl(),'https://lichess.org/analysis/'+second.replace(/ /g,'_')+'?color=black');
  c.liveReviewFrame=null;c.g=null;assert.equal(c.studyAnalysisUrl(),null);
  assert.match(html,/id="study-analyze"/);
  assert.match(js,/window\.open\(url,'_blank','noopener,noreferrer'\)/);
 });
 
 test('Analysis only unlocks after a wrong attempt, solution reveal or completion, never a hint alone',()=>{
- const c=vm.createContext({g:{fen:()=> '8/8/8/8/8/8/4K3/6k1 w - - 0 1'},liveReviewFrame:null,flip:false,wrong:false,done:false,assisted:false,unavailablePosition:false});
+ const c=vm.createContext({g:{fen:()=> '8/8/8/8/8/8/4K3/6k1 w - - 0 1'},initialFen:'8/8/8/8/8/8/4K3/6k1 w - - 0 1',liveReviewFrame:null,flip:false,wrong:false,done:false,assisted:false,unavailablePosition:false});
  vm.runInContext(js.slice(js.indexOf('function studyAnalysisUrl('),js.indexOf('function controls()')),c);
  assert.equal(c.studyCanAnalyze(),false);
  c.assisted=true;assert.equal(c.studyCanAnalyze(),false);
