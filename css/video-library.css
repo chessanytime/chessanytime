@@ -1,0 +1,53 @@
+/* Compact, responsive lesson library. All selectors are scoped to the video page. */
+#videos.ca-video-library{padding:0 0 48px;min-width:0;background:#f1eee8;color:#182a43}
+#videos .ca-v-wrap{box-sizing:border-box;width:100%;max-width:1360px;margin-inline:auto;padding-inline:clamp(14px,4vw,48px)}
+#videos .ca-v-hero{background:#132238;color:#f9f5ee;padding:clamp(26px,4vw,52px) 0}
+#videos .ca-v-kicker{display:block;font:700 .72rem/1.3 Figtree,sans-serif;letter-spacing:.14em;color:#e8b97d}
+#videos .ca-v-hero h1{color:#fff;margin:.22em 0 .25em}
+#videos .ca-v-hero p{color:#d8e1eb;margin:0 0 16px!important;max-width:68ch}
+#videos .ca-v-channel{display:inline-flex;align-items:center;background:#eec18b;color:#182a43;border-radius:9px;padding:9px 15px;font-weight:700;font-size:.88rem;text-decoration:none}
+#videos .ca-v-library{padding-block:clamp(24px,4vw,40px)}
+#videos .ca-v-library-header{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:17px}
+#videos .ca-v-library-header h2,#videos .ca-v-more h2{margin:0 0 5px;font:700 clamp(1.45rem,2.5vw,2rem)/1.2 'Bricolage Grotesque',Figtree,sans-serif;color:#182a43}
+#videos .ca-v-library-header p{margin:0;color:#526174;font-size:.92rem}
+#videos .ca-v-count{font-size:.86rem;font-weight:700;white-space:nowrap;color:#536276}
+#videos .ca-v-filters{display:grid;gap:13px;margin:0 0 23px}
+#videos .ca-v-topics{display:flex;flex-wrap:wrap;gap:7px}
+#videos .ca-v-topics button{font:600 .87rem/1.2 Figtree,sans-serif;padding:9px 13px;border:1px solid #cbd1d7;background:#fffdf9;color:#243650;border-radius:8px;cursor:pointer}
+#videos .ca-v-topics button[aria-pressed=true]{background:#172a43;color:#fff;border-color:#172a43}
+#videos .ca-v-search-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:12px;max-width:760px}
+#videos .ca-v-search-row label{display:grid;gap:5px;min-width:0;font:600 .8rem Figtree,sans-serif;color:#526174}
+#videos .ca-v-search-row input,#videos .ca-v-search-row select{min-width:0;width:100%;height:40px;box-sizing:border-box;border:1px solid #c5cdd5;background:#fffdf9;color:#172a43;border-radius:8px;padding:8px 11px;font:500 .93rem Figtree,sans-serif}
+#videos .ca-v-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:clamp(10px,1.7vw,20px);align-items:stretch}
+#videos .ca-v-card{min-width:0;max-width:100%;display:flex;flex-direction:column;overflow:hidden;background:#fffdf9;color:#162940;border:1px solid #ded8ce;border-radius:11px;text-decoration:none;transition:box-shadow .16s,transform .16s}
+#videos .ca-v-card[hidden],#videos .ca-v-empty[hidden]{display:none!important}
+#videos .ca-v-card:hover{box-shadow:0 8px 22px #14223816;transform:translateY(-2px)}
+#videos .ca-v-card:focus-visible,#videos .ca-v-topics button:focus-visible,#videos .ca-v-dialog button:focus-visible{outline:3px solid #b9874f;outline-offset:3px}
+#videos .ca-v-thumb{position:relative;display:block;aspect-ratio:16/9;width:100%;overflow:hidden;flex:none;background:#182a43}
+#videos .ca-v-thumb img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:0!important}
+#videos .ca-v-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:38px;aspect-ratio:1;border-radius:50%;background:#132238d9;color:#fff;font-size:.85rem;padding-left:2px;box-sizing:border-box}
+#videos .ca-v-duration{position:absolute;bottom:7px;right:7px;padding:3px 5px;background:#111827de;color:white;border-radius:4px;font:600 .68rem/1.2 Figtree,sans-serif}
+#videos .ca-v-card-copy{padding:11px 12px 13px;min-width:0}
+#videos .ca-v-topic{display:block;font:700 .69rem/1.25 Figtree,sans-serif;color:#8c643a;text-transform:uppercase;letter-spacing:.055em;margin-bottom:6px}
+#videos .ca-v-title{margin:0 0 5px;font:700 .99rem/1.35 Figtree,sans-serif;color:#162940;overflow-wrap:anywhere}
+#videos .ca-v-source{display:block;font:600 .76rem/1.3 Figtree,sans-serif;color:#5c6e83}
+#videos .ca-v-description{margin:7px 0 0;font:400 .79rem/1.45 Figtree,sans-serif;color:#57667a}
+#videos .ca-v-empty{margin:25px 0;color:#526174}
+#videos .ca-v-empty button{border:0;background:none;color:#172a43;text-decoration:underline;font:700 .9rem Figtree,sans-serif;cursor:pointer}
+#videos .ca-v-more{padding-bottom:15px}
+#videos .ca-v-more-links{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+#videos .ca-v-more-links a{color:#172a43;background:#fffdf9;border:1px solid #ded8ce;border-radius:8px;padding:10px 13px;font-size:.86rem;font-weight:600;text-decoration:none}
+#videos .ca-v-credit{font-size:.76rem;color:#637083;margin:12px 0 0}
+#videos .ca-v-dialog{position:fixed;inset:0;box-sizing:border-box;margin:auto;padding:0;width:min(820px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #34445b;border-radius:13px;background:#132238;color:#f9f5ee;box-shadow:0 20px 80px #0009}
+#videos .ca-v-dialog::backdrop{background:#0b1220d9}
+#videos .ca-v-dialog-top{display:flex;justify-content:space-between;gap:15px;align-items:start;padding:12px 16px}
+#videos .ca-v-dialog-top h2{font:700 clamp(1rem,2.4vw,1.35rem)/1.3 Figtree,sans-serif;color:#fff;margin:4px 0 0}
+#videos .ca-v-dialog-top button{flex:none;width:35px;height:35px;background:#2b3c52;color:#fff;border:0;border-radius:8px;font:400 1.6rem/1 Figtree,sans-serif;cursor:pointer}
+#videos .ca-v-player{aspect-ratio:16/9;width:100%;background:#000;max-height:65dvh}
+#videos .ca-v-player iframe{display:block;width:100%;height:100%;border:0}
+#videos .ca-v-dialog-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px}
+#videos .ca-v-dialog-bottom p{font-size:.88rem;color:#dbe5ef;margin:0;flex:1 1 230px}
+#videos .ca-v-dialog-bottom a{color:#efc28a;font-size:.85rem;font-weight:700}
+@media(max-width:650px){#videos .ca-v-search-row{grid-template-columns:minmax(0,1fr) minmax(0,145px);gap:8px}#videos .ca-v-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#videos .ca-v-card-copy{padding:9px}#videos .ca-v-title{font-size:.91rem}#videos .ca-v-description{display:none}#videos .ca-v-play{width:31px}#videos .ca-v-topics button{padding:8px 10px;font-size:.8rem}}
+@media(max-width:360px){#videos .ca-v-search-row{grid-template-columns:minmax(0,1fr)}#videos .ca-v-card-copy{padding:8px}#videos .ca-v-title{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){#videos .ca-v-card{transition:none}#videos .ca-v-card:hover{transform:none}}

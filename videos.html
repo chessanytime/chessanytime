@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Chess Video Lessons | Chess AnyTime</title>
-<meta name="description" content="Free chess video lessons covering the basics, tactics, checkmates and endgames.">
+<meta name="description" content="Free chess lessons from Chess AnyTime, GM Daniel Naroditsky and ChessKid. Explore tactics, endgames and checkmates.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Figtree:wght@400;500;600&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -10,6 +10,7 @@
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <link rel="stylesheet" href="css/site-footer.css?v=1">
+<link rel="stylesheet" href="css/video-library.css?v=1">
 </head>
 <body id="top" data-page="videos">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -33,32 +34,106 @@
 </div>
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
-<main class="pg academy-video-page" id="videos"><div class="academy-video-page-hero"><div class="academy-video-page-hero-inner"><h1>Chess video lessons</h1><p>Watch free lessons on tactics, checkmates and endgames.</p></div></div><div class="academy-video-section" id="academy-videos">
-    <div class="academy-video-inner">
-      <div class="academy-video-heading">
-        
-        <h2>Choose a topic</h2>
-        
-        <div class="academy-video-topics" role="group" aria-label="Choose a chess video">
-          <button class="academy-video-tab is-active" type="button" data-video="basics" aria-pressed="true"><span>01</span> Chess basics</button>
-          <button class="academy-video-tab" type="button" data-video="tactics" aria-pressed="false"><span>02</span> Tactics</button>
-          <button class="academy-video-tab" type="button" data-video="checkmates" aria-pressed="false"><span>03</span> Checkmates</button>
-          <button class="academy-video-tab" type="button" data-video="endgames" aria-pressed="false"><span>04</span> Endgames</button>
-        </div>
-        <div class="academy-video-info" aria-live="polite">
-          <span id="academy-video-source">FREE LESSON · CHESSKID</span>
-          <h3 id="academy-video-title">How to Play Chess: Chess Rules for Beginners</h3>
-          <p id="academy-video-description">Learn the moves and play your first game.</p>
-          <a id="academy-video-original" href="https://www.youtube.com/watch?v=YdnvlntAQH8" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-        </div>
+<main class="pg ca-video-library" id="videos">
+  <div class="ca-v-hero"><div class="ca-v-wrap">
+    <span class="ca-v-kicker">LEARN AT YOUR OWN PACE</span>
+    <h1>Chess video lessons.</h1>
+    <p>Explore free lessons from Chess AnyTime, GM Daniel Naroditsky and ChessKid. Find your next lesson by topic or instructor.</p>
+    <a class="ca-v-channel" href="https://www.youtube.com/@ChessAnyTime/videos" target="_blank" rel="noopener noreferrer">Our YouTube channel ↗</a>
+  </div></div>
+  <section class="ca-v-library ca-v-wrap" aria-labelledby="video-library-heading">
+    <div class="ca-v-library-header"><div><h2 id="video-library-heading">Explore the library</h2><p>Choose a video to watch without leaving the website.</p></div><span id="ca-v-count" class="ca-v-count" aria-live="polite">17 lessons</span></div>
+    <div class="ca-v-filters">
+      <div class="ca-v-topics" role="group" aria-label="Filter lessons by topic">
+        <button type="button" data-filter-topic="All" aria-pressed="true">All</button>
+        <button type="button" data-filter-topic="Basics" aria-pressed="false">Basics</button>
+        <button type="button" data-filter-topic="Tactics" aria-pressed="false">Tactics</button>
+        <button type="button" data-filter-topic="Checkmates" aria-pressed="false">Checkmates</button>
+        <button type="button" data-filter-topic="Endgames" aria-pressed="false">Endgames</button>
+        <button type="button" data-filter-topic="Game examples" aria-pressed="false">Game examples</button>
       </div>
-      <div class="academy-video-player-wrap">
-        <div class="academy-video-frame">
-          <iframe id="academy-video-player" src="https://www.youtube-nocookie.com/embed/YdnvlntAQH8?rel=0" title="Free chess lesson: How to Play Chess by ChessKid" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-      </div>
+      <div class="ca-v-search-row"><label class="ca-v-search-label"><span>Search lessons</span><input id="ca-v-search" type="search" placeholder="e.g. rook endgames" autocomplete="off"></label><label class="ca-v-creator-label"><span>Instructor</span><select id="ca-v-creator"><option value="All">All instructors</option><option>Chess AnyTime</option><option>Daniel Naroditsky</option><option>ChessKid</option></select></label></div>
     </div>
-  </div><div class="academy-video-page-more"><div><span class="section-kicker">KEEP EXPLORING</span><h2>More free chess learning.</h2></div><a href="https://www.chesskid.com/learn/articles/video-series-guide" target="_blank" rel="noopener noreferrer"><span>CHESSKID</span><b>Browse more ChessKid lessons ↗</b></a><a href="https://lichess.org/video?tags=beginner%2Ftactics" target="_blank" rel="noopener noreferrer"><span>LICHESS</span><b>Explore free Lichess videos ↗</b></a></div></main>
+    <div class="ca-v-grid" id="ca-v-grid"><a class="ca-v-card" href="https://www.youtube.com/watch?v=MqoCaYOhWJU" data-video-id="MqoCaYOhWJU" data-topic="Checkmates" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Bishop &amp; knight checkmate — full walkthrough by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/MqoCaYOhWJU/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">8:32</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Checkmates</span><h3 class="ca-v-title">Bishop &amp; knight checkmate — full walkthrough</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">Learn the complete mating technique.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=RFj3qRj7ziA" data-video-id="RFj3qRj7ziA" data-topic="Endgames" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Bishop &amp; knight coordination: piece barriers by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/RFj3qRj7ziA/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">3:02</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Bishop &amp; knight coordination: piece barriers</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">Understand how the pieces work together to restrict the king.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=DUDXXAdBtDs" data-video-id="DUDXXAdBtDs" data-topic="Tactics" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch The time-gaining check technique by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/DUDXXAdBtDs/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">5:29</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Tactics</span><h3 class="ca-v-title">The time-gaining check technique</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">A practical technique for gaining valuable tempi.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=ZYxuLiOpyaU" data-video-id="ZYxuLiOpyaU" data-topic="Endgames" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch A challenging rook vs pawn endgame by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/ZYxuLiOpyaU/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">6:36</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">A challenging rook vs pawn endgame</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">Explore a demanding theoretical position.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=teTqjBvVOgw" data-video-id="teTqjBvVOgw" data-topic="Endgames" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Rook vs pawn: full theory by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/teTqjBvVOgw/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">1:13:00</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Rook vs pawn: full theory</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">A complete endgame lesson from our training sessions.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=BeUbVzX9oto" data-video-id="BeUbVzX9oto" data-topic="Endgames" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Bishop, knight and queen against pawns by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/BeUbVzX9oto/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">1:22:00</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Bishop, knight and queen against pawns</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">Endgame camp: piece-versus-pawn positions.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=fq52JgJfPMg" data-video-id="fq52JgJfPMg" data-topic="Checkmates" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Bishop + knight checkmate: endgame camp by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/fq52JgJfPMg/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">1:13:00</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Checkmates</span><h3 class="ca-v-title">Bishop + knight checkmate: endgame camp</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">An in-depth class on this essential mating technique.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=Hqwau_GZkj8" data-video-id="Hqwau_GZkj8" data-topic="Endgames" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Rook + bishop vs rook checkmate by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/Hqwau_GZkj8/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">1:09:00</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Rook + bishop vs rook checkmate</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">Study the difficult rook-and-bishop ending.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=UmGuORxCx0M" data-video-id="UmGuORxCx0M" data-topic="Tactics" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch Mikhail Tal: never leave f7 undefended by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/UmGuORxCx0M/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">10:33</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Tactics</span><h3 class="ca-v-title">Mikhail Tal: never leave f7 undefended</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">Learn from an attacking game by Tal.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=Dmu_msmgBMs" data-video-id="Dmu_msmgBMs" data-topic="Game examples" data-creator="Chess AnyTime" target="_blank" rel="noopener noreferrer" aria-label="Watch IM Eric Rosen vs Shubham — Queen’s Gambit Declined by Chess AnyTime">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/Dmu_msmgBMs/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span><span class="ca-v-duration">5:39</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Game examples</span><h3 class="ca-v-title">IM Eric Rosen vs Shubham — Queen’s Gambit Declined</h3><span class="ca-v-source">Chess AnyTime</span><p class="ca-v-description">A practical game from the Spring Marathon.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=QUqq7wSLE78" data-video-id="QUqq7wSLE78" data-topic="Endgames" data-creator="Daniel Naroditsky" target="_blank" rel="noopener noreferrer" aria-label="Watch Introduction to pawn endgames by Daniel Naroditsky">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/QUqq7wSLE78/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Introduction to pawn endgames</h3><span class="ca-v-source">Daniel Naroditsky</span><p class="ca-v-description">Learn fundamental pawn-ending ideas through a master game.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=W0Lw4ox_n_M" data-video-id="W0Lw4ox_n_M" data-topic="Endgames" data-creator="Daniel Naroditsky" target="_blank" rel="noopener noreferrer" aria-label="Watch Understanding passed pawns by Daniel Naroditsky">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/W0Lw4ox_n_M/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Understanding passed pawns</h3><span class="ca-v-source">Daniel Naroditsky</span><p class="ca-v-description">Create and use passed pawns in practical positions.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=n3FufrVltsc" data-video-id="n3FufrVltsc" data-topic="Endgames" data-creator="Daniel Naroditsky" target="_blank" rel="noopener noreferrer" aria-label="Watch Using your king — beginner to master by Daniel Naroditsky">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/n3FufrVltsc/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">Using your king — beginner to master</h3><span class="ca-v-source">Daniel Naroditsky</span><p class="ca-v-description">Study king activity, opposition and triangulation.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=YdnvlntAQH8" data-video-id="YdnvlntAQH8" data-topic="Basics" data-creator="ChessKid" target="_blank" rel="noopener noreferrer" aria-label="Watch How to play chess: rules for beginners by ChessKid">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/YdnvlntAQH8/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Basics</span><h3 class="ca-v-title">How to play chess: rules for beginners</h3><span class="ca-v-source">ChessKid</span><p class="ca-v-description">Learn the moves and play your first game.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=10IC86NSQZ8" data-video-id="10IC86NSQZ8" data-topic="Tactics" data-creator="ChessKid" target="_blank" rel="noopener noreferrer" aria-label="Watch Basic chess tactics by ChessKid">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/10IC86NSQZ8/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Tactics</span><h3 class="ca-v-title">Basic chess tactics</h3><span class="ca-v-source">ChessKid</span><p class="ca-v-description">Learn to recognise common tactical motifs.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=RZSRfvE0K_0" data-video-id="RZSRfvE0K_0" data-topic="Checkmates" data-creator="ChessKid" target="_blank" rel="noopener noreferrer" aria-label="Watch Basic checkmate patterns by ChessKid">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/RZSRfvE0K_0/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Checkmates</span><h3 class="ca-v-title">Basic checkmate patterns</h3><span class="ca-v-source">ChessKid</span><p class="ca-v-description">Build confidence with common mating positions.</p></div>
+</a>
+<a class="ca-v-card" href="https://www.youtube.com/watch?v=UL8Jo4lc1Ms" data-video-id="UL8Jo4lc1Ms" data-topic="Endgames" data-creator="ChessKid" target="_blank" rel="noopener noreferrer" aria-label="Watch What is the endgame in chess? by ChessKid">
+  <div class="ca-v-thumb"><img src="https://i.ytimg.com/vi/UL8Jo4lc1Ms/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ca-v-play" aria-hidden="true">▶</span></div>
+  <div class="ca-v-card-copy"><span class="ca-v-topic">Endgames</span><h3 class="ca-v-title">What is the endgame in chess?</h3><span class="ca-v-source">ChessKid</span><p class="ca-v-description">An introduction to endgame play.</p></div>
+</a></div>
+    <p id="ca-v-empty" class="ca-v-empty" hidden>No lessons match your filters. <button type="button" id="ca-v-reset">Clear filters</button></p>
+  </section>
+  <section class="ca-v-more ca-v-wrap" aria-label="More free learning resources">
+    <h2>Keep learning</h2><div class="ca-v-more-links"><a href="https://www.youtube.com/@ChessAnyTime/videos" target="_blank" rel="noopener noreferrer">Chess AnyTime on YouTube ↗</a><a href="https://www.youtube.com/@DanielNaroditskyGM" target="_blank" rel="noopener noreferrer">Daniel Naroditsky on YouTube ↗</a><a href="https://lichess.org/video" target="_blank" rel="noopener noreferrer">Lichess video library ↗</a><a href="https://www.chesskid.com/learn/articles/video-series-guide" target="_blank" rel="noopener noreferrer">ChessKid lessons ↗</a></div>
+    <p class="ca-v-credit">Videos are embedded from their original YouTube channels. All credit belongs to the original creators.</p>
+  </section>
+  <dialog id="ca-v-dialog" class="ca-v-dialog" aria-labelledby="ca-v-dialog-title">
+    <div class="ca-v-dialog-top"><div><span id="ca-v-dialog-source" class="ca-v-kicker"></span><h2 id="ca-v-dialog-title">Watch lesson</h2></div><button type="button" id="ca-v-close" aria-label="Close video">×</button></div>
+    <div class="ca-v-player" id="ca-v-player"></div>
+    <div class="ca-v-dialog-bottom"><p id="ca-v-dialog-description"></p><a id="ca-v-original" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+  </dialog>
+</main>
 <footer class="academy-footer ca-footer-v2" aria-label="Chess AnyTime site footer">
   <div class="w">
     <div class="footer-main">
@@ -83,7 +158,7 @@
 <script src="js/main.js?v=9"></script>
 <script src="js/navigation.js?v=5"></script>
 <script src="js/header.js"></script>
-<script src="js/home-experience.js"></script>
+<script src="js/video-library.js?v=1"></script>
 <script src="js/init.js"></script>
 <a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
 <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>
