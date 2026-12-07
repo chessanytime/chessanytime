@@ -207,9 +207,9 @@ main.pg :is(.ca-home-panel,.ca-ac-band,.ca-event-panel,.cp-hero,.ca-journal-head
 
 /* Shared editorial scale. Puzzle destinations keep their own board-oriented styles. */
 main.pg:is(#home, #community, #about, #programs, #tournaments, #videos, #blog, #post, #contact, #demo, #login, #pgn) {
-  --page-title: clamp(2.35rem, 1.45rem + 3.4vw, 4.5rem);
-  --section-title: clamp(1.75rem, 1.25rem + 1.9vw, 3rem);
-  --item-title: clamp(1.19rem, 1.05rem + .65vw, 1.55rem);
+  --page-title: clamp(1.9rem, 1.45rem + 2.1vw, 3.25rem);
+  --section-title: clamp(1.45rem, 1.15rem + 1.35vw, 2.35rem);
+  --item-title: clamp(1.12rem, 1.02rem + .45vw, 1.42rem);
   --page-lead: clamp(1.0625rem, 1rem + .32vw, 1.25rem);
   --page-edge: max(clamp(18px, 6vw, 96px), calc((100% - 1440px) / 2));
   --section-space: clamp(44px, 5.6vw, 88px);
