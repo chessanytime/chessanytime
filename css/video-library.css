@@ -51,3 +51,16 @@
 @media(max-width:650px){#videos .ca-v-search-row{grid-template-columns:minmax(0,1fr) minmax(0,145px);gap:8px}#videos .ca-v-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#videos .ca-v-card-copy{padding:9px}#videos .ca-v-title{font-size:.91rem}#videos .ca-v-description{display:none}#videos .ca-v-play{width:31px}#videos .ca-v-topics button{padding:8px 10px;font-size:.8rem}}
 @media(max-width:360px){#videos .ca-v-search-row{grid-template-columns:minmax(0,1fr)}#videos .ca-v-card-copy{padding:8px}#videos .ca-v-title{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){#videos .ca-v-card{transition:none}#videos .ca-v-card:hover{transform:none}}
+
+/* Compact page heading: prioritise the actual lessons above the fold. */
+#videos .ca-v-hero{padding:14px 0!important}
+#videos .ca-v-hero>.ca-v-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#videos .ca-v-hero-copy{min-width:0;flex:1 1 300px}
+body main#videos.ca-video-library .ca-v-hero h1{font-size:clamp(1.45rem,2.4vw,2rem)!important;line-height:1.12!important;margin:0 0 4px!important;letter-spacing:-.025em}
+body main#videos.ca-video-library .ca-v-hero h1+p{font-size:.9rem!important;line-height:1.4!important;margin:0!important;max-width:none}
+#videos .ca-v-channel{padding:8px 12px;font-size:.83rem;flex:none}
+#videos .ca-v-library{padding-block:18px 28px}
+#videos .ca-v-library-header{margin-bottom:10px;align-items:center}
+body main#videos.ca-video-library .ca-v-library-header h2{font-size:clamp(1.15rem,1.7vw,1.4rem)!important;line-height:1.2!important;margin:0!important}
+#videos .ca-v-filters{gap:9px;margin-bottom:14px}
+@media(max-width:520px){#videos .ca-v-hero{padding:11px 0!important}#videos .ca-v-hero>.ca-v-wrap{gap:8px}#videos .ca-v-hero-copy{flex-basis:100%}#videos .ca-v-library{padding-block:14px 24px}}
