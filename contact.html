@@ -12,14 +12,14 @@
 <style>
 #contact .contact-team{margin:64px 0}
 #contact .contact-team h3{margin:0 0 10px;font-size:clamp(1.8rem,3vw,2.5rem)}
-#contact .contact-team-grid{display:flex;flex-direction:column;gap:24px;margin-top:32px}
-#contact .contact-person{display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,64px);padding:clamp(20px,4vw,42px);background:#fffdf8;color:#172844;border:1px solid #e4ddd0;border-radius:14px;min-width:0}
-#contact .contact-avatar{display:grid;place-items:center;width:100%;aspect-ratio:4/5;max-height:320px;overflow:hidden;border-radius:10px;background:#eee9df;color:#8b795c;font:600 clamp(2rem,6vw,4rem) Poppins,sans-serif}
-#contact .contact-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-#contact .contact-person h4{font:600 clamp(1.5rem,3vw,2.1rem) Poppins,sans-serif;margin:0 0 12px;color:inherit}
-#contact .contact-person p{font:400 1rem/1.8 Figtree,sans-serif;color:#526071;margin:0;max-width:62ch}
-@media(min-width:761px){#contact .contact-person:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(180px,30%)}#contact .contact-person:nth-child(even) .contact-avatar{grid-column:2;grid-row:1}#contact .contact-person:nth-child(even) .contact-bio{grid-column:1;grid-row:1}}
-@media(max-width:760px){#contact .contact-person{grid-template-columns:1fr;gap:22px;padding:22px}#contact .contact-avatar{max-width:280px;max-height:none;justify-self:center}#contact .contact-team-grid{gap:20px}}
+#contact .contact-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:28px}
+#contact .contact-person{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;background:#fffdf8;color:#172844;border:1px solid #e4ddd0;border-radius:14px}
+#contact .contact-avatar{display:grid;place-items:center;width:100%;aspect-ratio:4/5;overflow:hidden;background:#eee9df;color:#8b795c;font:600 clamp(3rem,7vw,5rem) Poppins,sans-serif}
+#contact .contact-avatar img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+#contact .contact-bio{padding:18px 12px;text-align:center}
+#contact .contact-person h4{font:600 clamp(1.05rem,2vw,1.45rem)/1.3 Poppins,sans-serif;margin:0;color:inherit;overflow-wrap:anywhere}
+@media(max-width:850px){#contact .contact-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#contact .contact-team-grid{grid-template-columns:1fr;gap:20px}#contact .contact-person{max-width:460px;width:100%;margin-inline:auto}}
 </style>
 <link rel="stylesheet" href="css/site-footer.css?v=1">
 </head>
@@ -46,16 +46,16 @@
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
 <main class="pg" id="contact"><div class="w"><h1 class="ca-editorial-title">Get in touch</h1><p class="sub">For community activities, events, collaborations or academy enquiries, contact the Chess AnyTime team at <a href="mailto:chessanytime@yahoo.com">chessanytime@yahoo.com</a> or call <a href="tel:+918882245792">+91 88822 45792</a>.</p>
-<div class="band" style="margin:24px 0 30px"><div><h3>Connect with the community</h3><p class="sub" style="margin:0">Join our WhatsApp community for chess discussions and event updates.</p></div><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join WhatsApp community ↗</a></div><section class="contact-team" aria-labelledby="contact-team-title"><h3 id="contact-team-title">Meet the team</h3><p class="sub">Every member brings something special to Chess AnyTime. Meet the people who make our community what it is.</p><div class="contact-team-grid">
-<article class="contact-person" id="team-abhishek"><div class="contact-avatar" aria-hidden="true"><img src="images/players/abhishek.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Abhishek</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-akash"><div class="contact-avatar" aria-hidden="true"><img src="images/players/akash.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Akash</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-akshit"><div class="contact-avatar" aria-hidden="true">A</div><div class="contact-bio"><h4>Akshit Taneja</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-aman"><div class="contact-avatar" aria-hidden="true"><img src="images/players/aman-upadhyay.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Aman Upadhyay</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-divyansh"><div class="contact-avatar" aria-hidden="true"><img src="images/players/divyansh-agarwal.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Divyansh</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-rishabh"><div class="contact-avatar" aria-hidden="true">R</div><div class="contact-bio"><h4>Rishabh</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-sahil"><div class="contact-avatar" aria-hidden="true"><img src="images/players/sahil.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Sahil</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-shubham"><div class="contact-avatar" aria-hidden="true"><img src="images/players/shubham.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Shubham</h4><p>Profile details coming soon</p></div></article>
-<article class="contact-person" id="team-vijay"><div class="contact-avatar" aria-hidden="true"><img src="images/players/vijay.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Vijay</h4><p>Profile details coming soon</p></div></article>
+<div class="band" style="margin:24px 0 30px"><div><h3>Connect with the community</h3><p class="sub" style="margin:0">Join our WhatsApp community for chess discussions and event updates.</p></div><a class="btn" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join WhatsApp community ↗</a></div><section class="contact-team" aria-labelledby="contact-team-title"><h3 id="contact-team-title">Meet the team</h3><div class="contact-team-grid">
+<article class="contact-person" id="team-abhishek"><div class="contact-avatar" aria-hidden="true"><img src="images/players/team/abhishek.webp" alt="" width="690" height="920" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Abhishek</h4></div></article>
+<article class="contact-person" id="team-akash"><div class="contact-avatar" aria-hidden="true"><img src="images/players/team/akash.webp" alt="" width="720" height="900" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Akash</h4></div></article>
+<article class="contact-person" id="team-akshit"><div class="contact-avatar" aria-hidden="true">A</div><div class="contact-bio"><h4>Akshit Taneja</h4></div></article>
+<article class="contact-person" id="team-aman"><div class="contact-avatar" aria-hidden="true"><img src="images/players/team/aman-upadhyay.webp" alt="" width="720" height="735" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Aman Upadhyay</h4></div></article>
+<article class="contact-person" id="team-divyansh"><div class="contact-avatar" aria-hidden="true"><img src="images/players/team/divyansh-agarwal.webp" alt="" width="661" height="920" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Divyansh</h4></div></article>
+<article class="contact-person" id="team-rishabh"><div class="contact-avatar" aria-hidden="true">R</div><div class="contact-bio"><h4>Rishabh</h4></div></article>
+<article class="contact-person" id="team-sahil"><div class="contact-avatar" aria-hidden="true"><img src="images/players/team/sahil.webp" alt="" width="720" height="640" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Sahil</h4></div></article>
+<article class="contact-person" id="team-shubham"><div class="contact-avatar" aria-hidden="true"><img src="images/players/shubham.webp" alt="" width="400" height="400" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Shubham</h4></div></article>
+<article class="contact-person" id="team-vijay"><div class="contact-avatar" aria-hidden="true"><img src="images/players/team/vijay.webp" alt="" width="413" height="531" loading="lazy" decoding="async"></div><div class="contact-bio"><h4>Vijay</h4></div></article>
 </div></section><h3>Academy enrolment</h3><form id="cf"><input id="cn" placeholder="Student name" required><select id="cp"><option>Beginner Foundation</option><option>Intermediate Tactics</option><option>Championship Masterclass</option></select><button class="btn" type="submit">Send on WhatsApp</button></form></div></main>
 <footer class="academy-footer ca-footer-v2" aria-label="Chess AnyTime site footer">
   <div class="w">
