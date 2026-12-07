@@ -55,7 +55,7 @@ function info(s,user){return {id:s.id,title:s.title,description:s.description||'
 function integer(n,min,max){if(!Number.isInteger(n)||n<min||n>max)fail('Invalid puzzle or time.');return n;}
 async function body(req){if(Number(req.headers.get('Content-Length'))>12000)fail('Request too large.',413);const text=await req.text();if(text.length>12000)fail('Request too large.',413);try{return JSON.parse(text)}catch{fail('Invalid request.');}}
 async function getCycles(env,user,id){
- const q=await env.DB.prepare(`SELECT c.*,COUNT(r.puzzle) AS attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? GROUP BY c.id ORDER BY c.number DESC`).bind(user,id).all();
+ const q=await env.DB.prepare(`SELECT c.*,COUNT(r.puzzle) AS attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) AS unavailable FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? GROUP BY c.id ORDER BY c.number DESC`).bind(user,id).all();
  return q.results;
 }
 async function ownedCycle(env,user,id,cycleId){
@@ -67,11 +67,28 @@ async function state(env,c){
  return {cycle:c,results:rows.results};
 }
 const safeSeconds=n=>integer(n,0,86400);
+async function puzzleData(env,s,puzzle){
+ const id=s.id;
+  // A single packed object enables direct R2 uploads without thousands of separate files.
+  let obj;
+  if(s.format==='indexed-v1'){
+   const indexObject=await env.STUDIES.get(id+'/index.json');if(!indexObject)fail('Study index is unavailable.',503);
+   const index=await indexObject.json(),range=index[puzzle-1];
+   if(!Array.isArray(range)||range.length!==2||!Number.isSafeInteger(range[0])||range[0]<0||!Number.isSafeInteger(range[1])||range[1]<1||range[1]>1000000)fail('Invalid study index.',503);
+   obj=await env.STUDIES.get(id+'/puzzles.ndjson',{range:{offset:range[0],length:range[1]}});
+  }else obj=await env.STUDIES.get(id+'/puzzles/'+puzzle+'.json');
+  if(!obj)fail('Puzzle unavailable. The study may not have finished uploading.',503);
+  const data=await obj.json();
+  if(typeof data.fen!=='string'||!Array.isArray(data.moves))fail('Invalid puzzle data.',503);
+  if(!data.moves.length&&!data.unavailable)data.unavailable='no-solution';
+  return data;
+
+}
 async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'bookshelf-1'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'chapter-positions-1'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -101,7 +118,7 @@ async function handler(req,env){
   const visible=studies.filter(s=>allowed(s,user)),features={positionCheckpoint:true};
   // Don't scan player records at all if the catalog is empty or inaccessible.
   if(!visible.length)return json({studies:[],features});
-  const q=await env.DB.prepare(`SELECT c.study_id,c.id,c.number,c.total,c.completed_at,c.current_puzzle,COUNT(r.puzzle) AS attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? GROUP BY c.id ORDER BY c.number DESC`).bind(user).all();
+  const q=await env.DB.prepare(`SELECT c.study_id,c.id,c.number,c.total,c.completed_at,c.current_puzzle,COUNT(r.puzzle) AS attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) AS unavailable FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? GROUP BY c.id ORDER BY c.number DESC`).bind(user).all();
   const groups=new Map();
   for(const row of q.results){if(!groups.has(row.study_id))groups.set(row.study_id,[]);groups.get(row.study_id).push(row);}
   return json({features,studies:visible.map(s=>({...info(s,user),cycles:groups.get(s.id)||[]}))});
@@ -139,24 +156,14 @@ async function handler(req,env){
  if(sub==='report'&&req.method==='GET'){
   const data=await state(env,c);
   if(data.results.length!==c.total||!c.completed_at)return error('Complete the entire cycle before viewing the report.',403);
-  const comparisonRows=await env.DB.prepare(`SELECT c.number,c.total,c.completed_at,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct,SUM(r.seconds) AS seconds
+  const comparisonRows=await env.DB.prepare(`SELECT c.number,c.total,c.completed_at,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) AS unavailable,SUM(r.seconds) AS seconds
     FROM study_cycles c JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? AND c.completed_at IS NOT NULL GROUP BY c.id ORDER BY c.number`).bind(user,id).all();
   const comparisons=comparisonRows.results;
   return json({...data,comparisons});
  }
  const puzzle=integer(Number(puzzleStr),1,c.total);
  if(sub==='puzzle'&&req.method==='GET'){
-  // A single packed object enables direct R2 uploads without thousands of separate files.
-  let obj;
-  if(s.format==='indexed-v1'){
-   const indexObject=await env.STUDIES.get(id+'/index.json');if(!indexObject)return error('Study index is unavailable.',503);
-   const index=await indexObject.json(),range=index[puzzle-1];
-   if(!Array.isArray(range)||range.length!==2||!Number.isSafeInteger(range[0])||range[0]<0||!Number.isSafeInteger(range[1])||range[1]<1||range[1]>1000000)return error('Invalid study index.',503);
-   obj=await env.STUDIES.get(id+'/puzzles.ndjson',{range:{offset:range[0],length:range[1]}});
-  }else obj=await env.STUDIES.get(id+'/puzzles/'+puzzle+'.json');
-  if(!obj)return error('Puzzle unavailable. The study may not have finished uploading.',503);
-  const data=await obj.json();
-  if(!data.fen||!Array.isArray(data.moves)||!data.moves.length)return error('Puzzle has no valid solution.',503);
+  const data=await puzzleData(env,s,puzzle);
   const checkpoint=await env.DB.prepare('SELECT wrong,assisted,seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle).first();
   // Only the requested puzzle is sent, not the source PGN or other solutions.
   return json({puzzle:data,checkpoint});
@@ -178,10 +185,13 @@ async function handler(req,env){
  }
  if(sub==='result'&&req.method==='POST'){
   const data=await body(req),seconds=safeSeconds(data.seconds);
-  if(!['correct','incorrect','assisted'].includes(data.status))return error('Invalid result.');
+  if(!['correct','incorrect','assisted','unavailable'].includes(data.status))return error('Invalid result.');
+  if(data.status==='unavailable'){
+   const p=await puzzleData(env,s,puzzle);if(!p.unavailable&&p.moves.length)return error('This puzzle has a recorded solution.');
+  }
   await env.DB.batch([
    env.DB.prepare(`INSERT OR IGNORE INTO study_results(cycle_id,puzzle,status,seconds)
-    VALUES(?,?,CASE WHEN ?='incorrect' OR COALESCE((SELECT wrong FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'incorrect' WHEN ?='assisted' OR COALESCE((SELECT assisted FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'assisted' ELSE 'correct' END,MAX(?,COALESCE((SELECT seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)))`).bind(c.id,puzzle,data.status,c.id,puzzle,data.status,c.id,puzzle,seconds,c.id,puzzle),
+    VALUES(?,?,CASE WHEN ?='unavailable' THEN 'unavailable' WHEN ?='incorrect' OR COALESCE((SELECT wrong FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'incorrect' WHEN ?='assisted' OR COALESCE((SELECT assisted FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'assisted' ELSE 'correct' END,MAX(?,COALESCE((SELECT seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)))`).bind(c.id,puzzle,data.status,data.status,c.id,puzzle,data.status,c.id,puzzle,seconds,c.id,puzzle),
    env.DB.prepare('DELETE FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle),
    env.DB.prepare('UPDATE study_cycles SET completed_at=COALESCE(completed_at,CURRENT_TIMESTAMP) WHERE id=? AND (SELECT COUNT(*) FROM study_results WHERE cycle_id=?)=total').bind(c.id,c.id)
   ]);
