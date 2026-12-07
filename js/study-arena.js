@@ -333,8 +333,17 @@ function updateProgress(){
  let c=study.cycles.find(x=>x.id===cycle.id);if(!c){c={...cycle};study.cycles.unshift(c);}
  c.attempted=count;c.completed_at=cycle.completed_at;
 }
+// Analyse the exact board on screen, including any position selected using replay.
+function studyAnalysisUrl(){
+ const position=liveReviewFrame?.position||g;
+ if(!position||position.representable===false||typeof position.fen!=='function')return null;
+ const fen=String(position.fen()||'').trim().replace(/\s+/g,' ');
+ if(!/^[prnbqkPRNBQK1-8/]+ [wb] (?:[KQkq]+|-) (?:[a-h][36]|-) \d+ \d+$/.test(fen))return null;
+ return 'https://lichess.org/analysis/'+fen.replace(/ /g,'_')+'?color='+(flip?'black':'white');
+}
 function controls(){
  const finished=complete(),hasBoard=!!g;
+ byId('study-analyze').disabled=!studyAnalysisUrl();
  show('study-board-panel',hasBoard||!finished);show('study-play-card',hasBoard||!finished);
  show('study-completion',finished);
  show('study-part-completion',!finished&&partComplete());
@@ -444,10 +453,36 @@ function puzzleInputPosition(){
  return pos.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})&&pos.turn()===cur.side0?pos:null;
 }
 function puzzleClearPremove(){puzzlePremove=null;}
+// Match Puzzle Arena: anchor the four pieces to the promotion square and extend inward.
+function positionStudyPromotionChooser(dialog,to){
+ const board=byId('bd'),square=board?.querySelector('.sq[data-s="'+to+'"]');
+ if(!square)return false;
+ const rect=square.getBoundingClientRect(),bounds=board.getBoundingClientRect(),size=rect.width;
+ const fromBottom=rect.top>bounds.top+bounds.height/2;
+ dialog.style.setProperty('--promotion-size',size+'px');
+ dialog.style.left=rect.left+'px';
+ dialog.style.top=(fromBottom?rect.bottom-size*4:rect.top)+'px';
+ dialog.classList.toggle('from-bottom',fromBottom);
+ return size>0;
+}
 function requestStudyPromotion(from,to,legal){
- const dialog=byId('promotion-dialog'),epoch=generation;
- dialog.querySelectorAll('[data-promotion]').forEach(b=>{b.disabled=!legal.some(m=>m.promotion===b.dataset.promotion);b.onclick=()=>{dialog.close();if(epoch===generation)play(from,to,b.dataset.promotion)}});
- if(!dialog.open)dialog.showModal();
+ const dialog=byId('promotion-dialog');
+ if(!dialog||dialog.open)return;
+ const epoch=generation,color=legal[0]?.color||cur?.side0||g.turn();
+ if(!positionStudyPromotionChooser(dialog,to))return;
+ dialog.dataset.destination=to;
+ const names={q:'Queen',n:'Knight',r:'Rook',b:'Bishop'};
+ for(const button of dialog.querySelectorAll('[data-promotion]')){
+  const piece=button.dataset.promotion;
+  button.disabled=!legal.some(move=>move.promotion===piece);
+  const image=document.createElement('img');image.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+color+piece.toUpperCase()+'.svg';image.alt='';image.draggable=false;
+  button.replaceChildren(image);button.setAttribute('aria-label','Promote to '+names[piece]);button.title=names[piece];
+  button.onclick=()=>{
+   dialog.close();
+   if(epoch===generation)play(from,to,piece);
+  };
+ }
+ dialog.showModal();
 }
 function puzzleQueuePremove(from,to,promotion){
  if(!puzzleCanPremove())return false;
@@ -534,7 +569,20 @@ function review(n){
  if(n>oldIndex&&m)window.boardSound?.(m);else if(n<oldIndex){const next=played[n];if(next){const undone=board.move({from:next.slice(0,2),to:next.slice(2,4),promotion:next[4]});if(undone)window.boardSound?.(undone);board.undo();}}
  draw();controls();
 }
+byId('study-analyze').onclick=()=>{const url=studyAnalysisUrl();if(url)window.open(url,'_blank','noopener,noreferrer');};
 byId('study-first').onclick=()=>review(0);byId('study-prev-move').onclick=()=>review(reviewIndex-1);byId('study-next-move').onclick=()=>review(reviewIndex+1);byId('study-last').onclick=()=>review(played.length);
+const studyPromotionDialog=byId('promotion-dialog');
+if(studyPromotionDialog){
+ studyPromotionDialog.addEventListener('click',event=>{
+  if(event.target!==studyPromotionDialog)return;
+  const rect=studyPromotionDialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>=rect.right||event.clientY<rect.top||event.clientY>=rect.bottom)studyPromotionDialog.close();
+ });
+ const reposition=()=>{if(studyPromotionDialog.open&&!positionStudyPromotionChooser(studyPromotionDialog,studyPromotionDialog.dataset.destination))studyPromotionDialog.close();};
+ addEventListener('resize',reposition);
+ addEventListener('scroll',reposition,{capture:true,passive:true});
+ if(typeof ResizeObserver==='function')new ResizeObserver(reposition).observe(byId('bd'));
+}
 function duration(n){return Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+n%60+'s'}
 function date(s){return s?new Date(s.replace(' ','T')+'Z').toLocaleString():'—'}
 function report(data){

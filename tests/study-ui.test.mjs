@@ -219,3 +219,32 @@ test('ungraded diagrams preserve pieces and are excluded from accuracy',()=>{
  assert.equal(c.attemptAccuracy({correct:2,total:3,unavailable:1}),'100%');assert.equal(c.attemptAccuracy({correct:0,total:1,unavailable:1}),null);
  assert.match(html,/id="study-chapter-name" hidden/);
 });
+
+test('promotion picker matches the board file, order and piece colour on both orientations',()=>{
+ const rect={top:100,bottom:160,left:220,width:60},bounds={top:100,height:480};
+ const buttons=['q','n','r','b'].map(piece=>({dataset:{promotion:piece},replaceChildren(image){this.img=image},setAttribute(){}}));
+ const dialog={open:false,dataset:{},style:{setProperty(k,v){this[k]=v}},classList:{toggle(k,v){dialog.bottom=v}},querySelectorAll:()=>buttons,showModal(){this.open=true},close(){this.open=false}};
+ const board={querySelector:selector=>selector.includes('a8')?{getBoundingClientRect:()=>rect}:null,getBoundingClientRect:()=>bounds};
+ const plays=[],c=vm.createContext({byId:id=>id==='bd'?board:dialog,document:{createElement:()=>({})},generation:4,cur:{side0:'w'},g:{turn:()=> 'w'},play:(...args)=>plays.push(args)});
+ vm.runInContext(js.slice(js.indexOf('function positionStudyPromotionChooser('),js.indexOf('function puzzleQueuePremove(')),c);
+ const legal=buttons.map(b=>({promotion:b.dataset.promotion,color:'w'}));
+ c.requestStudyPromotion('a7','a8',legal);
+ assert.equal(dialog.style.left,'220px');assert.equal(dialog.style.top,'100px');assert.equal(dialog.bottom,false);assert.equal(dialog.style['--promotion-size'],'60px');
+ assert.ok(buttons[0].img.src.endsWith('/wQ.svg'));buttons[1].onclick();assert.deepEqual(plays,[['a7','a8','n']]);
+ rect.top=520;rect.bottom=580;
+ c.requestStudyPromotion('a7','a8',legal.map(m=>({...m,color:'b'})));
+ assert.equal(dialog.style.top,'340px');assert.equal(dialog.bottom,true);assert.ok(buttons[0].img.src.endsWith('/bQ.svg'));
+ c.generation++;buttons[0].onclick();assert.equal(plays.length,1);
+ assert.match(html,/id="promotion-dialog" class="promotion-dialog ca-board-promotion"/);
+});
+test('Analyze on Lichess uses the displayed FEN, including replay, and no authentication data',()=>{
+ const first='8/8/8/8/8/8/4K3/6k1 w - - 0 1',second='8/8/8/8/8/8/5K2/6k1 b - - 1 1';
+ const c=vm.createContext({g:{fen:()=>first},liveReviewFrame:null,flip:false});
+ vm.runInContext(js.slice(js.indexOf('function studyAnalysisUrl('),js.indexOf('function controls()')),c);
+ assert.equal(c.studyAnalysisUrl(),'https://lichess.org/analysis/'+first.replace(/ /g,'_')+'?color=white');
+ c.liveReviewFrame={position:{fen:()=>second}};c.flip=true;
+ assert.equal(c.studyAnalysisUrl(),'https://lichess.org/analysis/'+second.replace(/ /g,'_')+'?color=black');
+ c.liveReviewFrame=null;c.g=null;assert.equal(c.studyAnalysisUrl(),null);
+ assert.match(html,/id="study-analyze"/);
+ assert.match(js,/window\.open\(url,'_blank','noopener,noreferrer'\)/);
+});
