@@ -41,14 +41,64 @@ function renderMe(){
   panel.append(out);menu.append(summary,panel);header.append(menu);
  }
 }
-try{
- const session=JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||'null');
- const account=JSON.parse(sessionStorage.getItem(LICHESS_ACCOUNT_KEY)||'null');
- if(session&&typeof session.token==='string'&&(!Number.isFinite(session.providerExpiresAt)||session.providerExpiresAt>Date.now())&&
-    account&&typeof account.id==='string'&&account.id&&typeof account.username==='string'&&account.username)me=account;
- else{sessionStorage.removeItem(LICHESS_SESSION_KEY);sessionStorage.removeItem(LICHESS_ACCOUNT_KEY)}
-}catch(error){console.error('Could not restore the tab account:',error)}
-renderMe();
+// Tokens remain in tab session storage. Only a non-secret session generation is
+// shared persistently, so a suspended tab cannot resurrect a logged-out session.
+const caTabSession=(()=>{
+ const MARKER="caLichessSessionGeneration";
+ let record=null, fallbackMarker=null, channel=null;
+ const marker=()=>{try{return JSON.parse(localStorage.getItem(MARKER)||"null")||fallbackMarker;}catch{return fallbackMarker;}};
+ function setMarker(value){fallbackMarker=value;try{localStorage.setItem(MARKER,JSON.stringify(value));}catch{}}
+ const valid=(r)=>!!(r&&r.session&&typeof r.session.token==="string"&&r.session.token&&(!Number.isFinite(r.session.providerExpiresAt)||r.session.providerExpiresAt>Date.now())&&r.account&&typeof r.account.id==="string"&&r.account.id&&typeof r.account.username==="string"&&r.account.username);
+ const same=(r,m)=>valid(r)&&(!m||m.active===true&&m.generation===r.session.generation);
+ function stored(){try{return {session:JSON.parse(sessionStorage.getItem(LICHESS_SESSION_KEY)||"null"),account:JSON.parse(sessionStorage.getItem(LICHESS_ACCOUNT_KEY)||"null")};}catch{return null;}}
+ function put(r){record=r;try{sessionStorage.setItem(LICHESS_ACCOUNT_KEY,JSON.stringify(r.account));sessionStorage.setItem(LICHESS_SESSION_KEY,JSON.stringify(r.session));}catch{}}
+ function erase(){record=null;try{sessionStorage.removeItem(LICHESS_SESSION_KEY);sessionStorage.removeItem(LICHESS_ACCOUNT_KEY);}catch{}}
+ function read(){return same(record,marker())?record:null;}
+ function announce(){me=read()?.account||null;renderMe();document.dispatchEvent(new CustomEvent("ca-shared-session-change"));}
+ function send(data){try{channel?.postMessage(data);}catch{}}
+ function request(){send({type:"request"});}
+ function reconcile(){if(record&&!read()){erase();announce();}if(!read())request();}
+ function login(token,account,providerExpiresAt=null){
+  const generation=crypto.randomUUID();
+  const r={session:{token,providerExpiresAt,verifiedAt:Date.now(),generation},account:{id:account.id,username:account.username,perfs:account.perfs}};
+  setMarker({generation,active:true});put(r);send({type:"session",record:r});return r;
+ }
+ function refresh(token,account,providerExpiresAt=null){
+  const r=read();if(!r||r.session.token!==token)return false;
+  put({session:{...r.session,providerExpiresAt,verifiedAt:Date.now()},account:{id:account.id,username:account.username,perfs:account.perfs}});return true;
+ }
+ function logout(token){
+  const r=read();if(token&&(!r||r.session.token!==token))return false;
+  const generation=crypto.randomUUID();setMarker({generation,active:false});erase();send({type:"logout",generation});return true;
+ }
+ const old=stored(),m=marker();
+ if(valid(old)&&!m){old.session.generation=old.session.generation||crypto.randomUUID();setMarker({generation:old.session.generation,active:true});put(old);}
+ else if(same(old,m))record=old;
+ else erase();
+ try{
+  if(typeof BroadcastChannel==="function"){
+   channel=new BroadcastChannel("chessanytime-lichess-session-v1");
+   channel.onmessage=({data})=>{
+    if(!data||typeof data!=="object")return;
+    if(data.type==="request"){const r=read();if(r)send({type:"session",record:r});return;}
+    if(data.type==="logout"){if(marker()?.active===false||!marker()){if(record){erase();announce();}}return;}
+    if(data.type!=="session"||!valid(data.record)||!data.record.session.generation)return;
+    const m=marker();if(m&&(!m.active||m.generation!==data.record.session.generation))return;
+    if(!m)setMarker({generation:data.record.session.generation,active:true});
+    const r=read();
+    if(r&&r.session.generation===data.record.session.generation&&r.session.token===data.record.session.token)return;
+    put(data.record);announce();
+   };
+  }
+ }catch{}
+ addEventListener("storage",e=>{if(e.key===MARKER||e.key===null)reconcile();});
+ addEventListener("pageshow",reconcile);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)reconcile();});
+ me=read()?.account||null;
+ renderMe();
+ request();
+ return {read,login,refresh,logout,request,clearLocal:erase};
+})();
 const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const currentPage=document.body.dataset.page;
 function updateNavigation(){
