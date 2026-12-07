@@ -182,7 +182,7 @@ test('bookshelf thumbnails use landscape 16:9 while preserving clickable covers'
  const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
  assert.match(css,/\.study-cover\{[^}]*aspect-ratio:16\/9/);
  assert.match(css,/\.study-cover img\{[^}]*object-fit:cover/);
- assert.match(html,/css\/study-arena\.css\?v=9/);
+ assert.match(html,/css\/study-arena\.css\?v=12/);
  assert.match(js,/cover.onclick=\(\)=>openStudy\(book\)/);
 });
 
@@ -208,4 +208,14 @@ test('legacy Worker bookshelf uses one completed report and keeps first and late
  c.renderBookAttempts(book,root);await new Promise(resolve=>setImmediate(resolve));
  assert.equal(calls,1);assert.deepEqual(root.children.map(row=>row.children.map(x=>x.textContent)),[['1st attempt','90%'],['2nd attempt','95%']]);
  c.renderBookAttempts(book,root);assert.equal(calls,1);
+});
+
+test('ungraded diagrams preserve pieces and are excluded from accuracy',()=>{
+ const c=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function diagramPosition('),js.indexOf('async function loadPuzzle(')),c);
+ const g=c.diagramPosition('k7/8/8/8/8/8/8/K6K b - - 0 1');
+ assert.equal(g.representable,true);assert.equal(g.turn(),'b');assert.equal(g.get('a1').type,'k');assert.equal(g.get('h1').type,'k');assert.equal(g.get('a8').color,'b');
+ assert.equal(g.moves().length,0);assert.equal(c.diagramPosition('invalid').representable,false);
+ vm.runInContext(js.slice(js.indexOf('function attemptAccuracy('),js.indexOf('function renderBookAttempts(')),c);
+ assert.equal(c.attemptAccuracy({correct:2,total:3,unavailable:1}),'100%');assert.equal(c.attemptAccuracy({correct:0,total:1,unavailable:1}),null);
+ assert.match(html,/id="study-chapter-name" hidden/);
 });

@@ -3,7 +3,7 @@ let g=null,cur=null,sel=null,last=null,flip=false,done=true,hintSq=null,puzzleWa
 let puzzlePremove=null,studyReplyPending=false;
 let boardMarks=[],userBoardMarks=[],activeGesture=null,puzzleMoveFeedback=null,liveReviewFrame=null;
 let studySession=null,studySessionToken=null,books=[],filter='all',study=null,cycle=null,results=new Map();
-let activePart=null;
+let activePart=null,unavailablePosition=false;
 let number=1,tree=[],initialFen='',played=[],wrong=false,assisted=false,elapsed=0,clockStart=0,reviewIndex=0;
 let generation=0,timer=null,busy=false,pendingResults=new Map(),saving=null,saveFailed=false,coverUrls=[];
 const byId=id=>document.getElementById(id);
@@ -64,7 +64,7 @@ const route=(suffix='')=>study.id+'/cycles/'+cycle.id+(suffix?'/'+suffix:'');
 function stopClock(){if(clockStart){elapsed+=Math.max(0,performance.now()-clockStart);clockStart=0;}}
 function startClock(){if(!done&&!puzzleWaiting&&!document.hidden&&!clockStart)clockStart=performance.now();}
 function seconds(){return Math.min(86400,Math.floor((elapsed+(clockStart?performance.now()-clockStart:0))/1000))}
-function stopBoard(){generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
+function stopBoard(){unavailablePosition=false;text('study-chapter-name','');show('study-chapter-name',false);generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
 function releaseCovers(){coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];}
 function clearState(){forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;activePart=null;pendingResults=new Map();saving=null;saveFailed=false;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);}
 async function boot(){
@@ -91,7 +91,7 @@ function completedAttempts(cycles=[]){
  return cycles.filter(c=>c.completed_at).slice().sort((a,b)=>a.number-b.number);
 }
 function attemptAccuracy(c){
- return Number.isInteger(c.correct)&&Number.isInteger(c.total)&&c.total>0&&c.correct>=0&&c.correct<=c.total?String(Number((100*c.correct/c.total).toFixed(1)))+'%':null;
+ const graded=c.total-(c.unavailable||0);return Number.isInteger(c.correct)&&Number.isInteger(c.total)&&graded>0&&c.correct>=0&&c.correct<=graded?String(Number((100*c.correct/graded).toFixed(1)))+'%':null;
 }
 function renderBookAttempts(book,root){
  const completed=completedAttempts(book.cycles);
@@ -106,11 +106,11 @@ function renderBookAttempts(book,root){
  drawAttempts();
  // Older Workers have no aggregated correct count. One authorized report supplies
  // the completed-cycle comparison, so older deployed versions still work.
- if(completed.some(c=>attemptAccuracy(c)===null)){
+ if(completed.some(c=>!Number.isInteger(c.correct))){
   api(book.id+'/cycles/'+completed.at(-1).id+'/report').then(data=>{
    if(!root.isConnected)return;
-   const counts=new Map((data.comparisons||[]).map(c=>[c.number,c.correct]));
-   for(const c of completed)if(counts.has(c.number))c.correct=counts.get(c.number);
+   const counts=new Map((data.comparisons||[]).map(c=>[c.number,c]));
+   for(const c of completed)if(counts.has(c.number)){const match=counts.get(c.number);c.correct=match.correct;c.unavailable=match.unavailable||0;}
    drawAttempts();
   }).catch(()=>{});
  }
@@ -181,7 +181,7 @@ function queueKey(){return 'caStudyPending:'+String(me?.id||me?.username||'').to
 function persistQueue(){try{const key=queueKey();if(pendingResults.size)sessionStorage.setItem(key,JSON.stringify([...pendingResults]));else sessionStorage.removeItem(key)}catch{}}
 function restoreQueue(){
  pendingResults=new Map();saveFailed=false;
- try{for(const [n,value] of JSON.parse(sessionStorage.getItem(queueKey())||'[]'))if(Number.isInteger(n)&&n>=1&&n<=cycle.total&&!results.has(n)&&['correct','incorrect','assisted'].includes(value?.status)&&Number.isFinite(value.seconds))pendingResults.set(n,value)}catch{}
+ try{for(const [n,value] of JSON.parse(sessionStorage.getItem(queueKey())||'[]'))if(Number.isInteger(n)&&n>=1&&n<=cycle.total&&!results.has(n)&&['correct','incorrect','assisted','unavailable'].includes(value?.status)&&Number.isFinite(value.seconds))pendingResults.set(n,value)}catch{}
  persistQueue();
 }
 function renderParts(){
@@ -238,17 +238,19 @@ function controls(){
  show('study-choose-part',!!study&&studyParts(study).length>0&&!finished);
  byId('study-choose-part').disabled=busy||pendingResults.size>0||puzzleWaiting||saveFailed;
  byId('study-part-next').disabled=byId('study-choose-part').disabled;
- byId('st').classList.toggle('ok',done&&!!g&&!wrong&&!assisted);byId('st').classList.toggle('no',done&&!!g&&wrong);
+ byId('st').classList.toggle('ok',done&&!!g&&!unavailablePosition&&!wrong&&!assisted);byId('st').classList.toggle('no',done&&!!g&&!unavailablePosition&&wrong);
  const blocked=busy||saveFailed||!g||puzzleWaiting, target=nextTarget();
+ const needsReview=unavailablePosition&&!results.has(number)&&!pendingResults.has(number);
+ text('practice-next',needsReview?'Next · ungraded →':'Next Puzzle →');
  byId('study-back').disabled=busy||pendingResults.size>0||puzzleWaiting;
- show('practice-next',done&&hasBoard&&!finished&&target!==null);
+ show('practice-next',done&&hasBoard&&!finished&&(target!==null||needsReview));
  byId('practice-next').disabled=blocked;
  show('study-skip',!done&&hasBoard&&target!==null);
  byId('study-skip').disabled=blocked;
  show('study-help',!done&&hasBoard);
  byId('bh').disabled=blocked||done;
  byId('practice-giveup').disabled=blocked||done;
- show('study-retry',done&&hasBoard&&!finished&&!pendingResults.has(number));byId('study-retry').disabled=busy||saveFailed;
+ show('study-retry',done&&hasBoard&&!finished&&!unavailablePosition&&!pendingResults.has(number));byId('study-retry').disabled=busy||saveFailed;
  show('study-save',saveFailed);byId('study-save').disabled=!!saving;
  for(const id of ['study-first','study-prev-move'])byId(id).disabled=!done||!g||reviewIndex<=0;
  for(const id of ['study-next-move','study-last'])byId(id).disabled=!done||!g||reviewIndex>=played.length;
@@ -266,6 +268,22 @@ function preloadNext(){
  // Data is not displayed until a fresh authorized position request succeeds.
  prefetched={path,promise:api(path).catch(()=>null)};
 }
+// A read-only board preserves even duplicate/missing kings; no chess-engine
+// normalization of invalid positions or fabricated solution is necessary.
+function diagramPosition(fen){
+ const [placement,side]=String(fen??'').trim().split(/\s+/);
+ const rows=(placement||'').split('/');
+ const board=Array.from({length:8},()=>Array(8).fill(null));
+ let representable=rows.length===8;
+ if(representable)for(let r=0;r<8;r++){
+  let f=0;for(const p of rows[r]){
+   if(/^[1-8]$/.test(p)){f+=Number(p);continue;}
+   if(!/^[prnbqkPRNBQK]$/.test(p)||f>=8){representable=false;break;}
+   board[r][f++]={type:p.toLowerCase(),color:p===p.toUpperCase()?'w':'b'};
+  }if(f!==8)representable=false;
+ }
+ return {representable,board:()=>representable?board:Array.from({length:8},()=>Array(8).fill(null)),turn:()=>side==='b'?'b':'w',in_check:()=>false,moves:()=>[],get:s=>representable?board[8-Number(s[1])]?.['abcdefgh'.indexOf(s[0])]:null,fen:()=>fen};
+}
 async function loadPuzzle(n){
  const path=route('puzzle/'+n);
  let data;
@@ -277,14 +295,18 @@ async function loadPuzzle(n){
  }else{
   data=await api(path);await api(route('position/'+n),'POST',{});
  }
- stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;g=new Chess(initialFen);cur={side0:g.turn()};
- tree=p.moves;played=[];reviewIndex=0;flip=cur.side0==='b';done=false;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
+ stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;
+ const chapter=typeof p.chapterName==='string'?p.chapterName.trim():'';text('study-chapter-name',chapter);show('study-chapter-name',!!chapter);
+ unavailablePosition=!!p.unavailable||!p.moves?.length;g=unavailablePosition?diagramPosition(initialFen):new Chess(initialFen);cur={side0:g.turn()};
+ tree=p.moves||[];played=[];reviewIndex=0;flip=cur.side0==='b';done=unavailablePosition;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
  skipMoveAnimation=true;draw();startClock();
  byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
  text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this topic.':'Last remaining puzzle — finish it to complete the study.') : '');
+ if(unavailablePosition){text('st',p.unavailable==='invalid-position'?'Illegal position':p.unavailable==='invalid-solution'?'Invalid recorded solution':'No solution recorded');text('mt',g.representable?'View the diagram, then move on. This position is not graded.':'The supplied FEN cannot be displayed as a board. Continue without grading.');}
  updateProgress();controls();preloadNext();
 }
 function navigate(){
+ if(unavailablePosition&&!results.has(number)&&!pendingResults.has(number)){pendingResults.set(number,{status:'unavailable',seconds:0});persistQueue();saveResults();controls();}
  const n=nextTarget();if(n===null)return;
  run(async()=>{stopClock();try{await checkpoint();await loadPuzzle(n)}catch(e){startClock();throw e}},true);
 }
@@ -402,17 +424,17 @@ byId('study-first').onclick=()=>review(0);byId('study-prev-move').onclick=()=>re
 function duration(n){return Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+n%60+'s'}
 function date(s){return s?new Date(s.replace(' ','T')+'Z').toLocaleString():'—'}
 function report(data){
- const {cycle:c,results:r,comparisons}=data;const stats={correct:0,incorrect:0,assisted:0};let sum=0;for(const x of r){stats[x.status]++;sum+=x.seconds}
- const accuracy=(stats.correct/c.total*100).toFixed(1)+'%',avg=(sum/c.total).toFixed(1)+'s';
+ const {cycle:c,results:r,comparisons}=data;const stats={correct:0,incorrect:0,assisted:0,unavailable:0};let sum=0;for(const x of r){stats[x.status]++;sum+=x.seconds}
+ const graded=c.total-stats.unavailable,accuracy=graded?(stats.correct/graded*100).toFixed(1)+'%':'—',avg=graded?(sum/graded).toFixed(1)+'s':'—';
  const root=byId('study-report-content');root.replaceChildren();
  const add=(tag,value,parent=root)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el};
  add('h2',study.title+' — Cycle '+c.number);add('p','Player: '+me.username);add('p','Started: '+date(c.started_at)+' · Completed: '+date(c.completed_at));
  const metrics=document.createElement('div');metrics.className='study-report-stats';root.append(metrics);
- const values=[['Total puzzles',c.total],['Correct',stats.correct],['Incorrect',stats.incorrect],['Assisted',stats.assisted],['Accuracy',accuracy],['Total solving time',duration(sum)],['Average time',avg]];
+ const values=[['Total puzzles',c.total],['Correct',stats.correct],['Incorrect',stats.incorrect],['Assisted',stats.assisted],['Ungraded positions',stats.unavailable],['Accuracy',accuracy],['Total solving time',duration(sum)],['Average time',avg]];
  for(const [label,value] of values){const el=document.createElement('div');add('span',label,el);add('strong',value,el);metrics.append(el)}
  add('h3','Cycle comparison');const table=document.createElement('table');table.className='study-report-table';root.append(table);
  const row=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));table.append(tr)};
- row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,(x.correct/x.total*100).toFixed(1)+'%',duration(x.seconds)]);
+ row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,attemptAccuracy(x)||'—',duration(x.seconds)]);
  const missed=r.filter(x=>x.status==='incorrect').map(x=>x.puzzle);add('h3','Incorrect puzzles');add('p',missed.length?missed.join(', '):'None — well played!');
  show('study-workspace',false);show('study-report-view',true);
 }

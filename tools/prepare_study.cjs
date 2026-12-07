@@ -1,40 +1,65 @@
 // Prepare legal sequential PGN puzzles, including recursive PGN variations, for private R2.
 const fs=require('node:fs'),path=require('node:path');
 const {Chess}=require('../js/vendor/chess.min.js');
+// Preserve PGN positions even when they cannot be used as a scored puzzle.
+function positionIssue(ch){
+ const board=ch.board(), kings={w:[],b:[]};
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+  const p=board[r][f];if(!p)continue;
+  if(p.type==='k')kings[p.color].push([r,f]);
+  if(p.type==='p'&&(r===0||r===7))return true;
+ }
+ if(kings.w.length!==1||kings.b.length!==1)return true;
+ const [wr,wf]=kings.w[0], [br,bf]=kings.b[0];
+ if(Math.max(Math.abs(wr-br),Math.abs(wf-bf))<=1)return true;
+ const fields=ch.fen().split(' ');fields[1]=fields[1]==='w'?'b':'w';fields[3]='-';
+ return new Chess(fields.join(' ')).in_check();
+}
 function parsePGN(text,topics=null){
- const games=[];let tags={},root=null,current=null,board=null,stack=[],hasMoves=false;
- function start(){const fen=tags.FEN||new Chess().fen();const ch=new Chess();if(!ch.load(fen))throw Error('Invalid FEN');root={fen:ch.fen(),moves:[]};current=root;board=ch;stack=[];hasMoves=false;}
- function finish(){if(!root&&!Object.keys(tags).length)return;if(stack.length)throw Error('Unclosed variation');if(!root||!root.moves.length)throw Error('Puzzle '+(games.length+1)+' has no solution');games.push(root);if(topics)topics.push((tags.Chapter||tags.Topic||'').trim());tags={};root=null;current=null;board=null;hasMoves=false;}
- // The tokenizer consumes comments, tags, variations, NAGs and moves in sequence.
+ const games=[];let tags={},root=null,current=null,board=null,stack=[],hasMoves=false,issue='';
+ function start(){
+  const fen=tags.FEN??new Chess().fen();board=new Chess();
+  try{if(!board.load(fen)||board.fen().split(' ')[0]!==fen.trim().split(/\s+/)[0]||positionIssue(board))issue='invalid-position';}catch{issue='invalid-position';}
+  root={fen:issue?fen:board.fen(),moves:[]};current=root;stack=[];
+ }
+ function finish(){
+  if(!root&&!Object.keys(tags).length)return;
+  if(!root)start();
+  if(!issue&&stack.length)issue='invalid-solution';
+  if(!issue&&!root.moves.length)issue='no-solution';
+  const chapterName=(tags.ChapterName||'').trim();
+  games.push({fen:root.fen,moves:issue?[]:root.moves.map(strip),...(chapterName?{chapterName}:{}),...(issue?{unavailable:issue}:{})});
+  if(topics)topics.push((tags.Chapter||tags.Topic||'').trim());
+  tags={};root=null;current=null;board=null;stack=[];hasMoves=false;issue='';
+ }
  const tokens=text.replace(/^\uFEFF/,'').match(/\[(?:[^\]"\\]|"(?:[^"\\]|\\.)*"|\\.)*\]|\{[^}]*\}|;[^\r\n]*|\(|\)|\$\d+|[^\s()[\]{};]+/g)||[];
  for(let t of tokens){
   if(t.startsWith('{')||t.startsWith(';')||t.startsWith('$'))continue;
   if(t.startsWith('[')){
-   if(hasMoves)finish();
    const m=/^\[\s*(\w+)\s+"((?:[^"\\]|\\.)*)"\s*\]$/.exec(t);
-   if(!m)throw Error('Invalid PGN tag: '+t);tags[m[1]]=m[2].replace(/\\(["\\])/g,'$1');continue;
+   if(!m)throw Error('Invalid PGN tag: '+t);
+   if(hasMoves||Object.hasOwn(tags,m[1]))finish();
+   tags[m[1]]=m[2].replace(/\\(["\\])/g,'$1');continue;
   }
-  if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)){if(!stack.length)finish();continue;}
-  if(!root)start();
+  if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)){if(!stack.length||issue)finish();continue;}
+  if(!root)start();hasMoves=true;
+  if(issue)continue;
   if(t==='('){
-   if(!current.parent)throw Error('Variation without previous move');
+   if(!current.parent){issue='invalid-solution';continue;}
    stack.push(current);current=current.parent;board=new Chess(current.fen);continue;
   }
   if(t===')'){
-   if(!stack.length)throw Error('Unexpected variation end');
+   if(!stack.length){issue='invalid-solution';continue;}
    current=stack.pop();board=new Chess(current.fen);continue;
   }
   t=t.replace(/^\d+\.(?:\.\.)?/,'').replace(/^\.\.\./,'').replace(/\$\d+$/,'').replace(/[!?]+$/,'');
   if(!t||/^\.+$/.test(t)||t==='e.p.')continue;
-  const move=board.move(t,{sloppy:true});if(!move)throw Error('Puzzle '+(games.length+1)+': illegal move '+t);
-  const u=move.from+move.to+(move.promotion||'');
-  let node=current.moves.find(n=>n.uci===u);
+  const move=board.move(t,{sloppy:true});if(!move){issue='invalid-solution';continue;}
+  const u=move.from+move.to+(move.promotion||'');let node=current.moves.find(n=>n.uci===u);
   if(!node){node={uci:u,fen:board.fen(),moves:[]};Object.defineProperty(node,'parent',{value:current});current.moves.push(node);}
-  current=node;hasMoves=true;
+  current=node;
  }
- finish();
- if(!games.length)throw Error('No puzzles found');
- return games.map(game=>({fen:game.fen,moves:game.moves.map(strip)}));
+ finish();if(!games.length)throw Error('No puzzles found');return games;
 }
 function strip(node){return {uci:node.uci,moves:node.moves.map(strip)};}
 function validateParts(parts,total){
@@ -78,6 +103,6 @@ if(require.main===module){
  fs.writeFileSync(path.join(dir,'puzzles.ndjson'),lines.join('\n')+'\n');fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify(index));
  catalog.studies.push({id:slug,title,description:'',total:puzzles.length,format:'indexed-v1',cover:'cover'+ext,visibility,assigned:assigned.map(x=>x.toLowerCase()),...(parts.length?{parts}:{}),...(ratingLevel?{ratingLevel}:{})});
  fs.writeFileSync(catalogPath,JSON.stringify(catalog,null,2)+'\n');
- console.log('Prepared '+puzzles.length+' puzzles. Upload '+dir+' to private R2, then catalog.json last.');
+ console.log('Prepared '+puzzles.length+' puzzles ('+puzzles.filter(p=>p.unavailable).length+' ungraded). Upload '+dir+' to private R2, then catalog.json last.');
 }
 module.exports={parsePGN,validateParts,detectParts};

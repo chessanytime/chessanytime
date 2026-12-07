@@ -47,8 +47,7 @@ bucket_name = "chessanytime-studies"
 
 Each PGN game is one puzzle, beginning at its FEN or the initial chess position.
 The main line and all legal SAN variations are treated as accepted solutions.
-Include a solution for every game; the packer rejects the entire collection if
-one is missing or illegal. The original sequence is preserved. Use only content
+Include solutions where available. Missing or illegal solutions are retained as ungraded diagrams. The original sequence is preserved. Use only content
 you own, have permission to distribute, or that is openly licensed.
 
 Use Node.js on your computer, in a clone of this repository:
@@ -149,3 +148,9 @@ not suitable for high-stakes examinations. The dedicated admin page is deferred.
 `node --test tests/study-parser.test.cjs tests/study-api.test.mjs tests/study-session.test.mjs` (Node 24+).
 The API test uses in-memory SQLite/R2 and mock Lichess authentication; it is
 not a substitute for verifying the live Cloudflare account after activation.
+
+### Chapter names and ungraded positions
+PGN `[ChapterName "Italian Main line 1"]` is an optional display title for the individual puzzle. It is separate from Topic/Chapter grouping tags. Missing titles are hidden.
+Positions without a recorded solution, invalid initial positions, or illegal solution moves are preserved in the original sequence as ungraded diagrams. Next marks them reviewed, so they do not block completion; accuracy excludes them. Malformed FEN that cannot describe an eight-by-eight board is displayed as an empty diagram with an explicit warning.
+For an existing D1 database, run `migrate-unavailable.sql` once before deploying the updated Worker. The migration retains the previous results table as a backup. Verify existing result counts before and after migration. Health reports revision `chapter-positions-1`.
+The updated bulk uploader or CLI must repack PGNs to include chapter titles and ungraded position flags. Do not change existing study numbering or silently replace a book with different positions.

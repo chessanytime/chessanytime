@@ -8,7 +8,7 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
  const prepare=(query,...args)=>({bind:(...values)=>prepare(query,...values),async all(){return{results:sql.prepare(query).all(...args)}},async first(){return sql.prepare(query).get(...args)||null},async run(){return sql.prepare(query).run(...args)}});
  const DB={prepare,async batch(statements){sql.exec('BEGIN');try{for(const q of statements)await q.run();sql.exec('COMMIT')}catch(e){sql.exec('ROLLBACK');throw e}}};
  const catalog={studies:[{id:'public',title:'Public',total:2,visibility:'public',format:'indexed-v1',ratingLevel:'1200–1600',parts:[{title:'Rook mates',start:1,end:1},{title:'Knight mates',start:2,end:2}]},{id:'private',title:'Private',total:1,visibility:'restricted',assigned:['alice']},{id:'draft',title:'Draft',total:1,visibility:'draft',assigned:['alice']}]};
- const packed=JSON.stringify({fen:'start',moves:[{uci:'e2e4',moves:[]}]});const env={DB,STUDY_SESSION_SECRET:'x'.repeat(64),STUDIES:{async get(key,options){if(key==='catalog.json')return{json:async()=>catalog};if(key==='public/index.json')return{json:async()=>[[0,packed.length],[packed.length+1,packed.length]]};if(key==='public/puzzles.ndjson'){assert.deepEqual(options.range,{offset:packed.length+1,length:packed.length});return{json:async()=>JSON.parse(packed)}};if(key.includes('/puzzles/'))return{json:async()=>({fen:'start',moves:[{uci:'e2e4',moves:[]}]})};return null}}};
+ const packed=JSON.stringify({fen:'start',moves:[{uci:'e2e4',moves:[]}]});const env={DB,STUDY_SESSION_SECRET:'x'.repeat(64),STUDIES:{async get(key,options){if(key==='catalog.json')return{json:async()=>catalog};if(key==='public/index.json')return{json:async()=>[[0,packed.length],[packed.length+1,packed.length]]};if(key==='public/puzzles.ndjson'){assert.deepEqual(options.range,{offset:packed.length+1,length:packed.length});return{json:async()=>JSON.parse(packed)}};if(key==='private/puzzles/1.json')return{json:async()=>({fen:'k7/8/8/8/8/8/8/K6K w - - 0 1',chapterName:'Diagram',moves:[],unavailable:'invalid-position'})};if(key.includes('/puzzles/'))return{json:async()=>({fen:'start',moves:[{uci:'e2e4',moves:[]}]})};return null}}};
  const prior=globalThis.fetch;globalThis.fetch=async(url,options)=>new Response(JSON.stringify({id:options.headers.Authorization.includes('alice')?'alice':'bob'}));
  try{
   async function call(path,method='GET',token,data){return worker.fetch(new Request('https://chessanytime.in/study-api/'+path,{method,headers:token?{Authorization:'Bearer '+token}:{},body:data===undefined?undefined:JSON.stringify(data)}),env);}
@@ -23,9 +23,14 @@ test('study access, cycle persistence, first attempt, report gate, and reset',as
   assert.deepEqual((await (await call('public/cycles','GET',alice)).json()).study.parts,catalog.studies[0].parts);
   catalog.studies[0].parts=[{title:'Gap',start:2,end:2}];
   assert.deepEqual((await (await call('public/cycles','GET',alice)).json()).study.parts,[]);catalog.studies[0].parts=valid;
+  const ungraded=await (await call('private/cycles','POST',alice,{})).json(),ur='private/cycles/'+ungraded.cycle.id;
+  const diagram=await (await call(ur+'/puzzle/1','GET',alice)).json();assert.equal(diagram.puzzle.chapterName,'Diagram');assert.equal(diagram.puzzle.moves.length,0);
+  const reviewed=await (await call(ur+'/result/1','POST',alice,{status:'unavailable',seconds:0})).json();assert.equal(reviewed.results[0].status,'unavailable');assert.ok(reviewed.cycle.completed_at);
+  const ungradedReport=await (await call(ur+'/report','GET',alice)).json();assert.equal(ungradedReport.comparisons[0].unavailable,1);
   const init=await (await call('public/cycles','POST',alice,{})).json(),id=init.cycle.id,route='public/cycles/'+id;
   assert.equal((await call(route,'GET',bob)).status,404);
   assert.equal((await call(route+'/report','GET',alice)).status,403);
+  assert.equal((await call(route+'/result/2','POST',alice,{status:'unavailable',seconds:0})).status,400);
   assert.equal((await call(route+'/position/2','POST',alice,{})).status,200);
   assert.equal((await (await call(route+'/puzzle/2','GET',alice)).json()).puzzle.moves[0].uci,'e2e4');
   assert.equal((await (await call(route,'GET',alice)).json()).cycle.current_puzzle,2);
@@ -105,4 +110,15 @@ test('empty or inaccessible bookshelf skips D1 reads',async()=>{
   const response=await worker.fetch(new Request(base,{headers:{Authorization:'Bearer '+session}}),env);
   assert.equal(response.status,200);assert.deepEqual(await response.json(),{studies:[],features:{positionCheckpoint:true}});
  }finally{globalThis.fetch=prior;}
+});
+
+test('migration preserves old rows and supports ungraded results',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec(readFileSync(new URL('../cloudflare/study/schema.sql',import.meta.url),'utf8').replace(", 'unavailable'","").replace(",'unavailable'",""));
+ db.exec("INSERT INTO study_cycles(id,username,study_id,number,total) VALUES('c','alice','book',1,2); INSERT INTO study_results VALUES('c',1,'correct',4)");
+ db.exec(readFileSync(new URL('../cloudflare/study/migrate-unavailable.sql',import.meta.url),'utf8'));
+ assert.equal(db.prepare("SELECT seconds FROM study_results WHERE puzzle=1").get().seconds,4);
+ db.exec("INSERT INTO study_results VALUES('c',2,'unavailable',0)");
+ assert.equal(db.prepare("SELECT COUNT(*) AS n FROM study_results").get().n,2);
+ db.close();
 });

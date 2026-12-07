@@ -165,3 +165,12 @@ button.study-cover:hover{filter:brightness(1.05)}
 .study-book-attempts{display:grid;gap:5px;padding:9px 0;border-top:1px solid var(--study-line);border-bottom:1px solid var(--study-line);font-size:.8rem;color:var(--study-muted)}
 .study-book-attempts>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .study-book-attempts strong{color:var(--study-green);font-variant-numeric:tabular-nums}
+
+/* Optional per-position title lives in the existing header, not another board row. */
+#study-chapter-name{flex:1;text-align:center;color:var(--pw-ink);font:700 clamp(1rem,1.6vw,1.5rem)/1.25 Figtree,Roboto,sans-serif;overflow-wrap:anywhere;min-width:0}
+#study-chapter-name[hidden]{display:none!important}
+@media(max-width:700px){#study-chapter-name{font-size:1rem;text-align:right}}
+
+@media(min-width:1201px){
+ body #study-workspace #puzzles .ca-arena-header:has(#study-chapter-name:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+}

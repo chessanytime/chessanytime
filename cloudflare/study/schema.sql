@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS study_cycles (
 CREATE INDEX IF NOT EXISTS study_cycles_owner ON study_cycles(username,study_id);
 CREATE TABLE IF NOT EXISTS study_results (
  cycle_id TEXT NOT NULL REFERENCES study_cycles(id) ON DELETE CASCADE, puzzle INTEGER NOT NULL,
- status TEXT NOT NULL CHECK(status IN ('correct','incorrect','assisted')), seconds INTEGER NOT NULL CHECK(seconds>=0),
+ status TEXT NOT NULL CHECK(status IN ('correct','incorrect','assisted','unavailable')), seconds INTEGER NOT NULL CHECK(seconds>=0),
  PRIMARY KEY(cycle_id,puzzle)
 );
 CREATE TABLE IF NOT EXISTS study_checkpoints (
