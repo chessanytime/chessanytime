@@ -14,7 +14,7 @@
       const data=await res.json();
       if(!Array.isArray(data.rows))throw Error("Invalid rankings response");
       const rows=data.rows.slice(0,5);
-      if(!rows.length){status.textContent="The week is just getting started. Solve a puzzle to join the rankings.";return}
+      if(!rows.length){status.textContent="No ranked players in the last 7 days. Solve a puzzle to join the rankings.";return}
       const players=rows.map(player=>{
         const rank=Number(player.rank),xp=Number(player.xp);
         if(typeof player.username!=="string"||!player.username.trim()||!Number.isInteger(rank)||rank<1||!Number.isFinite(xp)||xp<0)throw Error("Invalid ranked player");
@@ -50,7 +50,7 @@
       });
       podium.replaceChildren(...podiumCards);podium.hidden=!podiumCards.length;
       target.replaceChildren(...elements);table.hidden=!elements.length;
-      status.textContent="Weekly rankings loaded.";status.classList.add("ca-rank-sr");
+      status.textContent="Last 7 days rankings loaded.";status.classList.add("ca-rank-sr");
     }catch(error){
       if(controller.signal.aborted)return;
       console.error("Homepage leaderboard:",error);
