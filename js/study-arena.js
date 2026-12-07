@@ -333,13 +333,12 @@ function updateProgress(){
  let c=study.cycles.find(x=>x.id===cycle.id);if(!c){c={...cycle};study.cycles.unshift(c);}
  c.attempted=count;c.completed_at=cycle.completed_at;
 }
-// Analyse the exact board on screen, including any position selected using replay.
+// Always analyse the original puzzle position, independent of moves, replay or board flips.
 function studyAnalysisUrl(){
- const position=liveReviewFrame?.position||g;
- if(!position||position.representable===false||typeof position.fen!=='function')return null;
- const fen=String(position.fen()||'').trim().replace(/\s+/g,' ');
+ if(!g||unavailablePosition)return null;
+ const fen=String(initialFen||'').trim().replace(/\s+/g,' ');
  if(!/^[prnbqkPRNBQK1-8/]+ [wb] (?:[KQkq]+|-) (?:[a-h][36]|-) \d+ \d+$/.test(fen))return null;
- return 'https://lichess.org/analysis/'+fen.replace(/ /g,'_')+'?color='+(flip?'black':'white');
+ return 'https://lichess.org/analysis/'+fen.replace(/ /g,'_')+'?color='+(fen.split(' ')[1]==='b'?'black':'white');
 }
 function studyCanAnalyze(){
  return !!g&&!unavailablePosition&&(wrong||done)&&!!studyAnalysisUrl();
