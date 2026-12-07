@@ -178,3 +178,30 @@ body main#tournaments.pg .ca-event-hero-photo img {
   #tournaments .ca-event-hero .hub-btn {font-size:.84rem;padding:10px 12px}
   #tournaments .ca-event-jumps {font-size:.83rem}
 }
+
+/* A single upcoming Swiss is a featured event, not an empty three-card grid. */
+#tournaments #ca-event-upcoming-grid {grid-template-columns:minmax(0,1fr)}
+#tournaments #ca-event-upcoming-grid .ca-event-live-card {
+  padding:clamp(16px,2vw,26px);gap:8px;align-items:start;
+}
+#tournaments #ca-event-upcoming-grid .ca-event-live-card h3 {
+  font-size:clamp(1.35rem,2vw,1.75rem)!important;
+}
+#tournaments #ca-event-upcoming-grid .hub-actions {gap:8px;align-items:center;padding-top:3px}
+#tournaments #ca-event-upcoming-grid .hub-actions a:first-child {
+  display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;
+  border-radius:8px;background:#e2b977;color:#172536;text-decoration:none;
+}
+#tournaments #ca-event-upcoming-grid .hub-actions a:first-child:hover {background:#efca90}
+#tournaments #ca-event-upcoming-grid .ca-card-countdown {
+  font-size:clamp(1.05rem,1.6vw,1.4rem);font-weight:750;
+}
+@media(min-width:760px) {
+  #tournaments #ca-event-upcoming-grid .ca-event-live-card {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,auto);
+    column-gap:28px;row-gap:6px;align-items:center;
+  }
+  #tournaments #ca-event-upcoming-grid .ca-event-live-card > :not(.ca-card-countdown,.hub-actions) {grid-column:1}
+  #tournaments #ca-event-upcoming-grid .ca-card-countdown {grid-column:2;grid-row:2}
+  #tournaments #ca-event-upcoming-grid .hub-actions {grid-column:2;grid-row:3 / span 2;justify-content:flex-start;margin-top:0}
+}
