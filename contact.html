@@ -10,16 +10,15 @@
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <style>
-#contact .contact-team{margin:64px 0}
+#contact .contact-team{margin:48px 0}
 #contact .contact-team h3{margin:0 0 10px;font-size:clamp(1.8rem,3vw,2.5rem)}
-#contact .contact-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:28px}
-#contact .contact-person{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;background:#fffdf8;color:#172844;border:1px solid #e4ddd0;border-radius:14px}
-#contact .contact-avatar{display:grid;place-items:center;width:100%;aspect-ratio:4/5;overflow:hidden;background:#eee9df;color:#8b795c;font:600 clamp(3rem,7vw,5rem) Poppins,sans-serif}
+#contact .contact-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,190px));justify-content:start;gap:clamp(10px,1.4vw,18px);margin-top:22px}
+#contact .contact-person{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;background:#fffdf8;color:#172844;border:1px solid #e4ddd0;border-radius:10px}
+#contact .contact-avatar{display:grid;place-items:center;width:100%;aspect-ratio:4/5;max-height:238px;overflow:hidden;background:#eee9df;color:#8b795c;font:600 clamp(2rem,4vw,3rem) Poppins,sans-serif}
 #contact .contact-avatar img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-#contact .contact-bio{padding:18px 12px;text-align:center}
-#contact .contact-person h4{font:600 clamp(1.05rem,2vw,1.45rem)/1.3 Poppins,sans-serif;margin:0;color:inherit;overflow-wrap:anywhere}
-@media(max-width:850px){#contact .contact-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){#contact .contact-team-grid{grid-template-columns:1fr;gap:20px}#contact .contact-person{max-width:460px;width:100%;margin-inline:auto}}
+#contact .contact-bio{padding:10px 7px;text-align:center}
+#contact .contact-person h4{font:600 clamp(.85rem,1.4vw,1.05rem)/1.35 Poppins,sans-serif;margin:0;color:inherit;overflow-wrap:anywhere}
+@media(max-width:520px){#contact .contact-team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#contact .contact-person{max-width:190px;width:100%}}
 </style>
 <link rel="stylesheet" href="css/site-footer.css?v=1">
 </head>
