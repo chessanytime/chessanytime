@@ -47,7 +47,7 @@ function renderBlog(){
  tools.hidden=posts.length<2;
  function paint(){list.replaceChildren();const q=search.value.trim().toLowerCase(),chosen=category.value;
  const matches=posts.filter(p=>(!chosen||(p.category||'Chess')===chosen)&&(!q||[p.title,p.summary,p.category].filter(Boolean).join(' ').toLowerCase().includes(q)));
- if(!matches.length){const msg=document.createElement('p');msg.className='ca-journal-empty';msg.textContent=posts.length?'No articles match your search.':'New articles coming soon.';list.append(msg);return;}
+ if(!matches.length){const msg=document.createElement('p');msg.className='ca-journal-empty';msg.textContent=posts.length?'No articles match your search.':'No articles available.';list.append(msg);return;}
  for(const post of matches){const a=document.createElement('a');a.className='card pc2 ca-journal-card';a.href='article.html?slug='+encodeURIComponent(post.slug);
  let cover;if(post.thumbnail){cover=document.createElement('img');cover.className='blog-thumb';cover.src=post.thumbnail;cover.alt=post.thumbnailAlt||'';cover.loading='lazy';cover.decoding='async';}else{cover=document.createElement('div');cover.className='blog-thumb-fallback';const label=document.createElement('small');label.textContent='CHESS ANYTIME · '+(post.category||'CHESS').toUpperCase();const title=document.createElement('strong');title.textContent=post.coverTitle||post.title;const sub=document.createElement('span');sub.textContent=post.coverSubtitle||'Read the article';cover.append(label,title,sub);}
  const content=document.createElement('div');content.className='ca-journal-card-copy';const meta=document.createElement('div');meta.className='ca-journal-meta';meta.textContent=(post.category||'Chess')+' · '+fmt(post.date)+' · '+readingTime(post);
