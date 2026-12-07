@@ -269,3 +269,15 @@ test('Shared drawing rings are thin and extend to the square edges',()=>{
  assert.match(drawing,/#bd \.marks circle\{stroke-width:\.0625\}/);
  assert.match(drawing,/circle\[data-preview=true\]\{stroke-width:\.046875\}/);
 });
+
+test('Promotion palette dims only the board and uses circular options with an expanded hover piece',()=>{
+ const style=fs.readFileSync(new URL('../css/puzzle-training.css',import.meta.url),'utf8');
+ assert.match(style,/body:has\(dialog\.ca-board-promotion\[open\]\) #bd\{filter:brightness\(\.58\)\}/);
+ assert.match(style,/\.promotion-options button\{[^}]*border-radius:50%!important/);
+ assert.match(style,/\.promotion-options button img\{[^}]*transform:scale\(\.8\)/);
+ assert.match(style,/button:not\(:disabled\):hover\{border-radius:0!important/);
+ assert.match(style,/button:not\(:disabled\):hover img\{transform:scale\(1\)\}/);
+ assert.match(style,/ca-board-promotion::backdrop\{background:transparent!important\}/);
+ assert.match(html,/puzzle-training\.css\?v=15/);
+ assert.match(fs.readFileSync(new URL('../puzzles.html',import.meta.url),'utf8'),/puzzle-training\.css\?v=15/);
+});
