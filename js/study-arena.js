@@ -134,7 +134,7 @@ const route=(suffix='')=>study.id+'/cycles/'+cycle.id+(suffix?'/'+suffix:'');
 function stopClock(){if(clockStart){elapsed+=Math.max(0,performance.now()-clockStart);clockStart=0;}}
 function startClock(){if(!done&&!puzzleWaiting&&!document.hidden&&!clockStart)clockStart=performance.now();}
 function seconds(){return Math.min(86400,Math.floor((elapsed+(clockStart?performance.now()-clockStart:0))/1000))}
-function stopBoard(){unavailablePosition=false;text('study-chapter-name','');show('study-chapter-name',false);generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
+function stopBoard(){show('study-analyze',false);byId('study-analyze').disabled=true;unavailablePosition=false;text('study-chapter-name','');show('study-chapter-name',false);generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
 function releaseCovers(){coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];}
 function clearState(){clearShelfCache();forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;activePart=null;pendingResults=new Map();saving=null;saveFailed=false;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);}
 function displayShelf(data){
@@ -341,9 +341,13 @@ function studyAnalysisUrl(){
  if(!/^[prnbqkPRNBQK1-8/]+ [wb] (?:[KQkq]+|-) (?:[a-h][36]|-) \d+ \d+$/.test(fen))return null;
  return 'https://lichess.org/analysis/'+fen.replace(/ /g,'_')+'?color='+(flip?'black':'white');
 }
+function studyCanAnalyze(){
+ return !!g&&!unavailablePosition&&(wrong||done)&&!!studyAnalysisUrl();
+}
 function controls(){
  const finished=complete(),hasBoard=!!g;
- byId('study-analyze').disabled=!studyAnalysisUrl();
+ const canAnalyze=studyCanAnalyze();
+ show('study-analyze',canAnalyze);byId('study-analyze').disabled=!canAnalyze;
  show('study-board-panel',hasBoard||!finished);show('study-play-card',hasBoard||!finished);
  show('study-completion',finished);
  show('study-part-completion',!finished&&partComplete());
@@ -569,7 +573,7 @@ function review(n){
  if(n>oldIndex&&m)window.boardSound?.(m);else if(n<oldIndex){const next=played[n];if(next){const undone=board.move({from:next.slice(0,2),to:next.slice(2,4),promotion:next[4]});if(undone)window.boardSound?.(undone);board.undo();}}
  draw();controls();
 }
-byId('study-analyze').onclick=()=>{const url=studyAnalysisUrl();if(url)window.open(url,'_blank','noopener,noreferrer');};
+byId('study-analyze').onclick=()=>{if(!studyCanAnalyze())return;const url=studyAnalysisUrl();if(url)window.open(url,'_blank','noopener,noreferrer');};
 byId('study-first').onclick=()=>review(0);byId('study-prev-move').onclick=()=>review(reviewIndex-1);byId('study-next-move').onclick=()=>review(reviewIndex+1);byId('study-last').onclick=()=>review(played.length);
 const studyPromotionDialog=byId('promotion-dialog');
 if(studyPromotionDialog){

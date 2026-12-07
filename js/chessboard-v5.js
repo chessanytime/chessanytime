@@ -79,7 +79,7 @@ function paintMarks(){
   svg.appendChild(group);
   const [x1,y1]=xy(m.from),[x2,y2]=xy(m.to),color=markColours[m.col]||markColours.g;
   if(m.from===m.to){
-   const c=document.createElementNS(svgNS,'circle');c.setAttribute('cx',x1);c.setAttribute('cy',y1);c.setAttribute('r','.43');
+   const c=document.createElementNS(svgNS,'circle');c.setAttribute('cx',x1);c.setAttribute('cy',y1);c.setAttribute('r','.46875');if(m.preview)c.setAttribute('data-preview','true');
    c.setAttribute('fill','none');c.setAttribute('stroke',color);group.appendChild(c);
   }else{
    // One continuous silhouette avoids a visible seam or doubled opacity

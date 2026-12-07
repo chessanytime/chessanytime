@@ -248,3 +248,24 @@ test('Analyze on Lichess uses the displayed FEN, including replay, and no authen
  assert.match(html,/id="study-analyze"/);
  assert.match(js,/window\.open\(url,'_blank','noopener,noreferrer'\)/);
 });
+
+test('Analysis only unlocks after a wrong attempt, solution reveal or completion, never a hint alone',()=>{
+ const c=vm.createContext({g:{fen:()=> '8/8/8/8/8/8/4K3/6k1 w - - 0 1'},liveReviewFrame:null,flip:false,wrong:false,done:false,assisted:false,unavailablePosition:false});
+ vm.runInContext(js.slice(js.indexOf('function studyAnalysisUrl('),js.indexOf('function controls()')),c);
+ assert.equal(c.studyCanAnalyze(),false);
+ c.assisted=true;assert.equal(c.studyCanAnalyze(),false);
+ c.wrong=true;assert.equal(c.studyCanAnalyze(),true);
+ c.wrong=false;c.done=true;assert.equal(c.studyCanAnalyze(),true);
+ c.unavailablePosition=true;assert.equal(c.studyCanAnalyze(),false);
+ c.unavailablePosition=false;c.g=null;assert.equal(c.studyCanAnalyze(),false);
+ assert.match(html,/id="study-analyze"[^>]*hidden disabled/);
+ assert.match(js,/show\('study-analyze',canAnalyze\)/);
+ assert.match(js,/onclick=\(\)=>\{if\(!studyCanAnalyze\(\)\)return/);
+});
+test('Shared drawing rings are thin and extend to the square edges',()=>{
+ const drawing=fs.readFileSync(new URL('../css/board-drawing.css',import.meta.url),'utf8');
+ const board=fs.readFileSync(new URL('../js/chessboard-v5.js',import.meta.url),'utf8');
+ assert.match(board,/c\.setAttribute\('r','\.46875'\)/);
+ assert.match(drawing,/#bd \.marks circle\{stroke-width:\.0625\}/);
+ assert.match(drawing,/circle\[data-preview=true\]\{stroke-width:\.046875\}/);
+});

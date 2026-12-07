@@ -1,6 +1,6 @@
 /* Shared puzzle and PGN drawing controls */
 #bd .marks line{stroke-width:.115;stroke-linecap:round}
-#bd .marks circle{stroke-width:.085}
+#bd .marks circle{stroke-width:.0625}
 #bd.drawing-mode,#bd.drawing-mode .sq{cursor:pointer}
 #bd.is-marking,#bd.is-marking *,body.ca-board-marking,body.ca-board-marking *{cursor:pointer!important}
 .board-drawing-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 3px}
@@ -34,7 +34,8 @@
 #bd .co.r{top:3px;left:3px;right:auto}#bd .co.f{bottom:3px;right:3px;left:auto}
 #bd .sq.l .co{color:#946e4e}#bd .sq.d .co{color:#f0d9b5}
 #bd .marks line{stroke-width:.156;stroke-linecap:round}
-#bd .marks circle{stroke-width:.09}
+#bd .marks circle{stroke-width:.0625}
+#bd .marks circle[data-preview=true]{stroke-width:.046875}
 #bd .drag-ghost{filter:none}
 #bd.drawing-mode .sq{cursor:pointer}
 #pgn .board-frame,#puzzles .board-frame{padding:0;border-radius:3px;background:transparent;box-shadow:none}
