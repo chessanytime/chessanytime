@@ -1,0 +1,20 @@
+name: Sunday Swiss scheduler
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chessanytime-sunday-swiss
+  cancel-in-progress: false
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create next Sunday Swiss if missing
+        env:
+          LICHESS_SWISS_TOKEN: ${{ secrets.LICHESS_SWISS_TOKEN }}
+        run: python3 tools/schedule_sunday_swiss.py

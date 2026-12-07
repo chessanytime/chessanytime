@@ -14,7 +14,7 @@ const filter=$("ca-event-filter"),archive=$("ca-event-grid");
 if(filter&&archive)filter.addEventListener("change",()=>{for(const card of archive.querySelectorAll("article"))card.hidden=filter.value!=="all"&&filter.value!==card.dataset.eventType;});
 const up=$("ca-event-upcoming-grid"),completed=$("ca-event-completed-grid"),upStatus=$("ca-event-live-status"),pastStatus=$("ca-event-results-status"),more=$("ca-event-more");
 if(!up||!completed||!upStatus||!pastStatus||!more)return;
-const origin="https://lichess.org",team="chess-any-time",known=["oy5PXh5p","vkvkxww6","vkruej27"];
+const origin="https://lichess.org",team="chess-anytime";
 const idOK=id=>typeof id==="string"&&/^[A-Za-z0-9]{8}$/.test(id);
 const dateFmt=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"});
 let chain=Promise.resolve(),blockedUntil=0;
@@ -46,7 +46,7 @@ function normalize(x,kind){
  const clock=x.clock&&Number.isFinite(x.clock.limit)&&Number.isFinite(x.clock.increment)?(x.clock.limit/60)+"+"+x.clock.increment:null;
  const seconds=x.clock?Number(x.clock.limit)+40*Number(x.clock.increment):NaN;
  const speed=Number.isFinite(seconds)?seconds<180?"bullet":seconds<480?"blitz":seconds<1500?"rapid":"classical":"other";
- return {id:x.id,kind,start,state,name:String(name),clock,speed,rounds:x.nbRounds,minutes:x.minutes,players:x.nbPlayers,rated:x.rated,winner:x.winner?.name||x.winner?.id};
+ return {id:x.id,kind,start,state,name:String(name),clock,speed,rounds:x.nbRounds,minutes:x.minutes,players:x.nbPlayers,rated:x.rated,winner:(typeof x.winner==="string"?x.winner:x.winner?.name||x.winner?.id)};
 }
 const url=t=>origin+"/"+(t.kind==="swiss"?"swiss":"tournament")+"/"+t.id;
 const resultCache=new Map();
@@ -69,13 +69,13 @@ function card(t){
     const rows=await standings(t);
     const podium=el("div","ca-event-podium");podium.setAttribute("aria-label","Final top three");
     const ranks=new Set();
-    for(const p of rows){const rank=Number(p.rank),name=p.username;if(![1,2,3].includes(rank)||ranks.has(rank)||typeof name!=="string"||!name)continue;ranks.add(rank);
+    for(const p of rows){const rank=Number(p.rank),name=p.username||p.user?.name||p.user?.id;if(![1,2,3].includes(rank)||ranks.has(rank)||typeof name!=="string"||!name)continue;ranks.add(rank);
       const place=el("div","ca-event-place");place.dataset.rank=rank;const player=link((p.title?p.title+" ":"")+name,origin+"/@/"+encodeURIComponent(name));const score=p.points??p.score;
       place.append(player,el("small","",Number.isFinite(score)?score+" pts":""),el("span","ca-event-step",String(rank)));podium.append(place);}
     if(ranks.size)result.replaceChildren(podium);else note.textContent=t.winner?"Winner: "+t.winner:"No final standings available.";
    }catch{note.textContent=(t.winner?"Winner: "+t.winner+" · ":"")+"Podium unavailable; see full standings.";}
   };
-  if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void load();}},{rootMargin:"120px"});observer.observe(a);}else void load();
+  void load();
  }
  a.append(actions);return a;
 }
@@ -84,12 +84,24 @@ const format=$("ca-live-format"),speed=$("ca-live-speed"),refresh=$("ca-event-re
 const matches=t=>(format.value==="all"||t.kind===format.value)&&(speed.value==="all"||t.speed===speed.value);
 function showMore(){for(const t of past.slice(shown,shown+6))completed.append(card(t));shown=Math.min(shown+6,past.length);more.hidden=shown>=past.length;}
 more.addEventListener("click",showMore);
-function renderNext(active){const t=active.find(t=>t.state==="created"&&t.start>Date.now());next.replaceChildren();next.hidden=!t;if(!t)return;const copy=el("div");copy.append(el("span","ca-event-meta","NEXT TOURNAMENT"),el("h3","",t.name),el("p","",dateFmt.format(t.start)+" IST"));const a=link("Join on Lichess ↗",url(t));a.className="hub-btn primary";copy.append(a);const clock=el("div","ca-countdown");clock.dataset.countdownStart=t.start;clock.setAttribute("aria-label","Time until scheduled start");for(const label of ["Days","Hours","Minutes","Seconds"]){const u=el("div","ca-countdown-unit");u.append(el("b","","00"),el("small","",label));clock.append(u);}next.append(copy,clock);}
-function render(){const active=allEvents.filter(t=>t.state!=="finished"&&matches(t)).sort((a,b)=>(a.state==="started"?0:1)-(b.state==="started"?0:1)||a.start-b.start),filteredPast=allEvents.filter(t=>t.state==="finished"&&matches(t)).sort((a,b)=>b.start-a.start);
-const sig=JSON.stringify([active,filteredPast,format.value,speed.value]);if(sig!==signature){signature=sig;up.replaceChildren(...active.map(card));past=filteredPast;completed.replaceChildren();shown=0;showMore();}renderNext(active);
-upStatus.textContent=failures===6&&!allEvents.length?"Unable to reach Lichess. Check the team tournament page.":active.length?(failures?"Some feeds unavailable; showing last available information.":""):failures?"No matching events in available data.":"No upcoming or ongoing tournaments match these filters.";
-pastStatus.textContent=failures===6&&!allEvents.length?"Live results unavailable. The archive below is still available.":filteredPast.length?(failures?"Showing last available results.":"Recent Lichess team tournaments · final standings"):"No matching completed online tournaments.";
-updateClocks();void renderHall();}
+function isSundaySwiss(t){return t.kind==="swiss"&&t.clock==="15+10"&&t.rounds===4&&new Date(t.start).getUTCDay()===0&&new Date(t.start).getUTCHours()===14&&new Date(t.start).getUTCMinutes()===0;}
+function plannedCard(){
+ const start=window.caNextSundaySwiss();
+ const a=el("article","ca-event-live-card");
+ a.append(el("span","ca-event-meta","Weekly schedule · Swiss"),el("h3","","Chess AnyTime Sunday Swiss"),el("p","",dateFmt.format(start)+" IST"),el("p","","15+10 rapid · 4 rounds · Rated"));
+ const timer=el("p","ca-card-countdown");timer.dataset.countdownStart=start;a.append(timer);
+ a.append(el("p","ca-event-result-note","Registration is not confirmed yet. The direct Lichess link appears when the tournament is created."));
+ const actions=el("div","hub-actions");actions.append(link("Visit Lichess team ↗",origin+"/team/"+team));a.append(actions);return a;
+}
+function render(){
+ const active=allEvents.filter(t=>isSundaySwiss(t)&&(t.state==="created"&&t.start>Date.now()||t.state==="started"&&Date.now()-t.start<6*3600000)).sort((a,b)=>a.start-b.start).slice(0,1);
+ const filteredPast=allEvents.filter(t=>t.state==="finished"&&matches(t)).sort((a,b)=>b.start-a.start);
+ const sig=JSON.stringify([active,filteredPast,format.value,speed.value,window.caNextSundaySwiss()]);if(sig!==signature){signature=sig;up.replaceChildren(active.length?card(active[0]):plannedCard());past=filteredPast;completed.replaceChildren();shown=0;showMore();}
+ next.hidden=true;
+ upStatus.textContent=active.length?"":failures?"The weekly schedule is shown; live confirmation is temporarily unavailable.":"The next tournament is scheduled weekly; awaiting a confirmed Lichess listing.";
+ pastStatus.textContent=failures===6&&!allEvents.length?"Live results unavailable. The archive below is still available.":filteredPast.length?(failures?"Showing last available results.":"Recent Lichess team tournaments · final standings"):"No matching completed online tournaments.";
+ updateClocks();void renderHall();
+}
 format.addEventListener("change",render);speed.addEventListener("change",render);
 const feeds=new Map();let lastAttempt=0;
 async function load(){if(loading)return;loading=true;lastAttempt=Date.now();refresh.disabled=true;sync.textContent="Updating tournaments…";failures=0;
@@ -100,7 +112,7 @@ refresh.addEventListener("click",()=>void load());
 setInterval(()=>{if(!document.hidden&&navigator.onLine)void load();},120000);addEventListener("online",()=>void load());document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine&&Date.now()-lastAttempt>120000)void load();});
 let hallVisible=false,hallBusy=false;
 async function renderHall(){if(!hallVisible||hallBusy)return;const root=$("ca-hall-online"),status=$("ca-hall-status"),latest=allEvents.filter(t=>t.state==="finished").sort((a,b)=>b.start-a.start).slice(0,6),key=latest.map(t=>t.kind+":"+t.id).join(",");if(key===hallKey&&root.childElementCount)return;hallBusy=true;hallKey=key;root.replaceChildren();status.textContent=latest.length?"Loading recent champions…":"No recent online results available yet.";let count=0;
-for(const t of latest){let name=t.winner;try{const rows=await standings(t);name=rows.find(r=>Number(r.rank)===1)?.username||name;}catch{}if(!name)continue;const a=el("article","ca-hall-card"),photo=el("div","ca-hall-portrait","♛");photo.setAttribute("aria-hidden","true");const title=el("h3");title.append(link(name,origin+"/@/"+encodeURIComponent(name)));a.append(photo,el("span","ca-event-meta","Tournament winner"),title,el("p","",t.name),link("View results ↗",url(t)));root.append(a);count++;}status.textContent=count?"Recent champions from available Lichess results.":"No champion names available. See full standings.";hallBusy=false;const current=allEvents.filter(t=>t.state==="finished").sort((a,b)=>b.start-a.start).slice(0,6).map(t=>t.kind+":"+t.id).join(",");if(current!==hallKey)void renderHall();}
+for(const t of latest){let name=t.winner;try{const rows=await standings(t);name=(()=>{const top=rows.find(r=>Number(r.rank)===1);return top?.username||top?.user?.name||top?.user?.id||name})();}catch{}if(!name)continue;const a=el("article","ca-hall-card"),photo=el("div","ca-hall-portrait","♛");photo.setAttribute("aria-hidden","true");const title=el("h3");title.append(link(name,origin+"/@/"+encodeURIComponent(name)));a.append(photo,el("span","ca-event-meta","Tournament winner"),title,el("p","",t.name),link("View results ↗",url(t)));root.append(a);count++;}status.textContent=count?"Recent champions from available Lichess results.":"No champion names available. See full standings.";hallBusy=false;const current=allEvents.filter(t=>t.state==="finished").sort((a,b)=>b.start-a.start).slice(0,6).map(t=>t.kind+":"+t.id).join(",");if(current!==hallKey)void renderHall();}
 if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){hallVisible=true;observer.disconnect();void renderHall();}},{rootMargin:"100px"});observer.observe($("event-hall"));}else hallVisible=true;
 void load();
 })();
