@@ -14,7 +14,7 @@ const filter=$("ca-event-filter"),archive=$("ca-event-grid");
 if(filter&&archive)filter.addEventListener("change",()=>{for(const card of archive.querySelectorAll("article"))card.hidden=filter.value!=="all"&&filter.value!==card.dataset.eventType;});
 const up=$("ca-event-upcoming-grid"),completed=$("ca-event-completed-grid"),upStatus=$("ca-event-live-status"),pastStatus=$("ca-event-results-status"),more=$("ca-event-more");
 if(!up||!completed||!upStatus||!pastStatus||!more)return;
-const origin="https://lichess.org",team="chess-anytime";
+const origin="https://lichess.org",team="chess-anytime",MAX_COMPLETED=29;
 const idOK=id=>typeof id==="string"&&/^[A-Za-z0-9]{8}$/.test(id);
 const dateFmt=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"});
 let chain=Promise.resolve(),blockedUntil=0;
@@ -95,7 +95,7 @@ function plannedCard(){
 }
 function render(){
  const active=allEvents.filter(t=>isSundaySwiss(t)&&(t.state==="created"&&t.start>Date.now()||t.state==="started"&&Date.now()-t.start<6*3600000)).sort((a,b)=>a.start-b.start).slice(0,1);
- const filteredPast=allEvents.filter(t=>t.state==="finished"&&matches(t)).sort((a,b)=>b.start-a.start);
+ const filteredPast=allEvents.filter(t=>t.state==="finished").sort((a,b)=>b.start-a.start).slice(0,MAX_COMPLETED).filter(matches);
  const sig=JSON.stringify([active,filteredPast,format.value,speed.value,window.caNextSundaySwiss()]);if(sig!==signature){signature=sig;up.replaceChildren(active.length?card(active[0]):plannedCard());past=filteredPast;completed.replaceChildren();shown=0;showMore();}
  next.hidden=true;
  upStatus.textContent=active.length?"":failures?"The weekly schedule is shown; live confirmation is temporarily unavailable.":"The next tournament is scheduled weekly; awaiting a confirmed Lichess listing.";
@@ -105,7 +105,7 @@ function render(){
 format.addEventListener("change",render);speed.addEventListener("change",render);
 const feeds=new Map();let lastAttempt=0;
 async function load(){if(loading)return;loading=true;lastAttempt=Date.now();refresh.disabled=true;sync.textContent="Updating tournaments…";failures=0;
-for(const kind of ["swiss","arena"]){for(const state of ["created","started","finished"]){const k=kind+":"+state;try{const rows=await request("/api/team/"+team+"/"+kind+"?status="+state+"&max="+(state==="finished"?50:30));feeds.set(k,rows.map(x=>normalize(x,kind)).filter(Boolean));}catch{failures++;}}}
+for(const kind of ["swiss","arena"]){for(const state of ["created","started","finished"]){const k=kind+":"+state;try{const rows=await request("/api/team/"+team+"/"+kind+"?status="+state+"&max="+(state==="finished"?MAX_COMPLETED:30));feeds.set(k,rows.map(x=>normalize(x,kind)).filter(Boolean));}catch{failures++;}}}
 const map=new Map(),order={created:0,started:1,finished:2};for(const group of feeds.values())for(const t of group){const k=t.kind+":"+t.id,old=map.get(k);if(!old||order[t.state]>=order[old.state])map.set(k,t);}
 allEvents=[...map.values()];if(!failures)lastSync=Date.now();sync.textContent=failures?(lastSync?"Some feeds unavailable · last full update "+dateFmt.format(lastSync)+" IST":"Some Lichess feeds unavailable"):"Updated "+dateFmt.format(lastSync)+" IST · auto-refresh every 2 min";loading=false;refresh.disabled=false;render();}
 refresh.addEventListener("click",()=>void load());
