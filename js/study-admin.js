@@ -1,0 +1,26 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id), base='https://chessanytime-study.sos-shubham.workers.dev/study-api/';
+let books=[],groups={},rows=[],selected=new Set(),owner=null,session=null;
+const msg=t=>$('message').textContent=t, names=t=>[...new Set(t.split(/[\s,;]+/).filter(Boolean).map(x=>x.toLowerCase()))];
+async function api(path,data){if(!owner||owner!==lichessToken)throw Error('Login changed. Reload.');if(!session){const r=await fetch(base+'session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:owner}),redirect:'error'});if(!r.ok)throw Error('Login verification failed');session=(await r.json()).session;}
+const send=()=>fetch(base+'admin'+path,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+session,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,redirect:'error',cache:'no-store'});
+let r=await send();if(r.status===401){session=null;return api(path,data);}const v=await r.json();if(!r.ok)throw Error(v.error||'Request failed');if(owner!==lichessToken)throw Error('Login changed');return v;}
+const opt=(v,t)=>new Option(t,v), visible=()=>books.filter(b=>(!$('filter').value||b.visibility===$('filter').value)&&[b.title,b.id,...(b.assigned||[])].join(' ').toLowerCase().includes($('search').value.toLowerCase()));
+function render(){const l=$('list');l.replaceChildren();for(const b of visible()){const label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=selected.has(b.id);c.onchange=()=>c.checked?selected.add(b.id):selected.delete(b.id);label.append(c,document.createTextNode(b.title+' · '+b.visibility+' · '+(b.assigned||[]).join(', ')));l.append(label);}}
+function edit(){const b=books.find(b=>b.id===$('edit').value);if(!b)return;$('title').value=b.title;$('rating').value=b.ratingLevel||'';$('visibility').value=b.visibility;$('users').value=(b.assigned||[]).join(', ');}
+async function load(){const d=await api('');books=d.studies;groups=d.groups;const old=$('edit').value;$('edit').replaceChildren(...books.map(b=>opt(b.id,b.title)));if(books.some(b=>b.id===old))$('edit').value=old;for(const id of ['groupPick','groupEdit'])$(id).replaceChildren(opt('',id==='groupPick'?'Choose group':'New group'),...Object.keys(groups).map(n=>opt(n,n)));render();edit();}
+function progress(){const q=$('student').value.toLowerCase();$('rows').replaceChildren();for(const r of rows){const title=books.find(b=>b.id===r.study_id)?.title||r.study_id;if(!(r.username+' '+title).toLowerCase().includes(q))continue;const tr=document.createElement('tr'),graded=r.attempted-(r.unavailable||0);for(const v of [r.username,title,r.number,r.attempted+'/'+r.total,graded?Math.round(100*r.correct/graded)+'%':'—',Math.round((r.seconds||0)/60)+' min',r.completed_at||'In progress']){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('rows').append(tr);}}
+const run=fn=>async()=>{try{msg('Working…');await fn();msg('Ready.');}catch(e){msg(e.message);}};
+async function change(changes){await api('/studies',{changes});await load();}
+function bulk(fields){if(!selected.size)throw Error('Select studies first.');if(selected.size>100)throw Error('Select at most 100 studies per update.');return change([...selected].map(id=>({id,...fields})));}
+$('search').oninput=$('filter').onchange=render;$('edit').onchange=edit;$('student').oninput=progress;$('all').onclick=()=>{visible().forEach(b=>selected.add(b.id));render();};$('none').onclick=()=>{selected.clear();render();};
+$('assign').onclick=run(async()=>{const a=[...new Set([...names($('bulk').value),...(groups[$('groupPick').value]||[])])];if(!a.length)throw Error('Enter students or select a group.');if(confirm('Restrict selected studies and add these students?'))await bulk({visibility:'restricted',addAssigned:a});});
+$('publish').onclick=run(()=>bulk({visibility:'public'}));$('draft').onclick=run(()=>bulk({visibility:'draft'}));
+$('save').onclick=run(()=>change([{id:$('edit').value,title:$('title').value,ratingLevel:$('rating').value,visibility:$('visibility').value,assigned:names($('users').value)}]));
+$('groupEdit').onchange=()=>{const n=$('groupEdit').value;$('groupName').value=n;$('members').value=(groups[n]||[]).join(', ');};
+$('saveGroup').onclick=run(async()=>{const n=$('groupName').value.trim();if(!n)throw Error('Enter group name.');await api('/groups',{...groups,[n]:names($('members').value)});await load();});
+$('deleteGroup').onclick=run(async()=>{const n=$('groupEdit').value;if(!n||!confirm('Delete group? Existing study assignments remain.'))return;const next={...groups};delete next[n];await api('/groups',next);await load();});
+$('progress').onclick=run(async()=>{rows=(await api('/progress')).rows;progress();});
+async function init(){await lichessReady;if(!me||!lichessToken){$('login').hidden=false;msg('Please log in as administrator.');return;}owner=lichessToken;await load();$('panel').hidden=false;msg('Administrator verified.');}
+document.addEventListener('ca-shared-session-change',()=>{$('panel').hidden=true;location.reload();});init().catch(e=>msg(e.message));
+})();
