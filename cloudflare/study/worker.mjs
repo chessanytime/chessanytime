@@ -114,6 +114,42 @@ async function handler(req,env){
  }
  const user=await identity(req,env);
  const studies=await catalog(env);
+
+ if(path[0]==='admin'){
+  if(user!=='shubham-singh')return error('Forbidden.',403);
+  if(path.length===1&&req.method==='GET'){
+   const groups=await env.STUDIES.get('admin-groups.json');
+   return json({studies,groups:groups?await groups.json():{}});
+  }
+  if(path[1]==='progress'&&req.method==='GET'){
+   const q=await env.DB.prepare("SELECT c.username,c.study_id,c.number,c.total,c.started_at,c.completed_at,COUNT(r.puzzle) attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) unavailable,SUM(r.seconds) seconds FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id GROUP BY c.id ORDER BY c.started_at DESC LIMIT 2000").all();
+   return json({rows:q.results});
+  }
+  const usernames=a=>{if(!Array.isArray(a)||a.length>500||a.some(x=>typeof x!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(x)))fail('Invalid usernames.');return [...new Set(a.map(x=>x.toLowerCase()))];};
+  if(path[1]==='groups'&&req.method==='POST'){
+   const d=await body(req);if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).length>100)fail('Invalid groups.');
+   const groups=Object.create(null);for(const [n,a] of Object.entries(d)){if(!/^[a-zA-Z0-9 _-]{1,60}$/.test(n))fail('Invalid group name.');groups[n]=usernames(a);}
+   await env.STUDIES.put('admin-groups.json',JSON.stringify(groups));return json({ok:true});
+  }
+  if(path[1]==='studies'&&req.method==='POST'){
+   const d=await body(req);if(!Array.isArray(d.changes)||!d.changes.length||d.changes.length>100)fail('Invalid changes.');
+   const obj=await env.STUDIES.get('catalog.json');if(!obj)fail('Catalog missing.',404);
+   const raw=await obj.json();
+   for(const change of d.changes){
+    const s=raw.studies.find(x=>x.id===change.id);if(!s)fail('Unknown study.',404);
+    if(change.visibility!==undefined){if(!['public','restricted','draft'].includes(change.visibility))fail('Invalid visibility.');s.visibility=change.visibility;}
+    if(change.assigned!==undefined)s.assigned=usernames(change.assigned);
+    if(change.addAssigned!==undefined)s.assigned=usernames([...(s.assigned||[]),...usernames(change.addAssigned)]);
+    if(change.title!==undefined){if(typeof change.title!=='string'||!change.title.trim()||change.title.length>200)fail('Invalid title.');s.title=change.title.trim();}
+    if(change.ratingLevel!==undefined){if(typeof change.ratingLevel!=='string'||change.ratingLevel.length>80)fail('Invalid rating.');s.ratingLevel=change.ratingLevel.trim();}
+   }
+   const result=await env.STUDIES.put('catalog.json',JSON.stringify(raw,null,2),{onlyIf:{etagMatches:obj.etag}});
+   if(!result)fail('Catalog changed. Reload and retry.',409);
+   return json({ok:true});
+  }
+  return error('Unknown admin route.',404);
+ }
+
  if(path.length===0&&req.method==='GET'){
   const visible=studies.filter(s=>allowed(s,user)),features={positionCheckpoint:true};
   // Don't scan player records at all if the catalog is empty or inaccessible.
