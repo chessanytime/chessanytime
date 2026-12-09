@@ -67,6 +67,10 @@ async function state(env,c){
  return {cycle:c,results:rows.results};
 }
 const safeSeconds=n=>integer(n,0,86400);
+function attemptStatements(env,c,puzzle,data){
+ const attempts=Array.isArray(data.attempts)?data.attempts.slice(0,100):[];
+ return attempts.filter(a=>a&&typeof a.id==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(a.id)&&typeof a.fen==='string'&&a.fen.length<=120&&typeof a.uci==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(a.uci)&&typeof a.san==='string'&&a.san.length<=20&&Number.isSafeInteger(a.at)).map(a=>env.DB.prepare('INSERT OR IGNORE INTO study_move_attempts(cycle_id,puzzle,attempt_id,fen,uci,san,correct,recorded_at) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM study_results WHERE cycle_id=? AND puzzle=?)').bind(c.id,puzzle,a.id,a.fen,a.uci,a.san,a.correct===true?1:0,a.at,c.id,puzzle));
+}
 async function puzzleData(env,s,puzzle){
  const id=s.id;
   // A single packed object enables direct R2 uploads without thousands of separate files.
@@ -179,6 +183,7 @@ async function handler(req,env){
    const {confirm}=await body(req);if(confirm!=='RESET')return error('Confirmation required.');
    await env.DB.batch([
     env.DB.prepare('DELETE FROM study_checkpoints WHERE cycle_id IN (SELECT id FROM study_cycles WHERE username=? AND study_id=?)').bind(user,id),
+    env.DB.prepare('DELETE FROM study_move_attempts WHERE cycle_id IN (SELECT id FROM study_cycles WHERE username=? AND study_id=?)').bind(user,id),
     env.DB.prepare('DELETE FROM study_results WHERE cycle_id IN (SELECT id FROM study_cycles WHERE username=? AND study_id=?)').bind(user,id),
     env.DB.prepare('DELETE FROM study_cycles WHERE username=? AND study_id=?').bind(user,id)
    ]);return json({ok:true});
@@ -195,7 +200,8 @@ async function handler(req,env){
   const comparisonRows=await env.DB.prepare(`SELECT c.number,c.total,c.completed_at,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) AS unavailable,SUM(r.seconds) AS seconds
     FROM study_cycles c JOIN study_results r ON r.cycle_id=c.id WHERE c.username=? AND c.study_id=? AND c.completed_at IS NOT NULL GROUP BY c.id ORDER BY c.number`).bind(user,id).all();
   const comparisons=comparisonRows.results;
-  return json({...data,comparisons});
+  const moves=await env.DB.prepare('SELECT puzzle,fen,uci,san,correct,recorded_at FROM study_move_attempts WHERE cycle_id=? ORDER BY recorded_at,attempt_id').bind(c.id).all();
+  return json({...data,comparisons,attempts:moves.results});
  }
  const puzzle=integer(Number(puzzleStr),1,c.total);
  if(sub==='puzzle'&&req.method==='GET'){
@@ -214,9 +220,9 @@ async function handler(req,env){
  if(sub==='checkpoint'&&req.method==='POST'){
   const data=await body(req),seconds=safeSeconds(data.seconds);
   // Flags and elapsed time cannot be reset by retrying. Existing final rows are immutable.
-  await env.DB.prepare(`INSERT INTO study_checkpoints(cycle_id,puzzle,wrong,assisted,seconds)
+  await env.DB.batch([...attemptStatements(env,c,puzzle,data),env.DB.prepare(`INSERT INTO study_checkpoints(cycle_id,puzzle,wrong,assisted,seconds)
     SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM study_results WHERE cycle_id=? AND puzzle=?)
-    ON CONFLICT(cycle_id,puzzle) DO UPDATE SET wrong=MAX(wrong,excluded.wrong),assisted=MAX(assisted,excluded.assisted),seconds=MAX(seconds,excluded.seconds)`).bind(c.id,puzzle,data.wrong===true?1:0,data.assisted===true?1:0,seconds,c.id,puzzle).run();
+    ON CONFLICT(cycle_id,puzzle) DO UPDATE SET wrong=MAX(wrong,excluded.wrong),assisted=MAX(assisted,excluded.assisted),seconds=MAX(seconds,excluded.seconds)`).bind(c.id,puzzle,data.wrong===true?1:0,data.assisted===true?1:0,seconds,c.id,puzzle)]);
   return json({ok:true});
  }
  if(sub==='result'&&req.method==='POST'){
@@ -226,6 +232,7 @@ async function handler(req,env){
    const p=await puzzleData(env,s,puzzle);if(!p.unavailable&&p.moves.length)return error('This puzzle has a recorded solution.');
   }
   await env.DB.batch([
+   ...attemptStatements(env,c,puzzle,data),
    env.DB.prepare(`INSERT OR IGNORE INTO study_results(cycle_id,puzzle,status,seconds)
     VALUES(?,?,CASE WHEN ?='unavailable' THEN 'unavailable' WHEN ?='incorrect' OR COALESCE((SELECT wrong FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'incorrect' WHEN ?='assisted' OR COALESCE((SELECT assisted FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'assisted' ELSE 'correct' END,MAX(?,COALESCE((SELECT seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)))`).bind(c.id,puzzle,data.status,data.status,c.id,puzzle,data.status,c.id,puzzle,seconds,c.id,puzzle),
    env.DB.prepare('DELETE FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle),
