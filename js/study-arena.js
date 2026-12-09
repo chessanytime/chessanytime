@@ -251,8 +251,7 @@ async function run(action,allowPending=false){
 async function openStudy(book){
  await run(async()=>{
   shelfRevision++;study=book;
-  let current=book.cycles?.[0];
-  if(!current){const data=await api(book.id+'/cycles');study={...book,...data.study,cycles:data.cycles};current=data.cycles[0];}
+  const history=await api(book.id+'/cycles');study={...book,...history.study,cycles:history.cycles};const current=history.cycles[0];
   const state=current?await api(book.id+'/cycles/'+current.id):await api(book.id+'/cycles','POST',{});
   await openCycle(state);
  });
@@ -369,7 +368,7 @@ function controls(){
  show('study-save',saveFailed);byId('study-save').disabled=!!saving;
  for(const id of ['study-first','study-prev-move'])byId(id).disabled=!done||!g||reviewIndex<=0;
  for(const id of ['study-next-move','study-last'])byId(id).disabled=!done||!g||reviewIndex>=played.length;
- show('study-history-report',!!study?.cycles?.some(c=>c.completed_at));byId('study-history-report').disabled=busy||pendingResults.size>0||puzzleWaiting;byId('study-report').disabled=busy||!finished;byId('study-new').disabled=busy||!finished;
+ show('study-history-report',!!study);byId('study-history-report').disabled=busy||pendingResults.size>0||puzzleWaiting;byId('study-report').disabled=busy||!finished;byId('study-new').disabled=busy||!finished;
 }
 async function checkpoint(){
  if(!study||!cycle||!g||results.has(number)||done)return;
@@ -610,7 +609,7 @@ function openHistoryReport(){return run(async()=>{
  const chooser=byId('study-report-cycle');chooser.replaceChildren();
  const completed=data.cycles.filter(c=>c.completed_at);
  for(const c of completed){const opt=document.createElement('option');opt.value=c.id;opt.textContent='Cycle '+c.number;chooser.append(opt);}
- if(!completed.length){startClock();return;}
+ if(!completed.length){startClock();alert('No completed cycle reports yet.');return;}
  const selected=completed.find(c=>c.id===cycle.id)||completed[0];chooser.value=selected.id;show('study-report-history',completed.length>1);
  try{report(await api(study.id+'/cycles/'+selected.id+'/report'));}catch(e){startClock();throw e;}
 });}
