@@ -35,7 +35,13 @@ body #puzzles .board-frame .ca-board-resize {
 }
 </style>
 <link rel="stylesheet" href="css/study-arena.css?v=12">
-<style>html { scrollbar-gutter: stable; } @supports not (scrollbar-gutter: stable) { html { overflow-y: scroll; } }</style>
+<style>
+html { overflow-y: scroll !important; scrollbar-gutter: stable; }
+.ca-analysis-tree { display:flex; flex-wrap:wrap; align-items:center; gap:4px; width:100%; max-width:100%; min-width:0; box-sizing:border-box; margin:4px 0; }
+.ca-analysis-tree[hidden] { display:none !important; }
+.ca-analysis-move { flex:0 0 auto; white-space:nowrap; padding:3px 7px; font-size:.85rem; }
+.ca-analysis-move[aria-pressed="true"] { outline:1px solid #e5b77f; }
+</style>
 </head><body data-page="study" id="top">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
@@ -106,5 +112,5 @@ body #puzzles .board-frame .ca-board-resize {
 </div></div></div></section>
 <section id="study-report-view" class="study-panel study-report" hidden><div class="study-report-toolbar"><button id="study-report-close" class="study-secondary">← Back to study</button></div><div id="study-report-history" class="study-report-history" hidden><label for="study-report-cycle">Previous reports</label><select id="study-report-cycle"></select></div><div id="study-report-content"></div></section>
 </main>
-<script src="js/main.js?v=10"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=8"></script><script src="js/board-sound.js?v=4"></script><div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/study-arena.js?v=17"></script><script src="js/chessboard-v5.js?v=24"></script>
+<script src="js/main.js?v=10"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=8"></script><script src="js/board-sound.js?v=4"></script><div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/study-arena.js?v=17"></script><script src="js/chessboard-v5.js?v=25"></script>
 <script>function caAdminLink(){document.getElementById('study-admin-link').hidden=String(me?.id||'').toLowerCase()!=='shubham-singh';}lichessReady.then(caAdminLink);document.addEventListener('ca-shared-session-change',caAdminLink);</script></body></html>
