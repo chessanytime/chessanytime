@@ -202,6 +202,7 @@ if(promotionDialog){
  addEventListener('scroll',reposition,{capture:true,passive:true});
 }
 function play(from,to,promotion){
+ if(typeof caAnalysisPlay==='function'&&caAnalysisPlay(from,to,promotion))return;
  if(puzzleCanPremove()){puzzleQueuePremove(from,to,promotion);return;}
  if(!g||done||puzzleWaiting||g.turn()!==cur.side0)return;
  const legal=g.moves({square:from,verbose:true}).filter(move=>move.to===to);
