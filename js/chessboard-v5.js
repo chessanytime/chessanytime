@@ -1,5 +1,6 @@
 // Board interactions: click-to-move, drag-and-drop, coloured arrows and square marks.
 const puzzleBoard=$('#bd');
+let annotationPosition=null;
 let dragGhost=null, previousBoard=null, boardOrientation=null, skipMoveAnimation=false;
 let showLegalMoves=true;
 try{
@@ -66,7 +67,7 @@ function moveGhost(e){
 function paintMarks(){
  puzzleBoard.querySelector('.marks')?.remove();
  const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');
- svg.setAttribute('class','marks');svg.setAttribute('viewBox','0 0 8 8');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class','marks');svg.style.zIndex='20';svg.setAttribute('viewBox','0 0 8 8');svg.setAttribute('aria-hidden','true');
  const xy=sq=>{let x='abcdefgh'.indexOf(sq[0]),y=8-Number(sq[1]);if(flip){x=7-x;y=7-y}return [x+.5,y+.5]};
  const preview=activeGesture?.mode==='mark'&&activeGesture.to?{from:activeGesture.from,to:activeGesture.to,col:activeGesture.col,preview:true}:null;
  const matches=(a,b)=>a.from===b.from&&a.to===b.to;
@@ -131,7 +132,10 @@ function draw(){
 }
 function renderPuzzleBoard(g,last,puzzleMoveFeedback,hintSq){
  const bd=puzzleBoard;
- if(!g){bd.replaceChildren();previousBoard=null;boardOrientation=null;return}
+ if(!g){bd.replaceChildren();previousBoard=null;boardOrientation=null;annotationPosition=null;return}
+ const nextAnnotationPosition=g.fen();
+ if(annotationPosition!==null&&annotationPosition!==nextAnnotationPosition){userBoardMarks=[];if(activeGesture?.mode==='mark'){activeGesture=null;clearGhost();}}
+ annotationPosition=nextAnnotationPosition;
  const bo=g.board(),targets={},position={};
  if(sel&&showLegalMoves&&!puzzleWaiting)g.moves({square:sel,verbose:true}).forEach(m=>targets[m.to]=m.captured?'cap':'dot');
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=bo[r][f];if(p)position['abcdefgh'[f]+(8-r)]=p.color+p.type;}
