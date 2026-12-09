@@ -369,7 +369,7 @@ function controls(){
  show('study-save',saveFailed);byId('study-save').disabled=!!saving;
  for(const id of ['study-first','study-prev-move'])byId(id).disabled=!done||!g||reviewIndex<=0;
  for(const id of ['study-next-move','study-last'])byId(id).disabled=!done||!g||reviewIndex>=played.length;
- byId('study-report').disabled=busy||!finished;byId('study-new').disabled=busy||!finished;
+ show('study-history-report',!!study?.cycles?.some(c=>c.completed_at));byId('study-history-report').disabled=busy||pendingResults.size>0||puzzleWaiting;byId('study-report').disabled=busy||!finished;byId('study-new').disabled=busy||!finished;
 }
 async function checkpoint(){
  if(!study||!cycle||!g||results.has(number)||done)return;
@@ -604,15 +604,18 @@ function report(data){
  const missed=r.filter(x=>x.status==='incorrect').map(x=>x.puzzle);add('h3','Incorrect puzzles');add('p',missed.length?missed.join(', '):'None — well played!');
  show('study-workspace',false);show('study-report-view',true);
 }
-byId('study-report').onclick=()=>run(async()=>{
- if(!complete())return;stopClock();
+function openHistoryReport(){return run(async()=>{
+ stopClock();
  const data=await api(study.id+'/cycles');study.cycles=data.cycles;
  const chooser=byId('study-report-cycle');chooser.replaceChildren();
  const completed=data.cycles.filter(c=>c.completed_at);
  for(const c of completed){const opt=document.createElement('option');opt.value=c.id;opt.textContent='Cycle '+c.number;chooser.append(opt);}
- chooser.value=cycle.id;show('study-report-history',completed.length>1);
- report(await api(route('report')));
-});
+ if(!completed.length){startClock();return;}
+ const selected=completed.find(c=>c.id===cycle.id)||completed[0];chooser.value=selected.id;show('study-report-history',completed.length>1);
+ try{report(await api(study.id+'/cycles/'+selected.id+'/report'));}catch(e){startClock();throw e;}
+});}
+byId('study-report').onclick=openHistoryReport;
+byId('study-history-report').onclick=openHistoryReport;
 byId('study-report-cycle').onchange=e=>run(async()=>{report(await api(study.id+'/cycles/'+e.target.value+'/report'))});
 
 byId('study-report-close').onclick=()=>{show('study-report-view',false);show('study-workspace',true);startClock();};
