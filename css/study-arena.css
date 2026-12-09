@@ -180,3 +180,11 @@ button.study-cover:hover{filter:brightness(1.05)}
 
 #study-workspace #puzzles #study-completion h3{color:#edf2f8!important}
 #study-workspace #puzzles #study-new{color:#edf2f8!important;background:#202d3c;border:1px solid #35465a}
+
+/* Compact bookshelf banner: leave more room for study cards. */
+.study-heading{min-height:0;padding:14px 24px;margin-bottom:18px;gap:12px}
+.study-heading h1{font-size:clamp(1.65rem,2.6vw,2.2rem);line-height:1.08;margin:3px 0 4px}
+.study-heading p{font-size:.85rem;line-height:1.25;margin:0}
+.study-heading .study-kicker{font-size:.7rem}
+.study-heading-art{font-size:112px;bottom:-27px;letter-spacing:-25px}
+@media(max-width:600px){.study-heading{padding:12px 15px;margin-bottom:14px}.study-heading-art{font-size:86px;bottom:-20px;letter-spacing:-19px}.study-heading .study-kicker{font-size:.6rem}}
