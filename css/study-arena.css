@@ -174,3 +174,6 @@ button.study-cover:hover{filter:brightness(1.05)}
 @media(min-width:1201px){
  body #study-workspace #puzzles .ca-arena-header:has(#study-chapter-name:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:12px}
 }
+
+/* Saving temporarily blocks navigation without flashing the library button. */
+#study-workspace #study-back:disabled,#study-workspace #study-choose-part:disabled{opacity:1;cursor:default}
