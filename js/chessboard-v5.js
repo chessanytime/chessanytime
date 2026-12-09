@@ -110,8 +110,31 @@ function createDragGhost(sq,e){
  const clone=document.createElement('img');clone.src=im.src;clone.alt='';dragGhost.appendChild(clone);puzzleBoard.appendChild(dragGhost);
  im.parentElement.classList.add('drag-source');puzzleBoard.classList.add('is-grabbing');document.body.classList.add('ca-board-grabbing');moveGhost(e);
 }
-function caInputPosition(){return typeof puzzleInputPosition==='function'?puzzleInputPosition():g;}
-function caCanInput(){return !done&&(!puzzleWaiting||(typeof puzzleCanPremove==='function'&&puzzleCanPremove()));}
+
+ // Local analysis variation: never mutates the solver's game or recorded results.
+ let caVariation=null;
+ const caAnalysisReady=()=>!!(done&&g&&cur&&!puzzleWaiting&&!window.pgnStudy);
+ function caSyncVariation(){if(caVariation&&(!caAnalysisReady()||caVariation.owner!==cur))caVariation=null;}
+ function caDisplayedPosition(){caSyncVariation();return caVariation?caVariation.frames[caVariation.ply].position:(typeof liveReviewFrame!=='undefined'&&liveReviewFrame?liveReviewFrame.position:g);}
+ function caAnalysisPlay(from,to,promotion){
+  if(!caAnalysisReady())return false;
+  const pos=caDisplayedPosition(),legal=pos.moves({square:from,verbose:true}).filter(m=>m.to===to);
+  if(!legal.length)return true;
+  if(!promotion&&legal.some(m=>m.promotion)){if(typeof requestStudyPromotion==='function')requestStudyPromotion(from,to,legal);else requestPromotion(from,to,legal);return true;}
+  const next=new Chess(pos.fen()),move=next.move({from,to,promotion});if(!move)return true;
+  if(!caVariation)caVariation={owner:cur,ply:0,frames:[{position:new Chess(pos.fen()),last:typeof liveReviewFrame!=='undefined'&&liveReviewFrame?liveReviewFrame.last:last,move:null}]};
+  caVariation.frames.splice(caVariation.ply+1);caVariation.frames.push({position:next,last:[from,to],move});caVariation.ply++;
+  sel=null;userBoardMarks=[];window.boardSound?.(move);draw();return true;
+ }
+ const caNavIds={first:['review-first','study-first'],prev:['review-prev','study-prev-move'],next:['review-next','study-next-move'],last:['review-last','study-last']};
+ const caReturn=document.createElement('button');caReturn.type='button';caReturn.className='btn g';caReturn.textContent='Return to solution';caReturn.hidden=true;
+ const caNav=document.getElementById('review-last')||document.getElementById('study-last');if(caNav)caNav.parentElement.insertAdjacentElement('afterend',caReturn);
+ caReturn.onclick=()=>{caVariation=null;sel=null;userBoardMarks=[];if(typeof controls==='function')controls();draw();};
+ function caVariationControls(){caReturn.hidden=!caVariation;if(!caVariation)return;for(const [action,ids] of Object.entries(caNavIds))for(const id of ids){const b=document.getElementById(id);if(b)b.disabled=action==='first'||action==='prev'?caVariation.ply===0:caVariation.ply===caVariation.frames.length-1;}}
+ document.addEventListener('click',e=>{caSyncVariation();if(!caVariation)return;const b=e.target.closest('button');if(!b)return;const action=Object.keys(caNavIds).find(k=>caNavIds[k].includes(b.id));if(!action)return;e.preventDefault();e.stopImmediatePropagation();const v=caVariation,old=v.ply,n={first:0,prev:old-1,next:old+1,last:v.frames.length-1}[action];if(n<0||n>=v.frames.length||n===old)return;window.boardSound?.(v.frames[n<old?n+1:n].move);v.ply=n;sel=null;userBoardMarks=[];draw();},true);
+
+function caInputPosition(){if(caAnalysisReady())return caDisplayedPosition();return typeof puzzleInputPosition==='function'?puzzleInputPosition():g;}
+function caCanInput(){return caAnalysisReady()||!done&&(!puzzleWaiting||(typeof puzzleCanPremove==='function'&&puzzleCanPremove()));}
 function caLegalFrom(sq){return caInputPosition()?.moves({square:sq,verbose:true})||[];}
 // Puzzle glyphs from lichess-org/chessground, src/glyph.ts (GPL-3.0-or-later).
 // First annotation in the stack, as used by lila/ui/puzzle/src/autoShape.ts.
@@ -121,14 +144,15 @@ const puzzleVerdictSvg = {
 };
 
 function draw(){
- const frame=typeof liveReviewFrame==='undefined'?null:liveReviewFrame;
+ caSyncVariation();
+ const frame=caVariation?caVariation.frames[caVariation.ply]:(typeof liveReviewFrame==='undefined'?null:liveReviewFrame);
  if(typeof replayBounds==='function'){
   const {ply,end}=replayBounds();
   updateReplayButtons(ply,end);
  }
- puzzleBoard.inert=!!frame;
+ puzzleBoard.inert=!!frame&&!caAnalysisReady();
  const feedback=frame||typeof puzzleMoveFeedback==='undefined'?null:puzzleMoveFeedback;
- renderPuzzleBoard(frame?frame.position:g,frame?frame.last:last,feedback,frame?null:hintSq);
+ renderPuzzleBoard(frame?frame.position:g,frame?frame.last:last,feedback,frame?null:hintSq);caVariationControls();
 }
 function renderPuzzleBoard(g,last,puzzleMoveFeedback,hintSq){
  const bd=puzzleBoard;
@@ -176,7 +200,7 @@ function renderPuzzleBoard(g,last,puzzleMoveFeedback,hintSq){
   if(typeof puzzlePremove!=='undefined'&&puzzlePremove&&(puzzlePremove.from===sq||puzzlePremove.to===sq))d.classList.add('ca-premove');
   if(sel===sq)d.classList.add('sel');if(hintSq===sq)d.classList.add('hint');if(targets[sq])d.classList.add(targets[sq]);
   if(checkSquare===sq)d.classList.add('in-check');
-  if(pc&&!bd.inert&&caCanInput()&&pc.color===cur?.side0&&(!puzzleWaiting?pc.color===g.turn():true))d.classList.add('can-grab');
+  if(pc&&!bd.inert&&caCanInput()&&(caAnalysisReady()?pc.color===g.turn():pc.color===cur?.side0&&(!puzzleWaiting?pc.color===g.turn():true)))d.classList.add('can-grab');
   if(activeGesture?.mode==='piece'&&activeGesture.moved&&activeGesture.from===sq)d.classList.add('drag-source');
   let im=d.querySelector('.pc');
   if(im&&(!pc||im.dataset.piece!==position[sq])){im.remove();im=null}
@@ -224,8 +248,8 @@ puzzleBoard.addEventListener('pointerdown',e=>{
  const hadMarks=clearBoardMarks();
  if(hadMarks)paintMarks();
  if(!caCanInput()){if(hadMarks)draw();return}
- const p=g.get(sq);
- if(p&&p.color===cur.side0&&(!puzzleWaiting?p.color===g.turn():true)){
+ const pos=caInputPosition(),p=pos.get(sq);
+ if(p&&(caAnalysisReady()?p.color===pos.turn():p.color===cur.side0&&(!puzzleWaiting?p.color===g.turn():true))){
   if(typeof puzzleClearPremove==='function')puzzleClearPremove();
   const wasSelected=sel===sq;
   sel=sq;hintSq=null;
@@ -282,10 +306,10 @@ function click(sq){
  if(!g)return;
  const hadMarks=clearBoardMarks();if(hadMarks)sel=null;
  if(!caCanInput()){if(hadMarks)draw();return}
- const p=g.get(sq);
+ const pos=caInputPosition(),p=pos.get(sq);
  if(sel&&sel!==sq&&caLegalFrom(sel).some(m=>m.to===sq)){boardMarks=[];play(sel,sq);return}
  if(typeof puzzleClearPremove==='function')puzzleClearPremove();
- if(p&&p.color===cur.side0&&(!puzzleWaiting?p.color===g.turn():true)){sel=sel===sq?null:sq;draw();return}
+ if(p&&(caAnalysisReady()?p.color===pos.turn():p.color===cur.side0&&(!puzzleWaiting?p.color===g.turn():true))){sel=sel===sq?null:sq;draw();return}
  sel=null;draw();
 }
 puzzleBoard.addEventListener('keydown',event=>{
