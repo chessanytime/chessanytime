@@ -177,3 +177,6 @@ button.study-cover:hover{filter:brightness(1.05)}
 
 /* Saving temporarily blocks navigation without flashing the library button. */
 #study-workspace #study-back:disabled,#study-workspace #study-choose-part:disabled{opacity:1;cursor:default}
+
+#study-workspace #puzzles #study-completion h3{color:#edf2f8!important}
+#study-workspace #puzzles #study-new{color:#edf2f8!important;background:#202d3c;border:1px solid #35465a}
