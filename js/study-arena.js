@@ -1,3 +1,4 @@
+let revisionPractice=null;
 let studyMoveAttempts=[];
 // Study Arena uses the same board renderer as Puzzle Arena, but its own independent training state.
 let g=null,cur=null,sel=null,last=null,flip=false,done=true,hintSq=null,puzzleWaiting=false;
@@ -137,7 +138,7 @@ function startClock(){if(!done&&!puzzleWaiting&&!document.hidden&&!clockStart)cl
 function seconds(){return Math.min(86400,Math.floor((elapsed+(clockStart?performance.now()-clockStart:0))/1000))}
 function stopBoard(){show('study-analyze',false);byId('study-analyze').disabled=true;unavailablePosition=false;text('study-chapter-name','');show('study-chapter-name',false);generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
 function releaseCovers(){coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];}
-function clearState(){clearShelfCache();forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;activePart=null;pendingResults=new Map();saving=null;saveFailed=false;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);}
+function clearState(){revisionPractice=null;clearShelfCache();forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;activePart=null;pendingResults=new Map();saving=null;saveFailed=false;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);}
 function displayShelf(data){
  positionCheckpoint=data.features?.positionCheckpoint===true;books=data.studies;
  show('study-library',true);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);renderBooks();
@@ -277,9 +278,9 @@ function nextUnattempted(current,total,confirmed,pending=new Map(),start=1,end=t
  for(let offset=1;offset<size;offset++){const n=start+(current-start+offset)%size;if(!confirmed.has(n)&&!pending.has(n))return n;}
  return null;
 }
-function nextTarget(){return cycle?nextUnattempted(number,cycle.total,results,pendingResults,activePart?.start||1,activePart?.end||cycle.total):null}
-function partComplete(){return !!activePart&&rangeCount(activePart,results)===activePart.end-activePart.start+1;}
-function complete(){return !!cycle?.completed_at&&results.size===cycle.total&&!pendingResults.size}
+function nextTarget(){if(revisionPractice)return revisionPractice.puzzles[revisionPractice.index+1]??null;return cycle?nextUnattempted(number,cycle.total,results,pendingResults,activePart?.start||1,activePart?.end||cycle.total):null}
+function partComplete(){return !revisionPractice&&!!activePart&&rangeCount(activePart,results)===activePart.end-activePart.start+1;}
+function complete(){return !revisionPractice&&!!cycle?.completed_at&&results.size===cycle.total&&!pendingResults.size}
 function queueKey(){return 'caStudyPending:'+String(me?.id||me?.username||'').toLowerCase()+':'+cycle.id}
 function persistQueue(){try{const key=queueKey();if(pendingResults.size)sessionStorage.setItem(key,JSON.stringify([...pendingResults]));else sessionStorage.removeItem(key)}catch{}}
 function restoreQueue(){
@@ -322,6 +323,7 @@ async function openCycle(state){
  await loadPuzzle(number);updateProgress();
 }
 function updateProgress(){
+ if(revisionPractice){text('study-puzzle-label','Revision '+(revisionPractice.index+1)+' of '+revisionPractice.puzzles.length);return;}
  if(!cycle)return;
  const total=cycle.total,count=results.size;byId('study-progress').max=total;byId('study-progress').value=count;
  text('study-percent',Math.round(count/total*100)+'%');
@@ -350,7 +352,7 @@ function controls(){
  show('study-board-panel',hasBoard||!finished);show('study-play-card',hasBoard||!finished);
  show('study-completion',finished);
  show('study-part-completion',!finished&&partComplete());
- show('study-choose-part',!!study&&studyParts(study).length>0&&!finished);
+ show('study-choose-part',!revisionPractice&&!!study&&studyParts(study).length>0&&!finished);
  byId('study-choose-part').disabled=busy||pendingResults.size>0||puzzleWaiting||saveFailed;
  byId('study-part-next').disabled=byId('study-choose-part').disabled;
  byId('st').classList.toggle('ok',done&&!!g&&!unavailablePosition&&!wrong&&!assisted);byId('st').classList.toggle('no',done&&!!g&&!unavailablePosition&&wrong);
@@ -369,14 +371,15 @@ function controls(){
  show('study-save',saveFailed);byId('study-save').disabled=!!saving;
  for(const id of ['study-first','study-prev-move'])byId(id).disabled=!done||!g||reviewIndex<=0;
  for(const id of ['study-next-move','study-last'])byId(id).disabled=!done||!g||reviewIndex>=played.length;
- show('study-history-report',!!study);byId('study-history-report').disabled=busy||pendingResults.size>0||puzzleWaiting;byId('study-report').disabled=busy||!finished;byId('study-new').disabled=busy||!finished;
+ if(revisionPractice){show('practice-next',done&&hasBoard);text('practice-next',target===null?'Finish revision':'Next mistake →');show('study-skip',!done&&hasBoard);show('study-retry',done&&hasBoard&&!unavailablePosition);}
+ show('study-history-report',!!study&&!revisionPractice);byId('study-history-report').disabled=busy||pendingResults.size>0||puzzleWaiting;byId('study-report').disabled=busy||!finished;byId('study-new').disabled=busy||!finished;
 }
 async function checkpoint(){
- if(!study||!cycle||!g||results.has(number)||done)return;
+ if(revisionPractice||!study||!cycle||!g||results.has(number)||done)return;
  await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds(),attempts:studyMoveAttempts.slice()});
 }
 function preloadNext(){
- prefetched=null;
+ prefetched=null;if(revisionPractice)return;
  const target=nextTarget();
  if(!positionCheckpoint||!cycle||target===null)return;
  const path=route('puzzle/'+target);
@@ -402,7 +405,8 @@ function diagramPosition(fen){
 async function loadPuzzle(n){
  const path=route('puzzle/'+n);
  let data;
- if(positionCheckpoint){
+ if(revisionPractice){data=await api(study.id+'/cycles/'+revisionPractice.report.cycle.id+'/puzzle/'+n);data={...data,checkpoint:null};}
+ else if(positionCheckpoint){
   const cached=prefetched?.path===path?prefetched.promise:null;
   prefetched=null;
   const [puzzleData,position]=await Promise.all([cached?cached.then(d=>d||api(path)):api(path),api(route('position/'+n),'POST',{})]);
@@ -421,12 +425,14 @@ async function loadPuzzle(n){
  updateProgress();controls();preloadNext();
 }
 function navigate(){
+ if(revisionPractice){run(async()=>{const n=nextTarget();if(n===null){await endRevision();return;}await loadPuzzle(n);revisionPractice.index++;updateProgress();},true);return;}
  if(unavailablePosition&&!results.has(number)&&!pendingResults.has(number)){pendingResults.set(number,{status:'unavailable',seconds:0});persistQueue();saveResults();controls();}
  const n=nextTarget();if(n===null)return;
  run(async()=>{stopClock();try{await checkpoint();await loadPuzzle(n)}catch(e){startClock();throw e}},true);
 }
 byId('practice-next').onclick=navigate;byId('study-skip').onclick=navigate;
 async function backToLibrary(){
+ if(revisionPractice){await endRevision();return;}
  stopClock();try{await checkpoint();}catch(e){startClock();throw e;}
  // Reflect the confirmed local cycle instantly; the server refresh follows in the background.
  if(study&&cycle){
@@ -447,7 +453,7 @@ async function chooseParts(){stopClock();try{await checkpoint();stopBoard();pref
 byId('study-choose-part').onclick=()=>run(chooseParts);
 byId('study-part-next').onclick=()=>run(chooseParts);
 byId('study-retry').onclick=()=>run(()=>loadPuzzle(number),true);
-byId('study-new').onclick=()=>{if(!complete())return;run(async()=>{stopClock();await openCycle(await api(study.id+'/cycles','POST',{}));})};
+byId('study-new').onclick=()=>{if(revisionPractice||!complete())return;run(async()=>{stopClock();await openCycle(await api(study.id+'/cycles','POST',{}));})};
 // The shared board renderer uses the position after the recorded reply for legal premoves.
 function puzzleCanPremove(){return !!g&&!!cur&&!done&&puzzleWaiting&&studyReplyPending&&!busy&&!saveFailed&&g.turn()!==cur.side0&&!!tree[0]?.moves?.length;}
 function puzzleInputPosition(){
@@ -507,7 +513,7 @@ function play(from,to,promotion){
  if(!promotion&&legal.some(m=>m.promotion)){requestStudyPromotion(from,to,legal);return;}
  if(!legal.some(m=>(m.promotion||undefined)===(promotion||undefined)))return;
  const u=from+to+(promotion||''),node=tree.find(x=>x.uci===u);sel=null;hintSq=null;boardMarks=[];userBoardMarks=[];
- if(!results.has(number)&&studyMoveAttempts.length<100){const m=legal.find(x=>(x.promotion||'')===(promotion||''));studyMoveAttempts.push({id:crypto.randomUUID(),fen:g.fen(),uci:u,san:m.san,correct:!!node,at:Date.now()});}
+ if(!revisionPractice&&!results.has(number)&&studyMoveAttempts.length<100){const m=legal.find(x=>(x.promotion||'')===(promotion||''));studyMoveAttempts.push({id:crypto.randomUUID(),fen:g.fen(),uci:u,san:m.san,correct:!!node,at:Date.now()});}
  if(!node){
   const m=moveUci(u);if(!m)return;wrong=true;stopClock();puzzleWaiting=true;studyReplyPending=false;puzzleClearPremove();last=[from,to];puzzleMoveFeedback={square:to,correct:false};window.boardSound?.(m);draw();text('st','Not quite — try again');controls();
   const epoch=generation;checkpoint().catch(e=>{if(epoch===generation)status('Could not save attempt yet: '+e.message)});
@@ -534,6 +540,7 @@ byId('practice-giveup').onclick=()=>{
 function finish(){
  if(done)return;stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();hintSq=null;sel=null;reviewIndex=played.length;draw();
  const verdict=wrong?'incorrect':assisted?'assisted':'correct';text('st',verdict==='correct'?'Correct!':verdict==='assisted'?'Solved with assistance':'Solution completed');
+ if(revisionPractice){text('mt','Revision only — no result saved.');controls();return;}
  if(results.has(number)){text('mt','Original result preserved: '+results.get(number).status);controls();return;}
  pendingResults.set(number,{status:verdict,seconds:seconds(),attempts:studyMoveAttempts.slice()});persistQueue();
  text('mt','Saving first result…');controls();saveResults();
@@ -590,6 +597,7 @@ if(studyPromotionDialog){
 }
 function duration(n){return Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+n%60+'s'}
 function date(s){return s?new Date(s.replace(' ','T')+'Z').toLocaleString():'—'}
+async function endRevision(){const rev=revisionPractice;if(!rev)return;stopBoard();revisionPractice=null;await openCycle(await api(study.id+'/cycles/'+rev.activeCycle));stopClock();show('study-parts-view',false);report(rev.report);}
 function report(data){
  const {cycle:c,results:r,comparisons}=data;const stats={correct:0,incorrect:0,assisted:0,unavailable:0};let sum=0;for(const x of r){stats[x.status]++;sum+=x.seconds}
  const graded=c.total-stats.unavailable,accuracy=graded?(stats.correct/graded*100).toFixed(1)+'%':'—',avg=graded?(sum/graded).toFixed(1)+'s':'—';
@@ -602,6 +610,7 @@ function report(data){
  add('h3','Cycle comparison');const table=document.createElement('table');table.className='study-report-table';root.append(table);
  const row=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));table.append(tr)};
  row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,attemptAccuracy(x)||'—',duration(x.seconds)]);
+ const mistakes=r.filter(x=>x.status==='incorrect').map(x=>x.puzzle).sort((a,b)=>a-b);if(mistakes.length){const retry=add('button','Solve mistakes again ('+mistakes.length+')');retry.type='button';retry.className='btn g';retry.onclick=()=>run(async()=>{await checkpoint();revisionPractice={report:data,puzzles:mistakes,index:0,activeCycle:cycle.id};try{await loadPuzzle(mistakes[0]);show('study-report-view',false);show('study-workspace',true);text('mt','Revision only — answers are not saved.');}catch(e){revisionPractice=null;throw e;}},true);add('p','Revision practice does not change your official results.');}
  add('h3','Puzzle results');
  const attempts=Array.isArray(data.attempts)?data.attempts:[], grouped=new Map();
  for(const a of attempts){if(!grouped.has(a.puzzle))grouped.set(a.puzzle,[]);grouped.get(a.puzzle).push(a);}
@@ -610,7 +619,7 @@ function report(data){
  function renderResults(){list.replaceChildren();const t=document.createElement('table');t.className='study-report-table';list.append(t);
  const header=document.createElement('tr');for(const label of ['Puzzle','Result','Time','Your moves','Review'])add('th',label,header);t.append(header);
  for(const x of [...r].sort((a,b)=>a.puzzle-b.puzzle)){if(filter.value!=='all'&&filter.value!==x.status)continue;const tr=document.createElement('tr');t.append(tr);add('td',x.puzzle,tr);add('td',x.status,tr);add('td',duration(x.seconds),tr);const cell=add('td','',tr);const moves=grouped.get(x.puzzle)||[];if(!moves.length)cell.textContent='Not recorded';for(const a of moves){const link=add('a',a.san+(a.correct?' ✓':' ✗'),cell);link.style.display='inline-block';link.style.marginRight='8px';link.href='https://lichess.org/analysis/'+a.fen.replace(/ /g,'_');link.target='_blank';link.rel='noopener noreferrer';link.title='Position before this move';}
- const review=add('td','',tr);const btn=add('button','View solution',review);btn.type='button';btn.className='btn g';btn.onclick=async()=>{btn.disabled=true;try{const d=await api(study.id+'/cycles/'+c.id+'/puzzle/'+x.puzzle);const p=d.puzzle,board=new Chess(p.fen),line=[];let nodes=p.moves||[];while(nodes.length){const node=nodes[0],u=typeof node==='string'?node:node.uci;if(!u)break;const m=board.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;line.push(m.san);nodes=node.children||[];}btn.replaceWith(document.createTextNode(line.join(' ')||'No solution available'));}catch(e){btn.textContent='Retry solution';btn.disabled=false;}};}
+ const review=add('td','',tr);const btn=add('button','View solution',review);btn.type='button';btn.className='btn g';btn.onclick=async()=>{btn.disabled=true;try{const d=await api(study.id+'/cycles/'+c.id+'/puzzle/'+x.puzzle);const p=d.puzzle,board=new Chess(p.fen),line=[];let nodes=p.moves||[];while(nodes.length){const node=nodes[0],u=typeof node==='string'?node:node.uci;if(!u)break;const m=board.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;line.push(m.san);nodes=node.moves||[];}btn.replaceWith(document.createTextNode(line.join(' ')||'No solution available'));}catch(e){btn.textContent='Retry solution';btn.disabled=false;}};}
  }filter.onchange=renderResults;renderResults();
 
  show('study-workspace',false);show('study-report-view',true);
