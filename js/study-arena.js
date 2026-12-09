@@ -198,10 +198,9 @@ function renderBookAttempts(book,root){
  if(!completed.length)return;
  const drawAttempts=()=>{
   root.replaceChildren();
-  for(const c of completed){
-   const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');
-   label.textContent=attemptLabel(c.number);value.textContent=attemptAccuracy(c)||'—';row.append(label,value);root.append(row);
-  }
+  const select=document.createElement('select');select.className='study-attempt-select';select.setAttribute('aria-label','Completed attempt accuracy for '+book.title);
+  for(const c of [...completed].sort((a,b)=>b.number-a.number)){const opt=document.createElement('option');opt.value=String(c.number);opt.textContent=attemptLabel(c.number)+' · '+(attemptAccuracy(c)||'—');select.append(opt);}
+  root.append(select);
  };
  drawAttempts();
  // Older Workers have no aggregated correct count. One authorized report supplies
