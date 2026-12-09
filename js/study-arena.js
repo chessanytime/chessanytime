@@ -622,24 +622,5 @@ document.addEventListener('lichess-session-change',()=>{if(!me||!lichessToken){c
 byId('study-reconnect').onclick=()=>boot();
 window.addEventListener('DOMContentLoaded',boot);
 
-// Keep both the square board and its real move/drawing controls in the desktop viewport.
-// No scroll lock: very short windows, phone layouts, and long error messages can still scroll.
-(()=>{
- const workspace=byId('study-workspace'),arena=byId('puzzles'),frame=workspace.querySelector('.board-frame');
- const review=byId('puzzle-review'),drawing=workspace.querySelector('.board-drawing-tools');
- function occupiedHeight(el){const css=getComputedStyle(el);return el.getBoundingClientRect().height+(parseFloat(css.marginTop)||0)+(parseFloat(css.marginBottom)||0);}
- function fit(){
-  if(workspace.hidden||frame.getClientRects().length===0||innerWidth<=900)return;
-  const top=frame.getBoundingClientRect().top+scrollY;
-  const available=Math.max(200,Math.floor(innerHeight-top-occupiedHeight(review)-occupiedHeight(drawing)-12));
-  const value=available+'px';
-  if(arena.style.getPropertyValue('--study-fit-board')!==value)arena.style.setProperty('--study-fit-board',value);
- }
- let raf=0;
- const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
- if(typeof ResizeObserver==='function'){
-  const observer=new ResizeObserver(schedule);
-  for(const node of [workspace,document.querySelector('header'),workspace.querySelector('.ca-arena-header'),review,drawing,document.querySelector('.study-statusbar')])if(node)observer.observe(node);
- }
- window.addEventListener('resize',schedule,{passive:true});schedule();
-})();
+// Board sizing is viewport-based, not dependent on changing puzzle controls.
+ // CSS --study-fit-board handles viewport resize and the shared board resizer.
