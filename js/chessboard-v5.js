@@ -146,13 +146,13 @@ function createDragGhost(sq,e){
   caJump(child);return true;
  }
  function caVariationControls(){
-  caTreePanel.hidden=!caVariation;if(!caVariation)return;
+  caTreePanel.hidden=!caVariation;if(!caVariation){const original=document.getElementById('review-moves');if(original)original.style.removeProperty('display');return;}
   const v=caVariation,n=v.node;
   for(const [action,ids] of Object.entries(caNavIds))for(const id of ids){const b=document.getElementById(id);if(b)b.disabled=action==='first'||action==='prev'?!n.parent:!n.children.length;}
   caTreePanel.replaceChildren();
-  const label=document.createElement('small');label.textContent='Analysis';caTreePanel.append(label);
-  const render=(parent,host)=>{for(const child of parent.children){const branch=document.createElement('div');branch.style.marginLeft=child.main?'0':'12px';const btn=document.createElement('button');btn.type='button';btn.textContent=parent.position.fen().split(' ')[5]+(parent.position.turn()==='w'?'. ':'... ')+child.move.san;btn.setAttribute('aria-pressed',String(child===n));btn.className='ca-analysis-move';btn.onclick=()=>caJump(child);branch.append(btn);host.append(branch);if(child.children.length)render(child,branch);}};
-  render(v.root,caTreePanel);
+  const render=(parent)=>{for(const child of parent.children){const btn=document.createElement('button');btn.type='button';btn.textContent=(child.main?'':'↳ ')+parent.position.fen().split(' ')[5]+(parent.position.turn()==='w'?'. ':'... ')+child.move.san;btn.setAttribute('aria-pressed',String(child===n));btn.className='ca-analysis-move';btn.onclick=()=>caJump(child);caTreePanel.append(btn);if(child.children.length)render(child);}};
+  render(v.root);
+  const original=document.getElementById('review-moves');if(original)original.style.display='none';
  }
  document.addEventListener('click',e=>{caSyncVariation();if(!caVariation)return;const b=e.target.closest('button');if(!b)return;const action=Object.keys(caNavIds).find(k=>caNavIds[k].includes(b.id));if(!action)return;e.preventDefault();e.stopImmediatePropagation();const v=caVariation;let n=v.node;if(action==='first')n=v.root;else if(action==='prev')n=n.parent;else if(action==='next')n=n.children[0];else while(n.children.length)n=n.children[0];caJump(n);},true);
 function caInputPosition(){if(caAnalysisReady())return caDisplayedPosition();return typeof puzzleInputPosition==='function'?puzzleInputPosition():g;}
