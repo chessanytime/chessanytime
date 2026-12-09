@@ -1,3 +1,4 @@
+let studyMoveAttempts=[];
 // Study Arena uses the same board renderer as Puzzle Arena, but its own independent training state.
 let g=null,cur=null,sel=null,last=null,flip=false,done=true,hintSq=null,puzzleWaiting=false;
 let puzzlePremove=null,studyReplyPending=false;
@@ -372,7 +373,7 @@ function controls(){
 }
 async function checkpoint(){
  if(!study||!cycle||!g||results.has(number)||done)return;
- await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds()});
+ await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds(),attempts:studyMoveAttempts.slice()});
 }
 function preloadNext(){
  prefetched=null;
@@ -412,7 +413,7 @@ async function loadPuzzle(n){
  stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;
  const chapter=typeof p.chapterName==='string'?p.chapterName.trim():'';text('study-chapter-name',chapter);show('study-chapter-name',!!chapter);
  unavailablePosition=!!p.unavailable||!p.moves?.length;g=unavailablePosition?diagramPosition(initialFen):new Chess(initialFen);cur={side0:g.turn()};
- tree=p.moves||[];played=[];reviewIndex=0;flip=cur.side0==='b';done=unavailablePosition;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
+ tree=p.moves||[];studyMoveAttempts=[];played=[];reviewIndex=0;flip=cur.side0==='b';done=unavailablePosition;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
  skipMoveAnimation=true;draw();startClock();
  byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
  text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this topic.':'Last remaining puzzle — finish it to complete the study.') : '');
@@ -506,12 +507,13 @@ function play(from,to,promotion){
  if(!promotion&&legal.some(m=>m.promotion)){requestStudyPromotion(from,to,legal);return;}
  if(!legal.some(m=>(m.promotion||undefined)===(promotion||undefined)))return;
  const u=from+to+(promotion||''),node=tree.find(x=>x.uci===u);sel=null;hintSq=null;boardMarks=[];userBoardMarks=[];
+ if(!results.has(number)&&studyMoveAttempts.length<100){const m=legal.find(x=>(x.promotion||'')===(promotion||''));studyMoveAttempts.push({id:crypto.randomUUID(),fen:g.fen(),uci:u,san:m.san,correct:!!node,at:Date.now()});}
  if(!node){
   const m=moveUci(u);if(!m)return;wrong=true;stopClock();puzzleWaiting=true;studyReplyPending=false;puzzleClearPremove();last=[from,to];puzzleMoveFeedback={square:to,correct:false};window.boardSound?.(m);draw();text('st','Not quite — try again');controls();
   const epoch=generation;checkpoint().catch(e=>{if(epoch===generation)status('Could not save attempt yet: '+e.message)});
   timer=setTimeout(()=>{if(epoch!==generation)return;g.undo();puzzleWaiting=false;last=played.length?[played.at(-1).slice(0,2),played.at(-1).slice(2,4)]:null;puzzleMoveFeedback=null;draw();startClock();controls()},400);return;
  }
- const m=advance(node);puzzleMoveFeedback={square:m.to,correct:true};stopClock();
+ const m=advance(node);checkpoint().catch(()=>{});puzzleMoveFeedback={square:m.to,correct:true};stopClock();
  if(!tree.length){finish();return;}
  puzzleWaiting=true;studyReplyPending=true;draw();controls();const epoch=generation;
  timer=setTimeout(()=>{
@@ -533,7 +535,7 @@ function finish(){
  if(done)return;stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();hintSq=null;sel=null;reviewIndex=played.length;draw();
  const verdict=wrong?'incorrect':assisted?'assisted':'correct';text('st',verdict==='correct'?'Correct!':verdict==='assisted'?'Solved with assistance':'Solution completed');
  if(results.has(number)){text('mt','Original result preserved: '+results.get(number).status);controls();return;}
- pendingResults.set(number,{status:verdict,seconds:seconds()});persistQueue();
+ pendingResults.set(number,{status:verdict,seconds:seconds(),attempts:studyMoveAttempts.slice()});persistQueue();
  text('mt','Saving first result…');controls();saveResults();
 }
 async function saveResults(){
@@ -601,6 +603,7 @@ function report(data){
  const row=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));table.append(tr)};
  row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,attemptAccuracy(x)||'—',duration(x.seconds)]);
  const missed=r.filter(x=>x.status==='incorrect').map(x=>x.puzzle);add('h3','Incorrect puzzles');add('p',missed.length?missed.join(', '):'None — well played!');
+ add('h3','Your recorded moves');const attempts=Array.isArray(data.attempts)?data.attempts:[];if(!attempts.length)add('p','No move history recorded for this cycle.');else{const movesTable=document.createElement('table');movesTable.className='study-report-table';root.append(movesTable);const moveRow=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));movesTable.append(tr);return tr;};moveRow(['Puzzle','Played','Result','Review'],'th');for(const a of attempts){const tr=moveRow([a.puzzle,a.san,a.correct?'Correct':'Incorrect']);const td=document.createElement('td'),link=document.createElement('a');link.textContent='Open position';link.href='https://lichess.org/analysis/'+a.fen.replace(/ /g,'_')+'#'+0;link.target='_blank';link.rel='noopener noreferrer';td.append(link);tr.append(td);}}
  show('study-workspace',false);show('study-report-view',true);
 }
 function openHistoryReport(){return run(async()=>{
