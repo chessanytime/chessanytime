@@ -500,6 +500,7 @@ function advance(node){
  const m=moveUci(node.uci);if(!m)throw Error('Invalid recorded solution.');played.push(node.uci);reviewIndex=played.length;last=[m.from,m.to];window.boardSound?.(m);tree=node.moves;return m;
 }
 function play(from,to,promotion){
+ if(typeof caAnalysisPlay==='function'&&caAnalysisPlay(from,to,promotion))return;
  if(puzzleCanPremove()){puzzleQueuePremove(from,to,promotion);return;}
  if(!g||done||puzzleWaiting||busy||saveFailed||g.turn()!==cur.side0)return;
  const legal=g.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!legal.length)return;
