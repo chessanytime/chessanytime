@@ -43,11 +43,11 @@ html { overflow-y: scroll !important; scrollbar-gutter: stable; }
 .ca-analysis-move[aria-pressed="true"] { outline:1px solid #e5b77f; }
 </style>
 <style>
-body[data-page="study"] #study-arena > .study-heading { min-height:0 !important; height:auto !important; padding:10px 22px !important; margin-bottom:14px !important; }
-body[data-page="study"] #study-arena > .study-heading h1 { font-size:30px !important; line-height:1.1 !important; margin:2px 0 !important; }
+body[data-page="study"] #study-arena > .study-heading { min-height:0 !important; height:auto !important; padding:8px 22px !important; margin-bottom:14px !important; }
+body[data-page="study"] #study-arena > .study-heading h1 { font-size:22px !important; line-height:1.1 !important; margin:2px 0 !important; }
 body[data-page="study"] #study-arena > .study-heading p { font-size:12px !important; line-height:1.25 !important; margin:0 !important; }
 body[data-page="study"] #study-arena > .study-heading .study-heading-art { font-size:90px !important; bottom:-22px !important; letter-spacing:-20px !important; }
-@media(max-width:600px){body[data-page="study"] #study-arena > .study-heading {padding:9px 14px !important;}body[data-page="study"] #study-arena > .study-heading h1 {font-size:25px !important;}}
+@media(max-width:600px){body[data-page="study"] #study-arena > .study-heading {padding:9px 14px !important;}body[data-page="study"] #study-arena > .study-heading h1 {font-size:20px !important;}}
 </style>
 </head><body data-page="study" id="top">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -72,7 +72,7 @@ body[data-page="study"] #study-arena > .study-heading .study-heading-art { font-
 <div class="header-utility" id="tl"><a href="login.html?next=study%2F" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
 <main id="study-arena" class="pg study-shell">
-<section class="study-heading"><div><p class="study-kicker">CHESS ANYTIME · STRUCTURED TRAINING</p><h1>Study Arena</h1><p>Build mastery, one position at a time.</p></div><div class="study-heading-art" aria-hidden="true">♞<span>♜</span></div></section>
+<section class="study-heading"><div><p class="study-kicker">CHESS ANYTIME · STRUCTURED TRAINING</p><h1 style="font-size:22px!important;line-height:1.1!important;margin:2px 0!important">Study Arena</h1><p>Build mastery, one position at a time.</p></div><div class="study-heading-art" aria-hidden="true">♞<span>♜</span></div></section>
 <div class="study-statusbar"><p id="study-status" role="status" aria-live="polite">Checking your Lichess session…</p><button id="study-reconnect" class="study-secondary" hidden>Try again</button></div>
 <section id="study-login" class="study-panel study-login" hidden><div class="study-login-icon" aria-hidden="true">♞</div><div><h2>Your personal training bookshelf</h2><p>Log in with Lichess to access assigned studies and save your progress across devices.</p><a class="study-primary" href="login.html?next=study%2F">Log in with Lichess <span aria-hidden="true">→</span></a></div></section>
 <section id="study-library" hidden>
