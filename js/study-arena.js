@@ -602,8 +602,17 @@ function report(data){
  add('h3','Cycle comparison');const table=document.createElement('table');table.className='study-report-table';root.append(table);
  const row=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));table.append(tr)};
  row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,attemptAccuracy(x)||'—',duration(x.seconds)]);
- const missed=r.filter(x=>x.status==='incorrect').map(x=>x.puzzle);add('h3','Incorrect puzzles');add('p',missed.length?missed.join(', '):'None — well played!');
- add('h3','Your recorded moves');const attempts=Array.isArray(data.attempts)?data.attempts:[];if(!attempts.length)add('p','No move history recorded for this cycle.');else{const movesTable=document.createElement('table');movesTable.className='study-report-table';root.append(movesTable);const moveRow=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));movesTable.append(tr);return tr;};moveRow(['Puzzle','Played','Result','Review'],'th');for(const a of attempts){const tr=moveRow([a.puzzle,a.san,a.correct?'Correct':'Incorrect']);const td=document.createElement('td'),link=document.createElement('a');link.textContent='Open position';link.href='https://lichess.org/analysis/'+a.fen.replace(/ /g,'_')+'#'+0;link.target='_blank';link.rel='noopener noreferrer';td.append(link);tr.append(td);}}
+ add('h3','Puzzle results');
+ const attempts=Array.isArray(data.attempts)?data.attempts:[], grouped=new Map();
+ for(const a of attempts){if(!grouped.has(a.puzzle))grouped.set(a.puzzle,[]);grouped.get(a.puzzle).push(a);}
+ const filter=document.createElement('select');filter.setAttribute('aria-label','Filter puzzle results');for(const [value,label] of [['all','All puzzles'],['incorrect','Mistakes'],['correct','Correct'],['assisted','Assisted'],['unavailable','Ungraded']]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;filter.append(opt);}root.append(filter);
+ const list=document.createElement('div');list.style.overflowX='auto';root.append(list);
+ function renderResults(){list.replaceChildren();const t=document.createElement('table');t.className='study-report-table';list.append(t);
+ const header=document.createElement('tr');for(const label of ['Puzzle','Result','Time','Your moves','Review'])add('th',label,header);t.append(header);
+ for(const x of [...r].sort((a,b)=>a.puzzle-b.puzzle)){if(filter.value!=='all'&&filter.value!==x.status)continue;const tr=document.createElement('tr');t.append(tr);add('td',x.puzzle,tr);add('td',x.status,tr);add('td',duration(x.seconds),tr);const cell=add('td','',tr);const moves=grouped.get(x.puzzle)||[];if(!moves.length)cell.textContent='Not recorded';for(const a of moves){const link=add('a',a.san+(a.correct?' ✓':' ✗'),cell);link.style.display='inline-block';link.style.marginRight='8px';link.href='https://lichess.org/analysis/'+a.fen.replace(/ /g,'_');link.target='_blank';link.rel='noopener noreferrer';link.title='Position before this move';}
+ const review=add('td','',tr);const btn=add('button','View solution',review);btn.type='button';btn.className='btn g';btn.onclick=async()=>{btn.disabled=true;try{const d=await api(study.id+'/cycles/'+c.id+'/puzzle/'+x.puzzle);const p=d.puzzle,board=new Chess(p.fen),line=[];let nodes=p.moves||[];while(nodes.length){const node=nodes[0],u=typeof node==='string'?node:node.uci;if(!u)break;const m=board.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;line.push(m.san);nodes=node.children||[];}btn.replaceWith(document.createTextNode(line.join(' ')||'No solution available'));}catch(e){btn.textContent='Retry solution';btn.disabled=false;}};}
+ }filter.onchange=renderResults;renderResults();
+
  show('study-workspace',false);show('study-report-view',true);
 }
 function openHistoryReport(){return run(async()=>{
