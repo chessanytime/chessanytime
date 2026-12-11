@@ -9,10 +9,10 @@
  if(!active){delete w.dataset.caLayout;return;}
  const chapter=document.getElementById('study-chapter-name');if(chapter&&chapter.parentElement!==panel)panel.prepend(chapter);
  const width=Math.floor(w.parentElement.clientWidth),height=Math.max(80,Math.floor(innerHeight-frame.getBoundingClientRect().top-10));
- const gap=width>=1000?16:8,rail=Math.min(280,Math.max(190,Math.floor(width*.19)));
+ const gap=width>=1000?16:8,rail=Math.min(320,Math.max(190,Math.floor(width*.23)));
  const mode=width>=1000?'wide':width>=440?'split':'stack';
  const available=width-(mode==='wide'?2*(rail+gap):mode==='split'?rail+gap:0);
- const size=Math.max(80,Math.floor(Math.min(height,available)*0.90));
+ const size=Math.max(80,Math.floor(Math.min(height-24,available,mode==='wide'?width*.46:available)));
  const set=(k,v)=>w.style.setProperty(k,v);
  w.dataset.caLayout=mode;
  set('--ca-gap',gap+'px');set('--ca-board-size',size+'px');
