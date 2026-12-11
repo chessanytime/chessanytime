@@ -107,7 +107,7 @@
  body:is([data-page=puzzles],[data-page=study]) header .resources-dropdown a:is(:hover,:focus-visible,[aria-current],.on,.active){background:#354355!important;color:#fff!important}
  body #puzzles{padding-top:12px!important}
  body #puzzles #ca-workspace .side #puzzle-review:not([hidden]){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
- body #puzzles #ca-workspace .side #review-moves{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px!important;order:-1!important;align-content:start!important;overflow:auto!important;flex:1 1 auto!important;background:#121a25;border-radius:3px;padding:4px}
+ body #puzzles #ca-workspace .side #review-moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px!important;order:-1!important;align-content:start!important;overflow:auto!important;flex:1 1 auto!important;background:#121a25;border-radius:3px;padding:4px}
  body #puzzles #ca-workspace .side #review-moves button{border:0!important;border-radius:0!important;text-align:left!important;padding:7px 9px!important;font-weight:400!important;font-size:14px!important;min-width:0}
  body #puzzles #ca-workspace .side .review-nav{order:2!important;margin-top:auto!important;display:flex!important;justify-content:space-between}
  body #puzzles #ca-workspace .side .board-drawing-tools{margin-top:8px!important;padding-top:8px!important;border-top:1px solid #354355;justify-content:space-between!important}
@@ -134,4 +134,13 @@
  body #puzzles #ca-workspace .side #puzzle-review{flex:1!important;min-height:0!important}
  body #puzzles #ca-workspace .side .board-drawing-tools{margin-top:auto!important}
  body #puzzles #ca-workspace .side{align-self:start!important;box-sizing:border-box!important}
+}
+
+@media (any-pointer:fine){
+body[data-page] header .primary-navigation .puzzles-nav-group details.puzzles-menu>summary{background:#252d39!important;color:#efc28e!important;background-image:none!important;border:0!important;box-shadow:none!important}
+body[data-page] header .primary-navigation .puzzles-nav-group details.puzzles-menu>summary span{color:#efc28e!important}
+body #puzzles #ca-workspace .side #review-moves[style*="display: none"]{display:none!important}
+body #puzzles #ca-workspace .side .ca-analysis-tree:not([hidden]){flex:1;align-content:start;overflow:auto;background:var(--pw-surface);padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+body #puzzles #ca-workspace .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]){font-size:0!important;min-width:28px!important;width:28px!important;padding:0!important}
+body #puzzles #ca-workspace .side .board-drawing-tools{gap:4px!important;justify-content:center!important}
 }
