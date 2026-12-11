@@ -313,7 +313,7 @@ async function startPart(part){
 async function openCycle(state){
  stopBoard();prefetched=null;activePart=null;applyState(state);number=cycle.current_puzzle;restoreQueue();
  show('study-library',false);show('study-parts-view',false);show('study-report-view',false);show('study-workspace',true);
- text('study-title',study.title);
+ text('study-title',String(study.title||'').replace(/_/g,' '));
  if(pendingResults.size)await saveResults();
  if(saveFailed){updateProgress();controls();return;}
  if(complete()){updateProgress();controls();return;}
