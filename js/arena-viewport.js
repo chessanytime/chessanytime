@@ -8,13 +8,14 @@
   const beside=desktop.matches&&innerWidth>=360;
   if(beside!==moved){if(beside)side.append(review,drawing);else marker.after(review,drawing);moved=beside;}
   if(desktop.matches&&frame.getClientRects().length){
+   workspace.style.setProperty('--ca-measured-board',Math.round(frame.getBoundingClientRect().height)+'px');
    const top=frame.getBoundingClientRect().top+scrollY;
    workspace.style.setProperty('--ca-fit-board',Math.max(80,Math.floor(innerHeight-top-8))+'px');
-  }else workspace.style.removeProperty('--ca-fit-board');
+  }else {workspace.style.removeProperty('--ca-fit-board');workspace.style.removeProperty('--ca-measured-board');}
  }
  function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout);}
  addEventListener('resize',schedule);desktop.addEventListener('change',schedule);
- const observer=new ResizeObserver(schedule);const header=document.querySelector('header');if(header)observer.observe(header);
+ const observer=new ResizeObserver(schedule);const header=document.querySelector('header');if(header)observer.observe(header);observer.observe(frame);
  const title=document.querySelector('#puzzles .ca-arena-header');if(title)observer.observe(title);
  new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['hidden']});
  const study=document.getElementById('study-workspace');if(study)new MutationObserver(schedule).observe(study,{attributes:true,attributeFilter:['hidden']});
