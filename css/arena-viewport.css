@@ -170,3 +170,16 @@ body #puzzles #ca-workspace .side .board-drawing-tools{gap:4px!important;justify
  body #puzzles #ca-workspace.ca-workspace-split:not(:has(#study-board-panel[hidden])){--ca-split-board:min(var(--ca-user-board-width,720px),var(--ca-fit-board,calc(100dvh - 90px)),calc(100% - 480px - 2 * var(--ca-split-gap,16px)));grid-template-columns:minmax(240px,1fr) minmax(0,var(--ca-split-board)) minmax(240px,1fr)!important}
  body #puzzles #ca-workspace .ca-puzzle-account,body #puzzles #ca-workspace .side{width:100%;max-width:300px;justify-self:center;box-sizing:border-box}
 }
+
+@media (any-pointer:fine){
+ body[data-page="study"] header nav .primary-navigation details.resources-menu.is-current>summary{background:#252d39!important;color:#efc28e!important}
+ body[data-page="study"] #study-workspace #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])) .side{height:auto!important;min-height:0!important;max-height:var(--ca-fit-board,720px)!important;align-self:start!important}
+ body[data-page="study"] #study-workspace #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])) .puzzle-board-panel{min-width:0}
+}
+@media (min-width:1120px) and (any-pointer:fine){
+ body[data-page="study"] #study-workspace #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])){--study-fit-board:var(--ca-fit-board,calc(100dvh - 90px));--ca-split-board:min(var(--ca-user-board-width,720px),var(--study-fit-board),calc(100% - 480px - 2 * var(--ca-split-gap,16px)));grid-template-columns:minmax(240px,1fr) minmax(0,var(--ca-split-board)) minmax(240px,1fr)!important}
+ body[data-page="study"] #study-workspace #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])) :is(.side,.ca-puzzle-account){max-width:280px!important;width:100%!important;justify-self:center!important}
+}
+@media (min-width:360px) and (max-width:1119px) and (any-pointer:fine){
+ body[data-page="study"] #study-workspace #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])){grid-template-columns:minmax(0,min(var(--ca-user-board-width,720px),var(--ca-fit-board,calc(100dvh - 90px)),calc(100% - 150px))) minmax(140px,1fr)!important}
+}
