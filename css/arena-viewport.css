@@ -57,3 +57,45 @@
  body[data-page] #puzzles #ca-workspace .side .puzzle-status{margin:0!important;padding:6px!important}
  body[data-page] #puzzles #ca-workspace .ca-puzzle-account{grid-area:2/1/3/3!important}
 }
+
+/* Arena visual hierarchy, desktop only. */
+@media (any-pointer:fine){
+ body:is([data-page=puzzles],[data-page=study]) header{background:#141b27!important;color:#e4e8ee!important;border-bottom:1px solid #293342}
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav{min-height:48px!important;justify-content:flex-start!important;gap:14px!important}
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav .brand{margin-right:0!important;color:#e4e8ee!important;font-size:clamp(15px,1.45vw,25px)!important;font-weight:650!important;white-space:nowrap}
+ body:is([data-page=puzzles],[data-page=study]) header .brand img{width:32px!important;height:32px!important;flex-basis:32px!important}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation{margin:0!important;justify-content:flex-start!important;flex:0 1 auto!important;gap:6px!important}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation :is(a.l,summary){color:#dce3ed!important;font-size:14px!important;font-weight:500!important}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation :is(a.l.on,summary:hover,a.l:hover){background:#ffffff12!important;color:#efc28e!important}
+ body:is([data-page=puzzles],[data-page=study]) header .header-utility{margin-left:auto!important}
+ body:is([data-page=puzzles],[data-page=study]) header :is(.header-utility a,.nav-toggle){color:#e4e8ee!important;background:transparent!important;border-color:#526070!important}
+ body:is([data-page=puzzles],[data-page=study]) header .resources-dropdown,
+ body:is([data-page=puzzles],[data-page=study]) header.is-menu-open .primary-navigation{background:#1b2533!important;color:#e4e8ee!important}
+ body:is([data-page=puzzles],[data-page=study]) header .resources-dropdown a{color:#e4e8ee!important}
+ body #puzzles .ca-arena-header h1{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
+ body #puzzles .ca-arena-header:not(:has(span:not([hidden]):not(:empty))){margin:0!important;min-height:0!important;height:0!important}
+ body #puzzles #ca-workspace .side{font-size:14px;line-height:1.45;border-radius:7px}
+ body #puzzles #ca-workspace .side #st{font-size:clamp(16px,1.45vw,24px)!important;font-weight:600!important}
+ body #puzzles #ca-workspace .side #mt{font-size:13px!important;font-weight:400!important}
+ body #puzzles #ca-workspace .side #puzzle-review:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+ body #puzzles #ca-workspace .side #review-moves{order:-1;align-content:flex-start;overflow:auto;font-size:15px;min-height:0}
+ body #puzzles #ca-workspace .side .review-nav{flex-shrink:0;margin-top:auto}
+ body #puzzles #ca-workspace .side .review-nav button{min-height:42px;border:0}
+ body #puzzles #ca-workspace .side .review-nav svg{width:28px;height:28px}
+ body #puzzles #ca-workspace .side .board-drawing-tools{flex-shrink:0;gap:5px;flex-wrap:wrap}
+ body #puzzles #ca-workspace .side .board-drawing-tools button:not([data-board-brush]){font-size:11px;padding:4px 5px}
+ body #puzzles #ca-workspace .side .board-brushes{gap:3px}
+ body #puzzles #ca-workspace .side .board-drawing-tools [data-board-brush]{width:20px;height:20px;min-height:20px}
+}
+@media (min-width:1120px) and (any-pointer:fine){
+ body #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])) .side{display:flex!important;flex-direction:column;min-height:min(var(--ca-fit-board,600px),var(--ca-split-board,600px));box-sizing:border-box}
+ body #puzzles #ca-workspace .side #review-moves{flex:1;max-height:none}
+ body #puzzles #ca-workspace .side .board-drawing-tools{margin-top:auto}
+}
+@media (max-width:1000px) and (any-pointer:fine){
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav{min-height:40px!important;gap:6px!important}
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav .brand{font-size:15px!important;margin-right:auto!important}
+ body:is([data-page=puzzles],[data-page=study]) header .brand img{width:26px!important;height:26px!important;flex-basis:26px!important}
+ body #puzzles #ca-workspace .side .review-nav button{min-height:30px}
+ body #puzzles #ca-workspace .side .review-nav svg{width:22px;height:22px}
+}
