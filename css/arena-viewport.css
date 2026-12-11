@@ -26,3 +26,26 @@
  body #puzzles #puzzle-review .review-nav button{min-height:40px}
  body #puzzles #puzzle-review .review-nav svg{width:26px;height:26px}
 }
+
+/* Desktop only: move review and drawing controls beside the board. */
+@media (min-width:901px) and (hover:hover) and (pointer:fine){
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav,
+ body:is([data-page=puzzles],[data-page=study]) header.is-scrolled>.w>nav{
+  min-height:44px!important;height:auto!important;padding:3px 0!important;gap:6px!important;
+ }
+ body:is([data-page=puzzles],[data-page=study]) header .brand img{width:32px!important;height:32px!important;flex:0 0 32px!important}
+ body:is([data-page=puzzles],[data-page=study]) header .brand small{display:none}
+ body:is([data-page=puzzles],[data-page=study]) header .brand{font-size:1rem!important;line-height:1.15!important}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation :is(a.l,summary){padding:5px 7px!important;font-size:.82rem!important}
+ body:is([data-page=puzzles],[data-page=study]) header .header-utility :is(a,button){min-height:30px!important;padding:5px 8px!important}
+ body #puzzles,body #study-workspace #puzzles{--ca-fit-board:max(200px,calc(100dvh - 115px))}
+ body #puzzles .side #puzzle-review:not([hidden]){margin:12px 0 0;gap:6px;min-width:0}
+ body #puzzles .side #puzzle-review .review-nav button{min-height:38px}
+ body #puzzles .side #puzzle-review .review-nav svg{width:25px;height:25px}
+ body #puzzles .side :is(#review-moves,.ca-analysis-tree){max-height:clamp(80px,20vh,200px);overflow-y:auto;align-content:start}
+ body #puzzles .side .board-drawing-tools{justify-content:flex-start;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--pw-line);gap:6px}
+ body #puzzles .side .board-drawing-tools button:not([data-board-brush]){min-height:32px;padding:5px 7px;font-size:.76rem}
+ body #puzzles .side .board-drawing-tools [data-board-brush]{width:25px;height:25px;min-height:25px}
+ body #puzzles .side .board-brushes{display:flex;gap:5px}
+ body #study-workspace:has(#study-board-panel[hidden]) .side :is(#puzzle-review,.board-drawing-tools){display:none!important}
+}
