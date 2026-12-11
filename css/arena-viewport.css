@@ -144,3 +144,16 @@ body #puzzles #ca-workspace .side .ca-analysis-tree:not([hidden]){flex:1;align-c
 body #puzzles #ca-workspace .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]){font-size:0!important;min-width:28px!important;width:28px!important;padding:0!important}
 body #puzzles #ca-workspace .side .board-drawing-tools{gap:4px!important;justify-content:center!important}
 }
+
+@media (any-pointer:fine){
+ body #puzzles #ca-workspace .side #puzzle-review:not([hidden]){flex:0 0 auto!important}
+ body #puzzles #ca-workspace .side :is(#review-moves,.ca-analysis-tree:not([hidden])){flex:0 0 auto!important;background:transparent!important;padding:0!important;max-height:140px!important;min-height:0!important;margin:0!important}
+ body #puzzles #ca-workspace .side #review-moves:empty{display:none!important}
+ body #puzzles #ca-workspace .side .review-nav{margin-top:8px!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools{margin-top:8px!important;justify-content:center!important;gap:6px!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]){border:0!important;background:transparent!important;box-shadow:none!important;color:#b8c4d4!important;width:30px!important;min-width:30px!important;height:32px!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound])::before{width:22px;height:22px}
+ body #puzzles #ca-workspace .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]):hover{color:#fff!important;background:#354355!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools button[data-board-draw-mode][aria-pressed=true]{color:#efc28e!important}
+ body #puzzles #ca-workspace [data-board-sound][aria-pressed=false]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
+}
