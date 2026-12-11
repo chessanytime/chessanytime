@@ -1,0 +1,28 @@
+
+/* Lichess-style viewport budget: board plus header and controls must fit. */
+@media (min-width:821px){
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav{min-height:58px;height:auto;padding:5px 0;gap:8px;flex-wrap:nowrap}
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav .brand{gap:8px;flex:0 1 auto}
+ body:is([data-page=puzzles],[data-page=study]) header>.w>nav .brand img{width:40px!important;height:40px!important;flex:0 0 40px!important}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation{gap:3px}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation :is(a.l,summary){padding:7px 9px;font-size:.88rem!important;white-space:nowrap}
+ body:is([data-page=puzzles],[data-page=study]) header .header-utility{gap:5px;flex-wrap:nowrap}
+ body:is([data-page=puzzles],[data-page=study]) header .header-utility :is(a,.ca-header-account,.ca-header-logout){padding:7px 9px;min-height:34px;font-size:.85rem!important}
+ body:is([data-page=puzzles],[data-page=study]) header .header-utility .ca-header-account{max-width:clamp(80px,12vw,190px)}
+ body #puzzles{padding-top:8px}
+ body #puzzles .ca-arena-header{margin:0 0 8px;gap:8px}
+ body #puzzles .ca-arena-header h1{font:700 clamp(1.2rem,1.6vw,1.55rem)/1.2 Figtree,Roboto,sans-serif!important}
+}
+@media (min-width:901px){
+ body #puzzles,body #study-workspace #puzzles{--ca-fit-board:max(200px,calc(100dvh - 205px));--study-fit-board:var(--ca-fit-board)}
+ body #puzzles .pz.ca-workspace-split,body #study-workspace #puzzles .pz.ca-workspace-split{--ca-split-board:min(clamp(200px,var(--ca-user-board-width,var(--ca-default-board-size,579px)),720px),max(0px,calc(100% - 500px - 2 * var(--ca-split-gap))),var(--ca-fit-board))}
+}
+@media (min-width:901px) and (max-width:1119px){
+ body #puzzles .pz.ca-workspace-split,body #study-workspace #puzzles .pz.ca-workspace-split{grid-template-columns:minmax(0,min(clamp(200px,var(--ca-user-board-width,var(--ca-default-board-size,579px)),720px),max(0px,calc(100% - 316px)),var(--ca-fit-board))) minmax(300px,1fr)!important}
+}
+@media (min-width:901px) and (max-height:850px){
+ body #puzzles .ca-workspace-split :is(.side,.ca-puzzle-account){padding:12px;gap:10px}
+ body #puzzles .board-drawing-tools{margin-top:5px;gap:5px}
+ body #puzzles #puzzle-review .review-nav button{min-height:40px}
+ body #puzzles #puzzle-review .review-nav svg{width:26px;height:26px}
+}
