@@ -3,9 +3,9 @@
  const panel=workspace.querySelector('.puzzle-board-panel'),side=workspace.querySelector('.side'),frame=panel?.querySelector('.board-frame'),review=document.getElementById('puzzle-review'),drawing=workspace.querySelector('.board-drawing-tools');
  if(!frame||!side||!review||!drawing)return;
  const marker=document.createComment('original controls');panel.insertBefore(marker,review);
- const desktop=matchMedia('(hover:hover) and (pointer:fine)');let moved=false,raf=0;
+ const desktop=matchMedia('(any-pointer:fine)');let moved=false,raf=0;
  function layout(){
-  const beside=desktop.matches&&innerWidth>=480;
+  const beside=desktop.matches&&innerWidth>=360;
   if(beside!==moved){if(beside)side.append(review,drawing);else marker.after(review,drawing);moved=beside;}
   if(desktop.matches&&frame.getClientRects().length){
    const top=frame.getBoundingClientRect().top+scrollY;
