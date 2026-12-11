@@ -1,17 +1,22 @@
-/* Move existing controls, preserving listeners and mobile DOM order. */
 (function(){
- const workspace=document.getElementById('ca-workspace');
- if(!workspace)return;
- const panel=workspace.querySelector('.puzzle-board-panel'),side=workspace.querySelector('.side');
- const review=document.getElementById('puzzle-review'),drawing=workspace.querySelector('.board-drawing-tools');
- if(!panel||!side||!review||!drawing)return;
- const marker=document.createComment('original board controls position');
- panel.insertBefore(marker,review);
- const media=matchMedia('(min-width:901px) and (hover:hover) and (pointer:fine)');
+ const workspace=document.getElementById('ca-workspace');if(!workspace)return;
+ const panel=workspace.querySelector('.puzzle-board-panel'),side=workspace.querySelector('.side'),frame=panel?.querySelector('.board-frame'),review=document.getElementById('puzzle-review'),drawing=workspace.querySelector('.board-drawing-tools');
+ if(!frame||!side||!review||!drawing)return;
+ const marker=document.createComment('original controls');panel.insertBefore(marker,review);
+ const desktop=matchMedia('(hover:hover) and (pointer:fine)');let moved=false,raf=0;
  function layout(){
-  if(media.matches){side.append(review,drawing);}
-  else{marker.after(review,drawing);}
+  const beside=desktop.matches&&innerWidth>=480;
+  if(beside!==moved){if(beside)side.append(review,drawing);else marker.after(review,drawing);moved=beside;}
+  if(desktop.matches&&frame.getClientRects().length){
+   const top=frame.getBoundingClientRect().top+scrollY;
+   workspace.style.setProperty('--ca-fit-board',Math.max(80,Math.floor(innerHeight-top-8))+'px');
+  }else workspace.style.removeProperty('--ca-fit-board');
  }
- media.addEventListener('change',layout);
+ function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout);}
+ addEventListener('resize',schedule);desktop.addEventListener('change',schedule);
+ const observer=new ResizeObserver(schedule);const header=document.querySelector('header');if(header)observer.observe(header);
+ const title=document.querySelector('#puzzles .ca-arena-header');if(title)observer.observe(title);
+ new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ const study=document.getElementById('study-workspace');if(study)new MutationObserver(schedule).observe(study,{attributes:true,attributeFilter:['hidden']});
  layout();
 })();
