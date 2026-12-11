@@ -12,7 +12,7 @@
  const gap=width>=1000?16:8,rail=Math.min(280,Math.max(190,Math.floor(width*.19)));
  const mode=width>=1000?'wide':width>=440?'split':'stack';
  const available=width-(mode==='wide'?2*(rail+gap):mode==='split'?rail+gap:0);
- const size=Math.max(80,Math.min(height,available));
+ const size=Math.max(80,Math.floor(Math.min(height,available)*0.90));
  const set=(k,v)=>w.style.setProperty(k,v);
  w.dataset.caLayout=mode;
  set('--ca-gap',gap+'px');set('--ca-board-size',size+'px');
