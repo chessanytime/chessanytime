@@ -117,3 +117,21 @@
 @media (min-width:1120px) and (any-pointer:fine){
  body[data-page] #puzzles #ca-workspace:not(:has(#study-board-panel[hidden])) .side{height:var(--ca-measured-board,600px)!important;min-height:0!important;max-height:none!important;overflow:auto!important;display:flex!important;flex-direction:column!important}
 }
+
+@media (any-pointer:fine){
+ body header .primary-navigation .puzzles-nav-group .puzzles-menu>summary{background:#ffffff12!important;color:#e5b47d!important;border:0!important;box-shadow:none!important}
+ body header .primary-navigation .puzzles-nav-group .puzzles-menu>summary:hover{background:#354355!important;color:white!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools{display:flex!important;align-items:center;justify-content:center!important;gap:7px!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools :is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]){font-size:0!important;width:30px;height:30px;display:inline-grid;place-items:center;padding:0!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools :is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound])::before{content:'';width:18px;height:18px;background:currentColor;mask:var(--tool-icon) center/contain no-repeat}
+ body #puzzles #ca-workspace [data-board-draw-mode]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m4 20 4-1 12-12-4-4L4 15z'/%3E%3C/svg%3E")}
+ body #puzzles #ca-workspace [data-board-clear-marks]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m3 15 11-11 7 7-9 9H8zM9 9l7 7M12 20h9'/%3E%3C/svg%3E")}
+ body #puzzles #ca-workspace [data-board-sound]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 8q5 4 0 8M19 5q8 7 0 14'/%3E%3C/svg%3E")}
+ body #puzzles #ca-workspace [data-board-sound][aria-pressed=false]{opacity:.45}
+ body #puzzles #ca-workspace [data-board-draw-mode][aria-pressed=true]{color:#e5b47d!important;background:#354355!important}
+}
+@media (min-width:1120px) and (any-pointer:fine){
+ body #puzzles #ca-workspace .side #puzzle-review{flex:1!important;min-height:0!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools{margin-top:auto!important}
+ body #puzzles #ca-workspace .side{align-self:start!important;box-sizing:border-box!important}
+}
