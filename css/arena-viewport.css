@@ -157,3 +157,16 @@ body #puzzles #ca-workspace .side .board-drawing-tools{gap:4px!important;justify
  body #puzzles #ca-workspace .side .board-drawing-tools button[data-board-draw-mode][aria-pressed=true]{color:#efc28e!important}
  body #puzzles #ca-workspace [data-board-sound][aria-pressed=false]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
 }
+
+@media (any-pointer:fine){
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation details.resources-menu>summary{background:transparent!important;color:#dce3ed!important;box-shadow:none!important;border:0!important}
+ body:is([data-page=puzzles],[data-page=study]) header .primary-navigation details.resources-menu:is([open],:hover)>summary,body[data-page=study] header .primary-navigation details.resources-menu:not(.puzzles-menu)>summary{background:#252d39!important;color:#efc28e!important}
+ body #puzzles #ca-workspace .side{height:auto!important;min-height:0!important;max-height:var(--ca-fit-board,720px)!important}
+ body #puzzles #ca-workspace .side #puzzle-review:not([hidden]){flex:0 0 auto!important}
+ body #puzzles #ca-workspace .side .board-drawing-tools{margin-top:8px!important}
+ body #puzzles #ca-workspace .ca-puzzle-account .ca-panel-kicker{overflow-wrap:anywhere}
+}
+@media (min-width:1120px) and (any-pointer:fine){
+ body #puzzles #ca-workspace.ca-workspace-split:not(:has(#study-board-panel[hidden])){--ca-split-board:min(var(--ca-user-board-width,720px),var(--ca-fit-board,calc(100dvh - 90px)),calc(100% - 480px - 2 * var(--ca-split-gap,16px)));grid-template-columns:minmax(240px,1fr) minmax(0,var(--ca-split-board)) minmax(240px,1fr)!important}
+ body #puzzles #ca-workspace .ca-puzzle-account,body #puzzles #ca-workspace .side{width:100%;max-width:300px;justify-self:center;box-sizing:border-box}
+}
