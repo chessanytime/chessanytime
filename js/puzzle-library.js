@@ -7,6 +7,7 @@ class PuzzleLibrary {
     this.metaCache = new Map();
     this.metaPending = new Map();
     this.filter = {mode:"adaptive"};
+    this.preference = {}; this.excludedPositions=new Set();
     this.controller = new AbortController();
   }
   close() {
@@ -49,6 +50,7 @@ class PuzzleLibrary {
       throw new Error("The puzzle index is invalid. Rebuild the CSV library.");
     }
     this.manifest = manifest;
+    this.themeIndex=Object.create(null);
     if(!loadedFromCache)try{sessionStorage.setItem(key,JSON.stringify({time:Date.now(),data:manifest}));}catch{}
     return manifest;
   }
@@ -80,11 +82,21 @@ class PuzzleLibrary {
     const job=(async()=>{const rows=await this.jsonBatch("metadata/"+chunk.file,rows=>Array.isArray(rows)&&rows.length===chunk.count&&rows.every(r=>Array.isArray(r)&&r.length===6&&typeof r[0]==="string"&&(typeof r[5]==="string"||Array.isArray(r[5])||r[5]==null)));const map=new Map(rows.map(r=>[r[0],r]));this.metaCache.set(chunk.file,map);if(this.metaCache.size>16)this.metaCache.delete(this.metaCache.keys().next().value);return map;})();
     this.metaPending.set(chunk.file,job);try{return await job;}finally{if(this.metaPending.get(chunk.file)===job)this.metaPending.delete(chunk.file);}
   }
+  async loadThemeIndex(theme){
+    if(this.themeIndex?.[theme]||!this.manifest?.themeIndex?.[theme])return;
+    const path=this.manifest.themeIndex[theme];
+    if(typeof path!=="string"||!/^library\/[a-f0-9]{16}\/theme-[A-Za-z0-9_-]{1,80}\.json$/.test(path))return;
+    try{const data=await this.jsonBatch(path,x=>Array.isArray(x)&&x.every(f=>typeof f==='string'&&/^[a-f0-9]{16}\/\d{4}-\d+\.json$/.test(f)));this.themeIndex??=Object.create(null);this.themeIndex[theme]=data;}catch{}
+  }
   async choose(min, max, excluded = new Set()) {
+    if(this.filter.mode==="theme")await this.loadThemeIndex(this.filter.value);
     const chunks = this.manifest.chunks.filter(chunk => chunk.max >= min && chunk.min <= max);
     if (!chunks.length) return null;
-    const remaining = [...chunks];
     const filter=this.filter, focused=filter.mode!=="adaptive";
+    // A generated sidecar maps themes to chunk IDs; old manifests continue working.
+    const indexed=focused&&this.themeIndex?.[filter.value];
+    const indexes=indexed?new Set(indexed):null;
+    const remaining = indexes?chunks.filter(chunk=>indexes.has(chunk.file)):[...chunks];
     let attempts=0;
     while (remaining.length && attempts++ < (focused?32:24)) {
       const weight = remaining.reduce((sum, chunk) => sum + chunk.count, 0);
@@ -93,7 +105,7 @@ class PuzzleLibrary {
       // Reuse downloaded rating-compatible batches for some choices; keep random exploration.
       if(!focused&&attempts===1&&Math.random()<0.6){const cached=remaining.map((c,i)=>this.cache.has(c.file)?i:-1).filter(i=>i>=0);if(cached.length)index=cached[Math.floor(Math.random()*cached.length)];}
       const [chunk] = remaining.splice(index, 1);
-      let rows=(await this.read(chunk)).filter(row=>row[3]>=min&&row[3]<=max&&!excluded.has(row[0])&&(filter.mode!=="theme"||row[4].split(/\s+/).includes(filter.value)));
+      let rows=(await this.read(chunk)).filter(row=>row[3]>=min&&row[3]<=max&&!excluded.has(row[0])&&!this.excludedPositions.has(caPuzzleSelection.key(row[1]))&&(filter.mode!=="theme"||row[4].split(/\s+/).includes(filter.value)));
       if(!rows.length)continue;
       let meta=null;
       if(this.manifest.metadataFields){
@@ -102,7 +114,7 @@ class PuzzleLibrary {
         let timer;try{meta=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),200)})]);}finally{clearTimeout(timer);}
       }
       if(this.controller.signal.aborted)throw new DOMException("Puzzle loading cancelled","AbortError");
-      if(rows.length){const center=(min+max)/2;const weights=rows.map(row=>{const m=meta?.get(row[0]);const pop=Number.isFinite(m?.[2])?Math.max(.35,Math.min(1.8,1+m[2]/100)):1;const plays=Number.isFinite(m?.[1])?1+Math.min(1,Math.log10(1+Math.max(0,m[1]))/5):1;const confidence=Number.isFinite(m?.[3])?Math.max(.5,Math.min(1.5,100/Math.max(40,m[3]))):1;return pop*plays*confidence/(1+Math.abs(row[3]-center)/175);});let pick=Math.random()*weights.reduce((a,b)=>a+b,0),i=0;while(i<rows.length-1&&(pick-=weights[i])>=0)i++;const row=rows[i];return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,unranked:focused};}
+      if(rows.length){const weights=rows.map(row=>caPuzzleSelection.weight(row,min,max,meta,focused?{}:this.preference));let pick=Math.random()*weights.reduce((a,b)=>a+b,0),i=0;while(i<rows.length-1&&(pick-=weights[i])>=0)i++;const row=rows[i];return {id:row[0],fen:row[1],moves:row[2].split(" "),rating:row[3],theme:row[4],chunk:chunk.file,setup:!!row[5],practice:true,unranked:focused};}
     }
     return null;
   }
@@ -112,8 +124,8 @@ class PuzzleLibrary {
     if(this.filter.mode!=="adaptive")throw Error("No matching puzzle found at this difficulty in the sampled batches. Try again or select another filter.");
     throw new Error("No fresh puzzles found in the sampled batches. Try again or log in for a wider selection.");
   }
-  async near(rating,excluded){
-    for(const width of [125,250,450]){const p=await this.choose(Math.max(0,rating-width),Math.min(4000,rating+width),excluded);if(p)return p;}
+  async near(rating,excluded,widthStart=125){
+    for(const width of [widthStart,250,450]){const p=await this.choose(Math.max(0,rating-width),Math.min(4000,rating+width),excluded);if(p)return p;}
     if(this.filter.mode!=="adaptive")throw Error("No matching puzzle found in the sampled batches. Try again or choose a broader filter.");
     return this.next(rating,0,excluded);
   }
@@ -129,7 +141,7 @@ class PuzzleLibrary {
     const distance = chunk => rating < chunk.min ? chunk.min-rating : rating > chunk.max ? rating-chunk.max : 0;
     const closest = [...this.manifest.chunks].sort((a,b) => distance(a)-distance(b));
     for (const chunk of closest.slice(0,32)) {
-      const rows = (await this.read(chunk)).filter(row => !excluded.has(row[0]));
+      const rows = (await this.read(chunk)).filter(row => !excluded.has(row[0])&&!this.excludedPositions.has(caPuzzleSelection.key(row[1])));
       if (!rows.length) continue;
       rows.sort((a,b) => Math.abs(a[3]-rating)-Math.abs(b[3]-rating));
       const row = rows[0];
@@ -138,3 +150,4 @@ class PuzzleLibrary {
     throw new Error("No eligible puzzles found in the nearby batches. Try again or adjust your difficulty.");
   }
 }
+

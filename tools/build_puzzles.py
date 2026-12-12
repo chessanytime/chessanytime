@@ -90,6 +90,7 @@ def build(source=SOURCE):
         output = source / "library" / revision
         output.mkdir(parents=True, exist_ok=True)
         chunks, rows, bucket, sequence = [], [], None, 0
+        themes_index = {}
 
         def write_chunk():
             nonlocal rows, sequence
@@ -98,6 +99,8 @@ def build(source=SOURCE):
             name = f"{bucket:04d}-{sequence:04d}.json"
             (output / name).write_text(json.dumps(rows, separators=(",", ":")), encoding="utf-8")
             chunks.append({"file": f"{revision}/{name}", "count": len(rows), "min": rows[0][3], "max": rows[-1][3]})
+            for theme in sorted({theme for row in rows for theme in row[4].split()}):
+                themes_index.setdefault(theme, []).append(f"{revision}/{name}")
             rows = []
             sequence += 1
 
@@ -110,7 +113,14 @@ def build(source=SOURCE):
             if len(rows) == CHUNK_SIZE:
                 write_chunk()
         write_chunk()
-    manifest = {"version": 1, "revision": revision, "total": total, "sources": sources, "chunks": chunks}
+        theme_files = {}
+        for theme, files_for_theme in themes_index.items():
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", theme):
+                continue
+            name = f"theme-{theme}.json"
+            (output / name).write_text(json.dumps(files_for_theme, separators=(",", ":")), encoding="utf-8")
+            theme_files[theme] = f"library/{revision}/{name}"
+    manifest = {"version": 1, "revision": revision, "total": total, "sources": sources, "chunks": chunks, "themeIndex": theme_files}
     temporary_manifest = source / "manifest.json.tmp"
     temporary_manifest.write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
     os.replace(temporary_manifest, source / "manifest.json")

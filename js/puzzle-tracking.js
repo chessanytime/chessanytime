@@ -62,8 +62,9 @@ const jobs=[];let draining=false,retryTimer=null,retryDelay=1500;
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&jobs.length)void drain();});
  }
 const journalKey=uid=>"caPuzzleAttempt:v1:"+uid;
-function journal(a){try{sessionStorage.setItem(journalKey(a.user),JSON.stringify({id:a.id,puzzle:a.puzzle,requests:a.requests,finished:a.finished}));}catch{}}
-function clearJournal(a){try{const saved=JSON.parse(sessionStorage.getItem(journalKey(a.user))||"null");if(saved?.id===a.id)sessionStorage.removeItem(journalKey(a.user));}catch{}}
+const durableJournal=(uid,puzzle)=>journalKey(uid)+":"+puzzle;
+function journal(a){try{const data=JSON.stringify({id:a.id,puzzle:a.puzzle,requests:a.requests,finished:a.finished});sessionStorage.setItem(journalKey(a.user),data);localStorage.setItem(durableJournal(a.user,a.puzzle),data);}catch{}}
+function clearJournal(a){try{const saved=JSON.parse(sessionStorage.getItem(journalKey(a.user))||"null");if(saved?.id===a.id)sessionStorage.removeItem(journalKey(a.user));const durable=JSON.parse(localStorage.getItem(durableJournal(a.user,a.puzzle))||"null");if(durable?.id===a.id)localStorage.removeItem(durableJournal(a.user,a.puzzle));}catch{}}
 function abandon(){const a=current;if(a&&!a.finished){a.finished=true;const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:"abandon"};a.requests.push(body);journal(a);enqueue(a,body,()=>clearJournal(a));}else if(a)clearJournal(a);current=null;}
 function acceptResult(a,r,type){
  if(r.status!=="active"){a.finished=true;if(current===a){journal(a);status(r.xp?"Saved · +"+r.xp+" XP":"Saved · 0 XP");}if(Number.isFinite(r.rating)&&current===a)document.dispatchEvent(new CustomEvent("ca-puzzle-rating",{detail:{rating:r.rating,id:a.user}}));void loadRank();}
@@ -75,6 +76,7 @@ function start(p,resume=false){
  const token=session(),id=identity();if(!token||!id||!p?.id){status("Guest practice · log in to earn XP");return;}
  let saved=null;try{saved=JSON.parse(sessionStorage.getItem(journalKey(id))||"null");}catch{}
  if(resume){
+  if(saved?.puzzle!==p.id){try{saved=JSON.parse(localStorage.getItem(durableJournal(id,p.id))||"null");}catch{}}
   if(saved?.puzzle!==p.id||!Array.isArray(saved.requests)||!saved.requests.length){status("Progress could not be restored. This puzzle is unranked.");return;}
   const a={id:saved.id,token,user:id,puzzle:p.id,requests:saved.requests,finished:!!saved.finished,error:false};current=a;
   status("Restoring saved attempt…");
@@ -91,7 +93,7 @@ function event(type,uci,mate=false){
  const body={action:"event",attempt_id:a.id,event_id:crypto.randomUUID(),event:type,uci,...(mate?{mate:true}:{})};
  a.requests.push(body);journal(a);enqueue(a,body,r=>acceptResult(a,r,type));
 }
-window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>drain(),missed:()=>api({action:"missed"}),profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
+window.caPuzzleTracking={start,event,abandon,ranked:()=>!!current,flush:()=>drain(),missed:()=>api({action:"missed"}),revision:()=>api({action:"revision"}),revisionResult:(puzzle_id,source_attempt,clean)=>api({action:"revision_result",puzzle_id,source_attempt,clean}),profile:()=>api({action:"profile"}),selection:()=>api({action:"selection"}),report:()=>api({action:"history",page:0})};
 function td(tr,value){const d=document.createElement("td");d.textContent=String(value??"—");tr.append(d);return d}
 function row(parent){const tr=document.createElement("tr");parent.append(tr);return tr}
 function msg(id,t){if(el(id))el(id).textContent=t}
