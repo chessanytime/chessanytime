@@ -154,3 +154,31 @@ PGN `[ChapterName "Italian Main line 1"]` is an optional display title for the i
 Positions without a recorded solution, invalid initial positions, or illegal solution moves are preserved in the original sequence as ungraded diagrams. Next marks them reviewed, so they do not block completion; accuracy excludes them. Malformed FEN that cannot describe an eight-by-eight board is displayed as an empty diagram with an explicit warning.
 For an existing D1 database, run `migrate-unavailable.sql` once before deploying the updated Worker. The migration retains the previous results table as a backup. Verify existing result counts before and after migration. Health reports revision `chapter-positions-1`.
 The updated bulk uploader or CLI must repack PGNs to include chapter titles and ungraded position flags. Do not change existing study numbering or silently replace a book with different positions.
+
+## Study Manager browser upload and recoverable deletion
+
+Deploy the updated `cloudflare/study/worker.mjs` to the **existing**
+`chessanytime-study` Worker. Preserve the existing private R2/D1 bindings
+and session secret. No new database migration is required for this release.
+Health should report `revision: "study-manager-upload-1"`.
+
+Open https://chessanytime.in/admin/studies.html and sign in with the existing
+administrator's Lichess account. The existing server-verified administrator
+check is unchanged. Use **Add study** to select a PGN and cover, preview the
+puzzle count, ungraded positions and named topics, and choose the title,
+unique ID, recommended rating, description, visibility and assigned users.
+Draft is the default. Maximum per upload: 5 MiB PGN, 2 MiB cover, 12 MiB packed
+puzzles, 20,000 puzzles. Split larger PGNs into separate studies.
+
+The browser uses the same PGN parser as the CLI; the server validates bounds,
+the index, metadata and image format, saves all four objects to a unique
+immutable private R2 prefix, then conditionally updates the catalog. Existing
+books retain their original storage paths. Duplicate IDs (including deleted
+studies) are rejected. Do not manually overwrite an uploaded study's packed
+positions or remove its storagePrefix.
+
+**Delete study** requires typing the exact ID. This removes access by all
+players, keeps the original files and student progress, and marks the entry as
+deleted/draft. Use the Deleted / recoverable filter and Restore to draft to
+recover it. Publish separately when ready. No permanent purge is exposed.
+The manager disables upload/delete until the updated Worker advertises support.

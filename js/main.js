@@ -5,7 +5,7 @@ const LICHESS_SESSION_KEY="caLichessSession",LICHESS_ACCOUNT_KEY="caLichessAccou
 // Only approved same-origin destinations can be used after OAuth.
 function caLoginDestination(value){
  if(typeof value!=='string'||value.length>320)return 'account.html';
- if(['account.html','puzzles.html?mode=practice','puzzles.html?mode=missed','puzzles.html?mode=revision','puzzle-dashboard.html','puzzle-leaderboard.html','study/'].includes(value))return value;
+ if(['account.html','puzzles.html?mode=practice','puzzles.html?mode=missed','puzzles.html?mode=revision','puzzle-dashboard.html','puzzle-leaderboard.html','study/','admin/studies.html'].includes(value))return value;
  if(/^study\/\?/.test(value)){
   const q=new URLSearchParams(value.slice(7)),book=q.get('book'),puzzle=q.get('puzzle'),part=q.get('part');
   if(/^[a-z0-9][a-z0-9_-]{0,79}$/.test(book||'')&&[...q.keys()].every(k=>['book','puzzle','part'].includes(k))&&(!puzzle||/^[1-9]\d{0,4}$/.test(puzzle))&&(!part||/^(all|[1-9]\d{0,4})$/.test(part)))return 'study/?'+q.toString();

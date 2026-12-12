@@ -28,7 +28,8 @@ async function identity(req,env){
 }
 const slug=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9_-]{0,79}$/.test(s);
 const assigned=(s,user)=>Array.isArray(s.assigned)&&s.assigned.some(x=>typeof x==='string'&&x.toLowerCase()===user);
-const allowed=(s,user)=> s.visibility==='public'||s.visibility==='restricted'&&assigned(s,user);
+const allowed=(s,user)=> !s.archived&&(s.visibility==='public'||s.visibility==='restricted'&&assigned(s,user));
+const storagePrefix=s=>typeof s.storagePrefix==='string'&&/^uploads\/[a-f0-9-]{36}$/.test(s.storagePrefix)?s.storagePrefix:s.id;
 async function catalog(env){
  const obj=await env.STUDIES.get('catalog.json');
  if(!obj)return [];
@@ -72,7 +73,7 @@ function attemptStatements(env,c,puzzle,data){
  return attempts.filter(a=>a&&typeof a.id==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(a.id)&&typeof a.fen==='string'&&a.fen.length<=120&&typeof a.uci==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(a.uci)&&typeof a.san==='string'&&a.san.length<=20&&Number.isSafeInteger(a.at)).map(a=>env.DB.prepare('INSERT OR IGNORE INTO study_move_attempts(cycle_id,puzzle,attempt_id,fen,uci,san,correct,recorded_at) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM study_results WHERE cycle_id=? AND puzzle=?)').bind(c.id,puzzle,a.id,a.fen,a.uci,a.san,a.correct===true?1:0,a.at,c.id,puzzle));
 }
 async function puzzleData(env,s,puzzle){
- const id=s.id;
+ const id=storagePrefix(s);
   // A single packed object enables direct R2 uploads without thousands of separate files.
   let obj;
   if(s.format==='indexed-v1'){
@@ -88,11 +89,77 @@ async function puzzleData(env,s,puzzle){
   return data;
 
 }
+// Limit multipart input before parsing; large PGNs are packed in the admin's browser.
+async function uploadForm(req){
+ const limit=22*1024*1024, type=req.headers.get('Content-Type')||'';
+ if(!type.startsWith('multipart/form-data;'))fail('Expected a multipart upload.');
+ if(Number(req.headers.get('Content-Length'))>limit)fail('Upload exceeds 22 MiB.',413);
+ if(!req.body)fail('Upload is empty.');
+ const reader=req.body.getReader(),chunks=[];let size=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();fail('Upload exceeds 22 MiB.',413);}chunks.push(value);}}
+ finally{reader.releaseLock();}
+ try{return await new Response(new Blob(chunks),{headers:{'Content-Type':type}}).formData();}catch{fail('Malformed upload.');}
+}
+async function uploadStudy(req,env,usernames){
+ const form=await uploadForm(req),field=(name,max,required=false)=>{
+  const v=form.get(name);if(typeof v!=='string'||v.length>max||(required&&!v.trim()))fail('Invalid '+name+'.');return v.trim();
+ };
+ const file=(name,max)=>{const v=form.get(name);if(!v||typeof v==='string'||!Number.isInteger(v.size)||v.size<1||v.size>max)fail('Invalid or oversized '+name+'.',413);return v;};
+ const id=field('id',80,true),title=field('title',200,true),description=field('description',1000),ratingLevel=field('ratingLevel',80),visibility=field('visibility',10,true);
+ if(!slug(id)||!['draft','public','restricted'].includes(visibility))fail('Invalid study ID or visibility.');
+ const decode=(name,max)=>{try{return JSON.parse(field(name,max,true));}catch{fail('Invalid '+name+'.');}};
+ const assigned=usernames(decode('assigned',12000)),parts=decode('parts',1000000);
+ if(visibility==='restricted'&&!assigned.length)fail('Restricted studies must have at least one assigned username.');
+ const pgn=file('pgn',5*1024*1024),cover=file('cover',2*1024*1024),packed=file('packed',12*1024*1024),indexFile=file('index',1024*1024);
+ const signature=new Uint8Array(await cover.slice(0,16).arrayBuffer());
+ const png=[137,80,78,71,13,10,26,10].every((v,i)=>signature[i]===v);
+ const jpeg=signature[0]===255&&signature[1]===216&&signature[2]===255;
+ const webp=String.fromCharCode(...signature.slice(0,4))==='RIFF'&&String.fromCharCode(...signature.slice(8,12))==='WEBP';
+ if(!png&&!jpeg&&!webp)fail('Cover must be a valid PNG, JPEG or WebP image.');
+ const coverName='cover.'+(png?'png':jpeg?'jpg':'webp');
+ let index;try{index=JSON.parse(await indexFile.text());}catch{fail('Invalid puzzle index.');}
+ if(!Array.isArray(index)||index.length<1||index.length>20000)fail('Invalid puzzle count.');
+ const bytes=new Uint8Array(await packed.arrayBuffer());let offset=0;
+ for(const range of index){
+  if(!Array.isArray(range)||range.length!==2||range[0]!==offset||!Number.isSafeInteger(range[1])||range[1]<1||range[1]>1000000||bytes[offset]!==123||bytes[offset+range[1]-1]!==125||bytes[offset+range[1]]!==10)fail('Invalid puzzle index or packed data.');
+  offset+=range[1]+1;
+ }
+ if(offset!==bytes.length)fail('Puzzle index does not match uploaded data.');
+ for(const [start,length] of [index[0],index[index.length-1]]){
+  let puzzle;try{puzzle=JSON.parse(new TextDecoder().decode(bytes.subarray(start,start+length)));}catch{fail('Invalid packed puzzle.');}
+  if(typeof puzzle.fen!=='string'||!Array.isArray(puzzle.moves))fail('Invalid packed puzzle.');
+ }
+ const total=index.length;
+ if(!Array.isArray(parts)||(parts.length&&!studyParts({parts,total}).length))fail('Invalid study topics.');
+ // Unique immutable object prefix prevents concurrent uploads from touching each other's data.
+ const prefix='uploads/'+crypto.randomUUID(),book={id,title,description,ratingLevel,visibility,assigned,total,format:'indexed-v1',cover:coverName,storagePrefix:prefix,...(parts.length?{parts}:{}),createdAt:new Date().toISOString()};
+ const objects=[[prefix+'/puzzles.pgn',pgn],[prefix+'/'+coverName,cover],[prefix+'/puzzles.ndjson',packed],[prefix+'/index.json',indexFile]];
+ let uncertain=false,committed=false;
+ try{
+  const initial=await env.STUDIES.get('catalog.json');
+  if(initial&&(await initial.json()).studies.some(s=>s.id===id))fail('Study ID already exists, including deleted studies. Choose a new ID.',409);
+  for(const [key,value] of objects)await env.STUDIES.put(key,value);
+  for(let attempt=0;attempt<3;attempt++){
+   const obj=await env.STUDIES.get('catalog.json'),raw=obj?await obj.json():{studies:[]};
+   if(!Array.isArray(raw.studies))fail('Study catalog is invalid.',503);
+   if(raw.studies.some(s=>s.id===id))fail('Study ID already exists. Choose a new ID.',409);
+   raw.studies.push(book);
+   uncertain=true;
+   const result=await env.STUDIES.put('catalog.json',JSON.stringify(raw,null,2),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}});
+   uncertain=false;
+   if(result){committed=true;return json({ok:true,study:book},201);}
+  }
+  fail('Catalog changed during upload. Retry.',409);
+ }finally{
+  // Do not delete staged files if the catalog write may have succeeded.
+  if(!committed&&!uncertain)try{await env.STUDIES.delete(objects.map(o=>o[0]));}catch{}
+ }
+}
 async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'chapter-positions-1'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'study-manager-upload-1'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -123,13 +190,28 @@ async function handler(req,env){
   if(user!=='shubham-singh')return error('Forbidden.',403);
   if(path.length===1&&req.method==='GET'){
    const groups=await env.STUDIES.get('admin-groups.json');
-   return json({studies,groups:groups?await groups.json():{}});
+   return json({studies,groups:groups?await groups.json():{},features:{upload:true,archive:true,description:true}});
   }
   if(path[1]==='progress'&&req.method==='GET'){
    const q=await env.DB.prepare("SELECT c.username,c.study_id,c.number,c.total,c.started_at,c.completed_at,COUNT(r.puzzle) attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) unavailable,SUM(r.seconds) seconds FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id GROUP BY c.id ORDER BY c.started_at DESC LIMIT 2000").all();
    return json({rows:q.results});
   }
   const usernames=a=>{if(!Array.isArray(a)||a.length>500||a.some(x=>typeof x!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(x)))fail('Invalid usernames.');return [...new Set(a.map(x=>x.toLowerCase()))];};
+  if(path.length===2&&path[1]==='upload'&&req.method==='POST')return uploadStudy(req,env,usernames);
+  if(path.length===2&&['archive','restore'].includes(path[1])&&req.method==='POST'){
+   const d=await body(req);if(!slug(d.id)||d.confirm!==d.id)fail('Type the exact study ID to confirm.');
+   const obj=await env.STUDIES.get('catalog.json');if(!obj)fail('Catalog missing.',404);
+   const raw=await obj.json(),s=raw.studies.find(x=>x.id===d.id);if(!s)fail('Study not found.',404);
+   if(path[1]==='archive'){
+    if(!s.archived){s.archived=true;s.archivedAt=new Date().toISOString();s.visibility='draft';}
+   }else{
+    if(!s.archived)fail('Study is not deleted.',409);
+    delete s.archived;delete s.archivedAt;s.visibility='draft';
+   }
+   const result=await env.STUDIES.put('catalog.json',JSON.stringify(raw,null,2),{onlyIf:{etagMatches:obj.etag}});
+   if(!result)fail('Catalog changed. Reload and retry.',409);
+   return json({ok:true});
+  }
   if(path[1]==='groups'&&req.method==='POST'){
    const d=await body(req);if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).length>100)fail('Invalid groups.');
    const groups=Object.create(null);for(const [n,a] of Object.entries(d)){if(!/^[a-zA-Z0-9 _-]{1,60}$/.test(n))fail('Invalid group name.');groups[n]=usernames(a);}
@@ -140,11 +222,12 @@ async function handler(req,env){
    const obj=await env.STUDIES.get('catalog.json');if(!obj)fail('Catalog missing.',404);
    const raw=await obj.json();
    for(const change of d.changes){
-    const s=raw.studies.find(x=>x.id===change.id);if(!s)fail('Unknown study.',404);
+    const s=raw.studies.find(x=>x.id===change.id);if(!s)fail('Unknown study.',404);if(s.archived)fail('Restore the deleted study before editing.',409);
     if(change.visibility!==undefined){if(!['public','restricted','draft'].includes(change.visibility))fail('Invalid visibility.');s.visibility=change.visibility;}
     if(change.assigned!==undefined)s.assigned=usernames(change.assigned);
     if(change.addAssigned!==undefined)s.assigned=usernames([...(s.assigned||[]),...usernames(change.addAssigned)]);
     if(change.title!==undefined){if(typeof change.title!=='string'||!change.title.trim()||change.title.length>200)fail('Invalid title.');s.title=change.title.trim();}
+    if(change.description!==undefined){if(typeof change.description!=='string'||change.description.length>1000)fail('Invalid description.');s.description=change.description.trim();}
     if(change.ratingLevel!==undefined){if(typeof change.ratingLevel!=='string'||change.ratingLevel.length>80)fail('Invalid rating.');s.ratingLevel=change.ratingLevel.trim();}
    }
    const result=await env.STUDIES.put('catalog.json',JSON.stringify(raw,null,2),{onlyIf:{etagMatches:obj.etag}});
@@ -168,7 +251,7 @@ async function handler(req,env){
  if(!s)return error('Study not found.',404);
  if(action==='cover'&&req.method==='GET'){
   if(!s.cover||!(/^cover\.(jpg|jpeg|png|webp)$/i.test(s.cover)))return error('Cover not found.',404);
-  const image=await env.STUDIES.get(id+'/'+s.cover);if(!image)return error('Cover not found.',404);
+  const image=await env.STUDIES.get(storagePrefix(s)+'/'+s.cover);if(!image)return error('Cover not found.',404);
   const type=s.cover.endsWith('.png')?'image/png':s.cover.endsWith('.webp')?'image/webp':'image/jpeg';
   return new Response(image.body,{headers:{'Content-Type':type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
  }
