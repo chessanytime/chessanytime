@@ -48,7 +48,7 @@ function renderBlog(){
  function paint(){list.replaceChildren();const q=search.value.trim().toLowerCase(),chosen=category.value;
  const matches=posts.filter(p=>(!chosen||(p.category||'Chess')===chosen)&&(!q||[p.title,p.summary,p.category].filter(Boolean).join(' ').toLowerCase().includes(q)));
  if(!matches.length){const msg=document.createElement('p');msg.className='ca-journal-empty';msg.textContent=posts.length?'No articles match your search.':'No articles available.';list.append(msg);return;}
- for(const post of matches){const a=document.createElement('a');a.className='card pc2 ca-journal-card';a.href='article.html?slug='+encodeURIComponent(post.slug);
+ for(const post of matches){const a=document.createElement('a');a.className='card pc2 ca-journal-card'+(!q&&!chosen&&post===matches[0]?' ca-journal-feature':'');a.href='article.html?slug='+encodeURIComponent(post.slug);
  let cover;if(post.thumbnail){cover=document.createElement('img');cover.className='blog-thumb';cover.src=post.thumbnail;cover.alt=post.thumbnailAlt||'';cover.loading='lazy';cover.decoding='async';}else{cover=document.createElement('div');cover.className='blog-thumb-fallback';const label=document.createElement('small');label.textContent='CHESS ANYTIME · '+(post.category||'CHESS').toUpperCase();const title=document.createElement('strong');title.textContent=post.coverTitle||post.title;const sub=document.createElement('span');sub.textContent=post.coverSubtitle||'Read the article';cover.append(label,title,sub);}
  const content=document.createElement('div');content.className='ca-journal-card-copy';const meta=document.createElement('div');meta.className='ca-journal-meta';meta.textContent=(post.category||'Chess')+' · '+fmt(post.date)+' · '+readingTime(post);
  const h=document.createElement('h3');h.textContent=post.title;const summary=document.createElement('p');summary.textContent=post.summary||'';const more=document.createElement('span');more.className='ca-journal-read';more.textContent='Read article →';content.append(meta,h,summary,more);a.append(cover,content);list.append(a);}
@@ -60,3 +60,4 @@ function renderPost(slug){
  document.title=x.title+' | Chess AnyTime';$('#pt').textContent=x.title;$('#pd').textContent=fmt(x.date)+' · By '+(x.author||'Chess AnyTime')+' · '+readingTime(x);$('#pb').innerHTML=x.body;
  const share=$('#ca-article-share'),actions=$('#ca-article-actions');if(share&&actions){const publicUrl='https://chessanytime.in/article.html?slug='+encodeURIComponent(x.slug);share.href='https://wa.me/?text='+encodeURIComponent(x.title+'\n'+publicUrl);actions.hidden=false;}
 }
+

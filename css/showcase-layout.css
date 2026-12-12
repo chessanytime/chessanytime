@@ -1,0 +1,175 @@
+/* Showcase pages only. No board, account, study or puzzle styles are changed. */
+body main.ca-showcase, body main.pg:is(#home,#community,#tournaments,#about,#programs,#videos,#blog,#post,#contact,#demo){
+  --page-title:clamp(2rem,1.5rem + 2vw,3rem);
+  --section-title:clamp(1.6rem,1.35rem + 1vw,2rem);
+  --item-title:clamp(1.05rem,1rem + .34vw,1.25rem);
+  --page-lead:1.05rem;--section-space:clamp(28px,4vw,60px);
+  --page-edge:max(clamp(18px,4.5vw,60px),calc((100% - 1240px)/2));
+}
+body main#home.pg .ca-home-panel{min-height:0;justify-content:flex-start;gap:24px}
+body main#home.pg .hub-copy h1{font-size:clamp(2.3rem,1.7rem + 2.6vw,3.7rem)!important}
+#home .hub-hero-grid{gap:clamp(20px,4vw,52px)}
+#home .hub-hero-photo{aspect-ratio:16/10;border-radius:9px!important}
+#home .hub-hero-photo>img{object-position:center 42%}
+#home .ca-platform-quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#home .ca-platform-quick a{padding:16px 14px;min-height:100px;gap:10px;border-radius:8px!important}
+#home .ca-platform-quick .hub-glyph{font-size:2rem;flex-shrink:0}
+#home .ca-platform-quick b{font-size:1.05rem}
+#home .ca-platform-quick small{font-size:.85rem!important}
+#home .hub-feature-grid{gap:18px}
+#home .hub-feature{border-radius:9px!important;overflow:hidden}
+#home .hub-feature img{width:100%;height:auto;aspect-ratio:4/3;max-height:none;object-fit:cover;object-position:50% 35%}
+#home .hub-feature>div{padding:18px}
+#home .ca-home-rank-list{border-radius:9px!important;padding-inline:clamp(14px,2.5vw,30px)}
+#home .ca-home-events .event-announcement{padding:clamp(18px,2.5vw,28px);border-radius:9px!important}
+#home .hub-academy-art{font-size:clamp(5rem,10vw,9rem)}
+#home .hub-academy .hub-btn.secondary{border-color:#bdad94}
+#community .community-hero-photo img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:50% 40%;border-radius:9px!important}
+#community .ca-community-chapter .ca-community-nav{margin-bottom:16px}
+#community .hub-community-links>a{min-height:0;padding:18px;border-radius:8px!important}
+#community .community-album .album-grid{gap:16px;margin-top:18px}
+#community .meetup-archive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#community .meetup-archive>:not(.meetup-entry){grid-column:1/-1;margin-block:0}
+#community .meetup-entry{min-width:0;margin:0;padding:18px;border:1px solid var(--ln);border-radius:9px!important}
+#community .meetup-entry-heading{display:block;margin:12px 0}
+#community .meetup-entry-heading h3{margin:6px 0}
+#community .meetup-entry-heading p{margin:0 0 8px}
+#community .ca-meetup-cover{margin:0}
+#community .meetup-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#community .ca-poster-link{display:inline-block;margin:6px 0 10px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#community .community-event{display:block}
+#community .community-event h3{margin:0 0 10px}
+#community .community-event a{font-weight:700;text-decoration:underline}
+body main#community.pg :is(.album-grid,.meetup-photo-grid,.ca-meetup-cover) img,
+body main#tournaments.pg .event-photos img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 35%;border-radius:7px!important;background:var(--bg2)}
+#community img[src*="meetup-2-winners"],#tournaments img[src*="meetup-2-winners"]{object-position:50% 23%!important}
+#community img[src*="meetup-3-analysis"],#community img[src*="meetup-3-game"]{object-position:50% 28%!important}
+#community :is(.album-grid,.meetup-photo-grid) figure,#tournaments .event-photos figure{margin:0;min-width:0}
+#community :is(.album-grid,.meetup-photo-grid,.ca-meetup-cover) figcaption,#tournaments .event-photos figcaption{padding:8px 0;font-size:.9rem;line-height:1.4}
+.ca-album-details,.ca-syllabus{border-top:1px solid var(--ln,#dedbd4);margin-top:12px;padding-top:10px}
+.ca-album-details>summary,.ca-syllabus>summary,.ca-event-result>summary{cursor:pointer;font-weight:700;color:var(--ac,#875d28);padding:10px 0;line-height:1.4}
+.ca-album-details>summary:focus-visible,.ca-syllabus>summary:focus-visible,.ca-event-result>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#tournaments #event-completed{background:#f2eee6}
+#tournaments .ca-event-completed-grid{grid-template-columns:1fr;gap:10px}
+#tournaments .ca-event-completed-grid .ca-event-live-card{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.75fr);gap:6px 18px;padding:16px;border-radius:8px!important;align-items:center}
+#tournaments .ca-event-completed-grid .ca-event-live-card>h3{grid-column:1;grid-row:2}
+#tournaments .ca-event-completed-grid .ca-event-live-card>.ca-event-meta{grid-column:1;grid-row:1}
+#tournaments .ca-event-completed-grid .ca-event-live-card>p{grid-column:2;font-size:.92rem}
+#tournaments .ca-event-completed-grid .ca-event-live-card>p:first-of-type{grid-row:1}
+#tournaments .ca-event-completed-grid .ca-event-live-card>p:nth-of-type(2){grid-row:2}
+#tournaments .ca-event-completed-grid .ca-event-live-card>.hub-actions{grid-column:3;grid-row:1/3;margin:0;padding:0;justify-content:flex-end;text-align:right}
+#tournaments .ca-event-result{grid-column:1/-1;border-top:1px solid var(--ln);margin:4px 0 0;padding:0}
+#tournaments .ca-event-result summary{font-size:.9rem;padding:7px 0 2px}
+#tournaments .ca-event-result .ca-event-podium{max-width:440px;margin:10px auto 0}
+#tournaments .ca-event-result .ca-event-podium .ca-event-step{min-height:calc(var(--step) * .65)}
+#tournaments .ca-event-archive-photo{height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 35%;border-radius:7px!important}
+#tournaments .hub-event-grid{gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#tournaments .hub-event-grid article{padding:18px;border-radius:8px!important}
+#tournaments .hub-event-grid article[hidden]{display:none!important}
+#tournaments .event-photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#tournaments .ca-album-details .event-photos{margin-top:16px}
+#tournaments .ca-hall-portrait{width:88px;margin-bottom:10px}
+#tournaments .ca-hall-card{padding:16px;border-radius:8px!important}
+#about .ca-ac-hero .academy-overview-copy h1{font-size:var(--page-title)!important}
+#about .ca-ac-hero .academy-overview{gap:clamp(20px,3vw,44px)}
+#about .ca-ac-hero .academy-benefits{padding:18px}
+#about .academy-benefit-detail{min-height:0;padding:18px}
+#about .ca-ac-facts{margin-top:24px;padding-top:20px}
+#about .ca-ac-facts strong{font-size:clamp(1.4rem,2.5vw,2rem)}
+#about .ca-ac-intro{margin-bottom:22px}
+#about .ca-ac-method-img{min-height:0;aspect-ratio:4/3;border-radius:9px!important}
+#about .ca-ac-method{gap:28px}
+#about .ca-ac-level,#about .ca-ac-support article{padding:18px;border-radius:8px!important}
+#about .ca-ac-level h3,#about .ca-ac-support h3{margin:12px 0 8px}
+#about .ca-coach-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+#about .ca-coach-grid .coach-profile,#about .ca-coach-grid .coach-profile:nth-child(even){display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px;border-radius:8px!important;background:var(--bg2)}
+#about .ca-coach-grid .coach-profile:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);grid-template-areas:"portrait copy";align-items:center;gap:24px}
+#about .ca-coach-grid .coach-portrait{min-height:0;aspect-ratio:1;border-radius:7px!important}
+#about .ca-coach-grid .coach-portrait img{object-fit:cover;object-position:50% 27%}
+#about .ca-coach-grid h3{margin:8px 0}
+#about .ca-coach-grid .hub-actions{margin-top:12px;gap:8px}
+#about .ca-coach-grid .hub-btn{padding:9px 12px;font-size:.9rem}
+#about .ca-ac-band:not(.ca-dark) .hub-btn.secondary{color:#172536!important;border-color:#b9ac96}
+#about .ca-ac-band .academy-faq{margin-top:32px}
+#programs .cp-main .level-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+#programs .level-card{padding:clamp(16px,2vw,24px);border-radius:8px!important}
+#programs .curriculum-lesson{max-width:430px;border-radius:9px!important}
+#videos .ca-v-wrap{max-width:1240px}
+#videos .ca-v-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#videos .ca-v-card{border-radius:8px!important}
+#videos .ca-v-title{font-size:1rem!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.7em}
+#videos .ca-v-source{display:inline-block;font-size:.82rem;color:#526173}
+#videos .ca-v-card[data-creator="Chess AnyTime"] .ca-v-source{color:#875d28;font-weight:700}
+#blog #bl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#blog .ca-journal-card{min-width:0;border-radius:8px!important}
+#blog .ca-journal-card.ca-journal-feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;max-width:960px}
+#blog .ca-journal-card :is(.blog-thumb,.blog-thumb-fallback){width:100%;aspect-ratio:16/9;object-fit:cover;height:auto}
+#blog .ca-journal-feature .ca-journal-card-copy{padding:clamp(16px,3vw,32px)}
+#post .art{max-width:800px;width:100%}
+#post .art .body{font-size:1.05rem;line-height:1.75}
+#contact .contact-team{margin:32px 0 0;padding:24px 0 0;border-top:1px solid #dcd6ca}
+#contact .contact-team-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+#contact .contact-avatar{aspect-ratio:1;max-height:none}
+#contact .contact-avatar img,#contact :is(#team-rishabh,#team-aman,#team-sahil) .contact-avatar img{object-fit:cover;object-position:50% 27%}
+#contact #team-sahil .contact-avatar img{object-position:65% 30%}
+#contact .contact-person{max-width:none;border-radius:8px!important}
+#demo>.w{max-width:720px!important;margin-inline:auto;padding-block:32px 48px}
+#demo .df{max-width:560px}
+@media(max-width:960px){
+ #home .ca-platform-quick,#videos .ca-v-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #about .ca-coach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #contact .contact-team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tournaments .event-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ #home .ca-platform-quick,#videos .ca-v-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #home .ca-platform-quick a{padding:12px 9px;min-height:92px}
+ #home .ca-platform-quick .hub-glyph{font-size:1.55rem}
+ #home .ca-platform-quick b{font-size:.96rem}
+ #home .ca-platform-quick small{font-size:.78rem!important}
+ #home .ca-home-events .event-announcement{align-items:flex-start;flex-direction:column}
+ #community .meetup-archive,#tournaments .hub-event-grid,#programs .cp-main .level-grid,#blog #bl{grid-template-columns:1fr}
+ #tournaments .ca-event-completed-grid .ca-event-live-card{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ #tournaments .ca-event-completed-grid .ca-event-live-card>h3{grid-row:2;grid-column:1/-1}
+ #tournaments .ca-event-completed-grid .ca-event-live-card>p:first-of-type{grid-row:3;grid-column:1/-1}
+ #tournaments .ca-event-completed-grid .ca-event-live-card>p:nth-of-type(2){grid-row:4;grid-column:1/-1}
+ #tournaments .ca-event-completed-grid .ca-event-live-card>.hub-actions{grid-column:2;grid-row:1}
+ #about .ca-coach-grid .coach-profile:first-child{grid-template-columns:1fr;grid-template-areas:"portrait" "copy"}
+ #about .ca-coach-grid .coach-profile:first-child .coach-portrait{max-width:260px;width:100%;justify-self:center}
+ #contact .contact-team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #blog .ca-journal-card.ca-journal-feature{grid-template-columns:1fr}
+ #videos .ca-v-card-copy{padding:10px}
+}
+@media(max-width:360px){#home .ca-platform-quick{grid-template-columns:1fr}#about .ca-coach-grid{grid-template-columns:1fr}}
+/* Native gallery overlay: original aspect ratios, not cropped previews. */
+dialog.ca-gallery-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,1000px);max-width:94vw;max-height:92dvh;padding:12px;border:1px solid #ffffff40;border-radius:10px;background:#111a2b;color:#fff;overflow:auto}
+dialog.ca-gallery-dialog::backdrop{background:#050a12d9}
+.ca-gallery-dialog .ca-gallery-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.ca-gallery-dialog button{background:#26374e;color:white;border:1px solid #ffffff35;border-radius:6px;padding:8px 14px;cursor:pointer;font:600 1rem system-ui}
+.ca-gallery-dialog button:disabled{opacity:.4;cursor:default}
+.ca-gallery-dialog img{display:block;width:auto;max-width:100%;height:auto;max-height:70dvh;object-fit:contain;margin:auto}
+.ca-gallery-dialog p{color:#fff;margin:8px 0;font-size:.95rem;text-align:center}
+.ca-gallery-dialog a{color:#e2b977;text-decoration:underline}
+#home #home-resources{scroll-margin-top:90px}
+#home .ca-home-podium{max-width:700px;padding:20px 0 10px;gap:14px}
+#home .ca-podium-place{--step:54px}
+#home .ca-podium-place[data-rank="1"]{--step:85px}
+#home .ca-podium-place[data-rank="3"]{--step:36px}
+#home .ca-podium-medal{width:38px;height:38px;margin-bottom:8px}
+#home .ca-podium-player{font-size:clamp(.85rem,1.5vw,1.2rem)}
+#home .ca-podium-xp{font-size:.95rem;margin:6px 0 10px}
+#home #home-rank-table tr[data-rank="1"] td{color:#172536}
+#home #home-rank-table tr[data-rank="1"] td a{color:#172536}
+#home .ca-rank-number{color:#526173}
+#community .community-album>details>summary{cursor:pointer;padding:10px 0;font-weight:700}
+#community .meetup-entry{scroll-margin-top:90px}
+#tournaments #event-archive .hub-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tournaments #event-archive .hub-event-grid [data-event-type="online"],
+#tournaments #event-archive .hub-event-grid [data-event-type="community"]{grid-column:1/-1}
+#tournaments .ca-event-heading>a{white-space:normal;max-width:100%}
+@media(max-width:680px){
+ #tournaments #event-archive .hub-event-grid{grid-template-columns:1fr}
+ #home .ca-podium-place{--step:42px}
+ #home .ca-podium-place[data-rank="1"]{--step:62px}
+ #home .ca-podium-place[data-rank="3"]{--step:30px}
+}

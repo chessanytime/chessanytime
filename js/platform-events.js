@@ -64,7 +64,7 @@ function card(t){
  const actions=el("div","hub-actions");actions.append(link(t.state==="created"?"Join on Lichess ↗":t.state==="started"?"Watch / join ↗":"Full standings ↗",url(t)));
  if(t.state!=="finished"){const share=link("Share on WhatsApp ↗","https://wa.me/?text="+encodeURIComponent("♟️ "+t.name+"\n"+dateFmt.format(t.start)+" IST"+(t.clock?" · "+t.clock:"")+"\n"+url(t)));actions.append(share);}
  if(t.state==="finished"){
-  const result=el("div","ca-event-result");const note=el("p","ca-event-result-note",t.winner?"Winner: "+t.winner+" · Loading podium when visible…":"Podium loads when visible…");result.append(note);a.append(result);
+  const disclosure=el("details","ca-event-result");const summary=el("summary","",t.winner?"Winner: "+t.winner+" · View top three":"View top three");const result=el("div","ca-event-podium-content");const note=el("p","ca-event-result-note","Loading final standings…");result.append(note);disclosure.append(summary,result);a.append(disclosure);
   const load=async()=>{if(result.dataset.loaded)return;result.dataset.loaded="1";try{
     const rows=await standings(t);
     const podium=el("div","ca-event-podium");podium.setAttribute("aria-label","Final top three");
@@ -75,14 +75,14 @@ function card(t){
     if(ranks.size)result.replaceChildren(podium);else note.textContent=t.winner?"Winner: "+t.winner:"No final standings available.";
    }catch{note.textContent=(t.winner?"Winner: "+t.winner+" · ":"")+"Podium unavailable; see full standings.";}
   };
-  void load();
+  disclosure.addEventListener("toggle",()=>{if(disclosure.open)void load();});
  }
  a.append(actions);return a;
 }
 let past=[],shown=0,allEvents=[],failures=0,loading=false,lastSync=0,signature="",hallKey="",hallGeneration=0;
 const format=$("ca-live-format"),speed=$("ca-live-speed"),refresh=$("ca-event-refresh"),sync=$("ca-event-sync"),next=$("ca-event-next");
 const matches=t=>(format.value==="all"||t.kind===format.value)&&(speed.value==="all"||t.speed===speed.value);
-function showMore(){for(const t of past.slice(shown,shown+6))completed.append(card(t));shown=Math.min(shown+6,past.length);more.hidden=shown>=past.length;}
+function showMore(){for(const t of past.slice(shown,shown+5))completed.append(card(t));shown=Math.min(shown+5,past.length);more.hidden=shown>=past.length;}
 more.addEventListener("click",showMore);
 function isSundaySwiss(t){return t.kind==="swiss"&&t.clock==="15+10"&&t.rounds===4&&new Date(t.start).getUTCDay()===0&&new Date(t.start).getUTCHours()===14&&new Date(t.start).getUTCMinutes()===0;}
 function plannedCard(){
