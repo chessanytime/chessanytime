@@ -383,14 +383,18 @@ syncDrawingControls();
   }
   return Math.max(1,root.clientWidth-300-34);
  }if(main.id==='pgn'){const layout=main.querySelector('.pgn-layout'),focused=main.classList.contains('pgn-focused');return Math.max(1,layout.clientWidth-(focused?0:innerWidth>900?328:innerWidth>700?174:0))}return Math.max(1,root.clientWidth)}
- function setWidth(n){const width=Math.round(clamp(n));if(main.id==='pgn'){main.dispatchEvent(new CustomEvent('ca-board-resize',{detail:{width}}));}else main.style.setProperty('--ca-user-board-width',width+'px');return width}
+ function setWidth(n){
+  const arena=frame.closest('#ca-workspace'),mode=arena?.dataset.caLayout;
+  if(mode){const limit=parseFloat(arena.style.getPropertyValue('--ca-board-limit'));if(limit>0){const width=Math.min(limit,Math.max(Math.min(320,limit),Math.round(n)));try{localStorage.setItem('caArenaBoardRatio:'+mode,String(width/limit))}catch{} arena.style.setProperty('--ca-board-size',width+'px');return width;}}
+  const width=Math.round(clamp(n));if(main.id==='pgn'){main.dispatchEvent(new CustomEvent('ca-board-resize',{detail:{width}}));}else main.style.setProperty('--ca-user-board-width',width+'px');return width}
  let resize=null;
  handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();resize={x:e.clientX,y:e.clientY,size:puzzleBoard.getBoundingClientRect().width,id:e.pointerId};handle.setPointerCapture(e.pointerId);document.body.classList.add('ca-board-resizing')});
  handle.addEventListener('pointermove',e=>{if(!resize||resize.id!==e.pointerId)return;setWidth(resize.size+((e.clientX-resize.x)+(e.clientY-resize.y))/2)});
  function stop(e){if(resize&&resize.id===e.pointerId){resize=null;document.body.classList.remove('ca-board-resizing')}}
  handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);handle.addEventListener('lostpointercapture',stop);
  handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home')reset();else setWidth(puzzleBoard.getBoundingClientRect().width+(['ArrowRight','ArrowDown'].includes(e.key)?24:-24))});
- function reset(){main.style.removeProperty('--ca-user-board-width');if(main.id==='pgn')main.dispatchEvent(new CustomEvent('ca-board-resize',{detail:{reset:true}}))}
+ function reset(){const mode=frame.closest('#ca-workspace')?.dataset.caLayout;if(mode){try{localStorage.removeItem('caArenaBoardRatio:'+mode)}catch{} window.dispatchEvent(new Event('ca-arena-resize'));}main.style.removeProperty('--ca-user-board-width');if(main.id==='pgn')main.dispatchEvent(new CustomEvent('ca-board-resize',{detail:{reset:true}}))}
  handle.addEventListener('dblclick',reset);
  addEventListener('resize',()=>{const n=parseFloat(main.style.getPropertyValue('--ca-user-board-width'));if(Number.isFinite(n))setWidth(n)});
 })();
+

@@ -54,7 +54,7 @@ async function lichessRequest(path, options = {}, token = lichessToken) {
 async function startLichessLogin() {
   const button = document.getElementById("lichess-login");
   const requested = new URLSearchParams(location.search).get("next");
-  const next = ["puzzles.html?mode=practice","puzzle-dashboard.html","puzzle-leaderboard.html","study/"].includes(requested) ? requested : "account.html";
+  const next = caLoginDestination(requested);
   if (me && lichessToken) { location.assign(next); return; }
   button.disabled = true;
   lichessMessage("lichess-login-message", "");
@@ -243,7 +243,7 @@ async function finishLichessLogin() {
   // Remove the authorization code from browser history before requesting account data.
   history.replaceState(null, "", lichessRedirectUri());
   lichessMessage("lichess-login-message", "Connecting your Lichess account...");
-  let candidateToken=null;
+  let candidateToken=null,returnTo="account.html";
   try {
     const pending = stored ? JSON.parse(stored) : null;
     const age = pending ? Date.now() - pending.createdAt : NaN;
@@ -252,6 +252,7 @@ async function finishLichessLogin() {
         pending.redirectUri !== lichessRedirectUri()) {
       throw new Error("This login request is invalid or expired. Please start a new Lichess login.");
     }
+    returnTo=caLoginDestination(pending.next);
     if (params.has("error")) {
       throw new Error(params.get("error") === "access_denied" ? "Lichess login was cancelled. You can try again whenever you are ready." : "Lichess could not authorize this login. Please try again.");
     }
@@ -281,15 +282,15 @@ async function finishLichessLogin() {
     lichessToken = candidateToken;
     me = account;
     caTabSession.login(candidateToken,account,Number.isFinite(authorization.expires_in)&&authorization.expires_in>0?Date.now()+authorization.expires_in*1000:null);
+    if(returnTo!=="account.html"){location.replace(returnTo);return;}
     renderLichessProfile();
     updateLichessView();
     lichessMessage("lichess-login-message", "");
-    if(["puzzles.html?mode=practice","puzzle-dashboard.html","puzzle-leaderboard.html","study/"].includes(pending.next)){
-      location.replace(pending.next);
-      return;
-    }
+    document.documentElement.classList.remove('ca-oauth-return');
     await loadLichessGames();
   } catch (error) {
+    document.documentElement.classList.remove('ca-oauth-return');
+    const retry=document.querySelector('#lichess-account-signin a');if(retry)retry.href='login.html?next='+encodeURIComponent(returnTo);
     const token = candidateToken;
     lichessMessage("lichess-login-message", error.message, true);
     if (token) {
@@ -358,3 +359,4 @@ const lichessReady=new URLSearchParams(location.search).has("code")||new URLSear
   finishLichessLogin():restoreLichessSession();
 addEventListener("pagehide",()=>{lichessGamesController?.abort()});
 addEventListener("pageshow",event=>{if(event.persisted)restoreLichessSession()});
+

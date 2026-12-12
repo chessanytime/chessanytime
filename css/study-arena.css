@@ -188,3 +188,11 @@ button.study-cover:hover{filter:brightness(1.05)}
 .study-heading .study-kicker{font-size:.7rem}
 .study-heading-art{font-size:112px;bottom:-27px;letter-spacing:-25px}
 @media(max-width:600px){.study-heading{padding:12px 15px;margin-bottom:14px}.study-heading-art{font-size:86px;bottom:-20px;letter-spacing:-19px}.study-heading .study-kicker{font-size:.6rem}}
+
+
+.study-continue{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;margin:0 0 16px;border:1px solid #d3b685;border-radius:9px;background:#fff7e9;color:#142238}
+.study-continue[hidden]{display:none}
+.study-continue div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.study-continue small{font-size:12px;font-weight:700;letter-spacing:.06em;color:#88663c}
+.study-continue button{flex:none}
+@media(max-width:520px){.study-continue{align-items:stretch;flex-direction:column}}

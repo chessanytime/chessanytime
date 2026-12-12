@@ -133,6 +133,44 @@ async function api(...args){
  catch(error){if(connection?.transient(error))connection.report('library','reconnecting');throw error;}
 }
 const route=(suffix='')=>study.id+'/cycles/'+cycle.id+(suffix?'/'+suffix:'');
+// A route is a pointer, never an authorization grant. All content is rechecked by the API.
+function studyRoute(){
+ const q=new URLSearchParams(location.search),book=q.get('book'),part=q.get('part'),puzzle=Number(q.get('puzzle'));
+ return /^[a-z0-9][a-z0-9_-]{0,79}$/.test(book||'')?{book,part:part==='all'?'all':/^[1-9]\d{0,4}$/.test(part||'')?part:null,puzzle:Number.isInteger(puzzle)&&puzzle>0&&puzzle<=20000?puzzle:null}:null;
+}
+function resumeKey(){return 'caStudyResume:'+String(me?.id||'').toLowerCase()}
+function readResume(){try{return JSON.parse(localStorage.getItem(resumeKey())||'null')}catch{return null}}
+function setStudyRoute(view,push=false){
+ const url=new URL(location.href);url.search='';url.hash='';
+ if(view?.book){url.searchParams.set('book',view.book);if(view.part)url.searchParams.set('part',view.part);if(view.puzzle)url.searchParams.set('puzzle',String(view.puzzle));}
+ if(url.href!==location.href)history[push?'pushState':'replaceState'](null,'',url.href);
+ if(view?.book&&view.puzzle&&cycle&&!revisionPractice){try{localStorage.setItem(resumeKey(),JSON.stringify({...view,cycle:cycle.id}))}catch{}}
+}
+function renderContinue(){
+ const root=byId('study-continue');root.replaceChildren();
+ const saved=readResume(),book=books.find(b=>b.id===saved?.book&&b.cycles?.[0]?.id===saved.cycle&&!b.cycles[0].completed_at)||books.find(b=>b.cycles?.[0]&&!b.cycles[0].completed_at);
+ root.hidden=!book;if(!book)return;
+ const latest=book.cycles[0],info=document.createElement('div'),label=document.createElement('small'),title=document.createElement('strong'),detail=document.createElement('span'),button=document.createElement('button');
+ label.textContent='CONTINUE LEARNING';title.textContent=book.title;detail.textContent=(latest.attempted||0)+' / '+book.total+' attempted · Puzzle '+latest.current_puzzle;
+ info.append(label,title,detail);button.className='study-primary';button.type='button';button.textContent='Continue study →';
+ button.onclick=()=>openStudy(book,saved?.book===book.id&&saved.cycle===latest.id?saved:{book:book.id,part:'all',puzzle:latest.current_puzzle});root.append(info,button);
+}
+function localCheckpointKey(n=number){return 'caStudyCheckpoint:'+String(me?.id||'').toLowerCase()+':'+cycle.id+':'+n}
+function readLocalCheckpoint(n){
+ const key=localCheckpointKey(n);let tab=null,durable=null;
+ try{tab=JSON.parse(sessionStorage.getItem(key)||'null')}catch{}
+ try{durable=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+ return tab||durable?{...durable,...tab,wrong:!!(tab?.wrong||durable?.wrong),assisted:!!(tab?.assisted||durable?.assisted),seconds:Math.max(tab?.seconds||0,durable?.seconds||0)}:null;
+}
+function persistCheckpoint(){
+ if(revisionPractice||!study||!cycle||!g||results.has(number)||done)return;
+ const key=localCheckpointKey(),previous=readLocalCheckpoint(number),data={wrong:!!(wrong||previous?.wrong),assisted:!!(assisted||previous?.assisted),seconds:Math.max(seconds(),previous?.seconds||0),attempts:studyMoveAttempts.slice(),played:played.slice()};
+ try{sessionStorage.setItem(key,JSON.stringify(data))}catch{}
+ // Durable grading flags only; restricted puzzle content stays in the authorized tab.
+ try{localStorage.setItem(key,JSON.stringify({wrong:data.wrong,assisted:data.assisted,seconds:data.seconds}))}catch{}
+}
+function clearCheckpoint(n){try{sessionStorage.removeItem(localCheckpointKey(n));localStorage.removeItem(localCheckpointKey(n))}catch{}}
+
 function stopClock(){if(clockStart){elapsed+=Math.max(0,performance.now()-clockStart);clockStart=0;}}
 function startClock(){if(!done&&!puzzleWaiting&&!document.hidden&&!clockStart)clockStart=performance.now();}
 function seconds(){return Math.min(86400,Math.floor((elapsed+(clockStart?performance.now()-clockStart:0))/1000))}
@@ -163,11 +201,22 @@ async function boot(){
  if(busy||study)return;busy=true;let released=false;
  try{
   await lichessReady;
-  if(!me||!lichessToken){clearState();show('study-login',true);status('');return;}
+  if(!me||!lichessToken){clearState();byId('study-login').querySelector('a').href=caStudyLoginHref();show('study-login',true);status('');return;}
   const owner=lichessToken;
   if(!await restoreShelf(owner))return;
   const revision=++shelfRevision;
   show('study-login',false);
+  const target=studyRoute();
+  if(target){
+   status('Restoring your study…');const data=await api();
+   if(owner!==lichessToken||revision!==shelfRevision)return;
+   if(!Array.isArray(data.studies))throw Error('Invalid study bookshelf.');
+   saveShelf(data);books=data.studies;positionCheckpoint=data.features?.positionCheckpoint===true;
+   const book=books.find(b=>b.id===target.book);
+   busy=false;released=true;
+   if(book){await openStudy(book,target);return;}
+   setStudyRoute(null);displayShelf(data);status('This study is no longer available.');return;
+  }
   if(shelfFresh()){displayShelf(shelfCache.data);status('');}
   else status('Loading your study bookshelf…');
   // Release the UI immediately after the cached view is available.
@@ -215,7 +264,7 @@ function renderBookAttempts(book,root){
  }
 }
 function renderBooks(){
- releaseCovers();const list=byId('study-books');list.replaceChildren();
+ renderContinue();releaseCovers();const list=byId('study-books');list.replaceChildren();
  const visible=books.filter(b=>matches(b));
  text('study-library-summary',books.length+' '+(books.length===1?'study':'studies')+' available');
  document.querySelectorAll('[data-count]').forEach(el=>{el.textContent=books.filter(b=>matches(b,el.dataset.count)).length});
@@ -249,12 +298,14 @@ async function run(action,allowPending=false){
  try{await action()}catch(e){status(e.message);text('mt',e.message);}
  finally{busy=false;controls();}
 }
-async function openStudy(book){
+async function openStudy(book,resume=null){
  await run(async()=>{
   shelfRevision++;study=book;
-  const history=await api(book.id+'/cycles');study={...book,...history.study,cycles:history.cycles};const current=history.cycles[0];
-  const state=current?await api(book.id+'/cycles/'+current.id):await api(book.id+'/cycles','POST',{});
-  await openCycle(state);
+  try{
+   const history=await api(book.id+'/cycles');study={...book,...history.study,cycles:history.cycles};const current=history.cycles[0];
+   const state=current?await api(book.id+'/cycles/'+current.id):await api(book.id+'/cycles','POST',{});
+   if(!studyRoute())setStudyRoute({book:book.id},true);await openCycle(state,resume);
+  }catch(e){study=null;cycle=null;activePart=null;stopBoard();show('study-workspace',false);show('study-parts-view',false);show('study-library',true);renderBooks();throw e;}
  });
 }
 function applyState(data){cycle=data.cycle;results=new Map(data.results.map(x=>[x.puzzle,x]));}
@@ -281,13 +332,18 @@ function nextTarget(){if(revisionPractice)return revisionPractice.puzzles[revisi
 function partComplete(){return !revisionPractice&&!!activePart&&rangeCount(activePart,results)===activePart.end-activePart.start+1;}
 function complete(){return !revisionPractice&&!!cycle?.completed_at&&results.size===cycle.total&&!pendingResults.size}
 function queueKey(){return 'caStudyPending:'+String(me?.id||me?.username||'').toLowerCase()+':'+cycle.id}
-function persistQueue(){try{const key=queueKey();if(pendingResults.size)sessionStorage.setItem(key,JSON.stringify([...pendingResults]));else sessionStorage.removeItem(key)}catch{}}
+function persistQueue(){
+ const key=queueKey();
+ try{if(pendingResults.size)sessionStorage.setItem(key,JSON.stringify([...pendingResults]));else sessionStorage.removeItem(key)}catch{}
+ try{if(pendingResults.size)localStorage.setItem(key,JSON.stringify([...pendingResults].map(([n,r])=>[n,{status:r.status,seconds:r.seconds}])));else localStorage.removeItem(key)}catch{}
+}
 function restoreQueue(){
  pendingResults=new Map();saveFailed=false;
- try{for(const [n,value] of JSON.parse(sessionStorage.getItem(queueKey())||'[]'))if(Number.isInteger(n)&&n>=1&&n<=cycle.total&&!results.has(n)&&['correct','incorrect','assisted','unavailable'].includes(value?.status)&&Number.isFinite(value.seconds))pendingResults.set(n,value)}catch{}
+ for(const storage of [localStorage,sessionStorage])try{for(const [n,value] of JSON.parse(storage.getItem(queueKey())||'[]'))if(Number.isInteger(n)&&n>=1&&n<=cycle.total&&!results.has(n)&&['correct','incorrect','assisted','unavailable'].includes(value?.status)&&Number.isFinite(value.seconds))pendingResults.set(n,value)}catch{}
  persistQueue();
 }
 function renderParts(){
+ if(study&&!revisionPractice)setStudyRoute({book:study.id});
  const list=byId('study-parts-list');list.replaceChildren();
  text('study-parts-title',study.title);text('study-parts-summary',results.size+' / '+cycle.total+' puzzles attempted · '+Math.round(results.size/cycle.total*100)+'% complete');
  const add=(part,label,whole=false)=>{
@@ -310,14 +366,20 @@ async function startPart(part){
  show('study-parts-view',false);show('study-workspace',true);
  try{await loadPuzzle(n);updateProgress();controls();}catch(e){stopBoard();activePart=null;renderParts();throw e;}
 }
-async function openCycle(state){
+async function openCycle(state,resume=null){
  stopBoard();prefetched=null;activePart=null;applyState(state);number=cycle.current_puzzle;restoreQueue();
  show('study-library',false);show('study-parts-view',false);show('study-report-view',false);show('study-workspace',true);
  text('study-title',String(study.title||'').replace(/_/g,' '));
  if(pendingResults.size)await saveResults();
  if(saveFailed){updateProgress();controls();return;}
- if(complete()){updateProgress();controls();return;}
- if(studyParts(study).length){renderParts();return;}
+ if(complete()){setStudyRoute({book:study.id});updateProgress();controls();return;}
+ const parts=studyParts(study);
+ if(parts.length){
+  const part=resume?.part==='all'?null:parts.find(p=>String(p.start)===resume?.part);
+  if(resume?.part&&(part||resume.part==='all')){activePart=part;const range=part||{start:1,end:cycle.total};const desired=resume.puzzle>=range.start&&resume.puzzle<=range.end?resume.puzzle:cycle.current_puzzle;const n=firstInRange(range,results,desired);if(n!==null){await loadPuzzle(n);updateProgress();return;}}
+  renderParts();return;
+ }
+ if(resume?.puzzle>=1&&resume.puzzle<=cycle.total&&!results.has(resume.puzzle))number=resume.puzzle;
  if(results.has(number))number=nextTarget()||number;
  await loadPuzzle(number);updateProgress();
 }
@@ -375,6 +437,7 @@ function controls(){
 }
 async function checkpoint(){
  if(revisionPractice||!study||!cycle||!g||results.has(number)||done)return;
+ persistCheckpoint();
  await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds(),attempts:studyMoveAttempts.slice()});
 }
 function preloadNext(){
@@ -416,11 +479,21 @@ async function loadPuzzle(n){
  stopBoard();number=n;const p=data.puzzle;initialFen=p.fen;
  const chapter=typeof p.chapterName==='string'?p.chapterName.trim():'';text('study-chapter-name',chapter);show('study-chapter-name',!!chapter);
  unavailablePosition=!!p.unavailable||!p.moves?.length;g=unavailablePosition?diagramPosition(initialFen):new Chess(initialFen);cur={side0:g.turn()};
- tree=p.moves||[];studyMoveAttempts=[];played=[];reviewIndex=0;flip=cur.side0==='b';done=unavailablePosition;wrong=!!data.checkpoint?.wrong;assisted=!!data.checkpoint?.assisted;elapsed=(data.checkpoint?.seconds||0)*1000;clockStart=0;
+ tree=p.moves||[];studyMoveAttempts=[];played=[];reviewIndex=0;flip=cur.side0==='b';done=unavailablePosition;
+ const saved=!revisionPractice&&!results.has(n)?readLocalCheckpoint(n):null;
+ wrong=!!(data.checkpoint?.wrong||saved?.wrong);assisted=!!(data.checkpoint?.assisted||saved?.assisted);elapsed=Math.max(data.checkpoint?.seconds||0,saved?.seconds||0)*1000;clockStart=0;
+ if(saved&&!unavailablePosition){
+  studyMoveAttempts=Array.isArray(saved.attempts)?saved.attempts.slice(0,100):[];
+  for(const u of Array.isArray(saved.played)?saved.played:[]){const node=tree.find(x=>x.uci===u);if(!node||!moveUci(u))break;played.push(u);tree=node.moves;last=[u.slice(0,2),u.slice(2,4)];}
+  if(tree.length&&g.turn()!==cur.side0){const node=tree[0],u=node.uci;if(moveUci(u)){played.push(u);tree=node.moves;last=[u.slice(0,2),u.slice(2,4)];}}
+  reviewIndex=played.length;
+ }
+ if(!revisionPractice)setStudyRoute({book:study.id,part:activePart?String(activePart.start):'all',puzzle:n});
  skipMoveAnimation=true;draw();startClock();
  byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
  text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this topic.':'Last remaining puzzle — finish it to complete the study.') : '');
  if(unavailablePosition){text('st',p.unavailable==='invalid-position'?'Illegal position':p.unavailable==='invalid-solution'?'Invalid recorded solution':'No solution recorded');text('mt',g.representable?'View the diagram, then move on. This position is not graded.':'The supplied FEN cannot be displayed as a board. Continue without grading.');}
+ if(!unavailablePosition&&played.length&&!tree.length&&!done){finish();return;}
  updateProgress();controls();preloadNext();
 }
 function navigate(){
@@ -442,7 +515,7 @@ async function backToLibrary(){
    if(shelfCache?.data)saveShelf({...shelfCache.data,studies:books});
   }
  }
- stopBoard();prefetched=null;study=null;cycle=null;activePart=null;
+ stopBoard();prefetched=null;study=null;cycle=null;activePart=null;setStudyRoute(null);
  show('study-workspace',false);show('study-parts-view',false);show('study-library',true);renderBooks();
  const revision=++shelfRevision;void refreshShelf(lichessToken,revision);
 }
@@ -555,7 +628,7 @@ async function saveResults(){
    try{
     const data=await api(route('result/'+n),'POST',result);
     if(cycle?.id!==cycleId||lichessToken!==owner||pendingResults!==queue)return;
-    applyState(data);queue.delete(n);persistQueue();updateProgress();
+    applyState(data);queue.delete(n);persistQueue();if(typeof clearCheckpoint==='function')clearCheckpoint(n);updateProgress();
     if(done&&number===n)text('mt',cycle.completed_at?'Study complete! Your report is ready.':'First result saved.');
    }catch(e){
     if(cycle?.id!==cycleId||pendingResults!==queue||lichessToken!==owner)return;
@@ -571,7 +644,7 @@ byId('study-save').onclick=async()=>{
  status('');await saveResults();
  if(!saveFailed&&!g&&cycle&&!complete())await run(()=>{if(studyParts(study).length){renderParts();return;}return loadPuzzle(results.has(number)?nextTarget()||number:number)},true);
 };
-window.addEventListener('beforeunload',e=>{if(pendingResults.size){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{persistCheckpoint();if(pendingResults.size){e.preventDefault();e.returnValue='';}});
 function review(n){
  if(!done||!g||n<0||n>played.length||n===reviewIndex)return;
  const board=new Chess(initialFen);let m=null;
@@ -638,11 +711,14 @@ byId('study-history-report').onclick=openHistoryReport;
 byId('study-report-cycle').onchange=e=>run(async()=>{report(await api(study.id+'/cycles/'+e.target.value+'/report'))});
 
 byId('study-report-close').onclick=()=>{show('study-report-view',false);show('study-workspace',true);startClock();};
+window.addEventListener('popstate',()=>{persistCheckpoint();location.reload()});
+window.addEventListener('pagehide',persistCheckpoint);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();checkpoint().catch(()=>{});}else startClock();});
 setInterval(()=>{if(g&&!done&&!document.hidden&&!busy)checkpoint().catch(()=>{});},30000);
-document.addEventListener('lichess-session-change',()=>{if(!me||!lichessToken){clearState();show('study-login',true);status('');}else if(!study&&!busy)boot()});
+document.addEventListener('lichess-session-change',()=>{if(!me||!lichessToken){clearState();byId('study-login').querySelector('a').href=caStudyLoginHref();show('study-login',true);status('');}else if(!study&&!busy)boot()});
 byId('study-reconnect').onclick=()=>boot();
 window.addEventListener('DOMContentLoaded',boot);
 
 // Board sizing is viewport-based, not dependent on changing puzzle controls.
  // CSS --study-fit-board handles viewport resize and the shared board resizer.
+
