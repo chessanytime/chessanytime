@@ -196,3 +196,11 @@ button.study-cover:hover{filter:brightness(1.05)}
 .study-continue small{font-size:12px;font-weight:700;letter-spacing:.06em;color:#88663c}
 .study-continue button{flex:none}
 @media(max-width:520px){.study-continue{align-items:stretch;flex-direction:column}}
+
+/* Compact direct puzzle navigator within the existing study rail. */
+#study-navigator{padding:8px 0 12px;display:grid;gap:6px;min-width:0}
+#study-navigator[hidden]{display:none}
+#study-navigator label{font-size:.85rem;font-weight:650}
+.study-jump-row{display:flex;gap:8px;align-items:center}
+#study-jump-number{min-width:0;width:100%;padding:8px;border:1px solid var(--ln,#69788a);border-radius:5px;background:var(--bg2,#1b2a3e);color:var(--tx,#eef2f6);font:inherit}
+#study-jump-status,#study-result-summary{font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}

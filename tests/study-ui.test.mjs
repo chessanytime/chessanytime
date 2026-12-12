@@ -33,12 +33,12 @@ test('sequential navigation wraps to deferred puzzles, ignoring saved and pendin
  assert.equal(c.nextUnattempted(1,1,new Map()),null);
  assert.equal(c.nextUnattempted(4,6,new Map([[5,{}]])),6);
 });
-test('solver has skip and completion-only actions, not a navigator or cycle manager',()=>{
+test('solver has skip, direct navigation and completion-only actions without a cycle manager',()=>{
  for(const id of ['study-number','study-grid','study-jump','study-cycles','study-reset','study-prev'])assert.ok(!html.includes('id="'+id+'"'),id);
  assert.match(html,/id="study-skip"/);
  assert.match(html,/id="study-completion" hidden/);
  assert.match(js,/show\('study-completion',finished\)/);
- assert.match(js,/if\(!complete\(\)\)return;run\(/);
+ assert.match(js,/if\(revisionPractice\|\|!complete\(\)\)return;run\(/);assert.match(html,/id="study-jump-number"/);
 });
 test('result saves remain tied to their original puzzle even when player advances',async()=>{
  const start=js.indexOf('async function saveResults()'),end=js.indexOf("byId('study-save').onclick",start);
@@ -66,7 +66,7 @@ test('study reuses Puzzle Arena header styles, real move icons and primary actio
  assert.match(html,/class="ca-puzzle-action-slot"/);
  const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
  assert.match(css,/--study-fit-board:max\(200px,calc\(100svh - 270px\)\)/);
- assert.match(js,/innerHeight-top-occupiedHeight\(review\)-occupiedHeight\(drawing\)-12/);
+ assert.match(html,/js\/arena-viewport\.js/);
 });
 
 test('study uses the real Puzzle Arena three-column workspace and theme',()=>{
@@ -84,8 +84,8 @@ test('study uses the real Puzzle Arena three-column workspace and theme',()=>{
 });
 test('progress displays confirmed attempts and remaining positions without counting deferred puzzles',()=>{
  const start=js.indexOf('function updateProgress()'),end=js.indexOf('function controls()',start);
- const fields={},progress={};
- const context=vm.createContext({activePart:null,show:()=>{},cycle:{id:'sample',total:33,completed_at:null},results:new Map(Array.from({length:19},(_,i)=>[i+1,{}])),number:22,study:{cycles:[]},byId:()=>progress,text:(id,value)=>fields[id]=value});
+ const fields={},progress={},other={};
+ const context=vm.createContext({activePart:null,revisionPractice:null,skippedSet:()=>new Set([22]),show:()=>{},cycle:{id:'sample',total:33,completed_at:null},results:new Map(Array.from({length:19},(_,i)=>[i+1,{}])),number:22,study:{cycles:[]},byId:id=>id==="study-progress"?progress:other,text:(id,value)=>fields[id]=value});
  vm.runInContext(js.slice(start,end),context);context.updateProgress();
  assert.equal(fields['study-percent'],'58%');
  assert.equal(fields['study-count'],'19 / 33 attempted');
@@ -97,7 +97,7 @@ test('progress displays confirmed attempts and remaining positions without count
 
 function premoveHarness(tree,fen){
  const timers=[],messages=[],draws=[];
- const c=vm.createContext({tree,fen,timers,g:null,cur:null,done:false,puzzleWaiting:false,studyReplyPending:false,puzzlePremove:null,busy:false,saveFailed:false,generation:1,played:[],reviewIndex:0,last:null,sel:null,hintSq:null,boardMarks:[],userBoardMarks:[],wrong:false,puzzleMoveFeedback:null,timer:null,window:{},
+ const c=vm.createContext({tree,fen,timers,revisionPractice:null,results:new Map(),number:1,studyMoveAttempts:[],crypto:globalThis.crypto,persistCheckpoint:()=>{},g:null,cur:null,done:false,puzzleWaiting:false,studyReplyPending:false,puzzlePremove:null,busy:false,saveFailed:false,generation:1,played:[],reviewIndex:0,last:null,sel:null,hintSq:null,boardMarks:[],userBoardMarks:[],wrong:false,puzzleMoveFeedback:null,timer:null,window:{},
   setTimeout:fn=>timers.push(fn),stopClock:()=>{},startClock:()=>{},draw:()=>draws.push(c.puzzleCanPremove()),controls:()=>{},text:(...args)=>messages.push(args),status:msg=>messages.push(msg),checkpoint:async()=>{},finish:()=>{c.done=true;c.puzzleWaiting=false;c.studyReplyPending=false;c.puzzleClearPremove()}});
  vm.runInContext(fs.readFileSync(new URL('../js/vendor/chess.min.js',import.meta.url),'utf8'),c);
  vm.runInContext('g=fen?new Chess(fen):new Chess();cur={side0:g.turn()}',c);
@@ -182,7 +182,7 @@ test('bookshelf thumbnails use landscape 16:9 while preserving clickable covers'
  const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
  assert.match(css,/\.study-cover\{[^}]*aspect-ratio:16\/9/);
  assert.match(css,/\.study-cover img\{[^}]*object-fit:cover/);
- assert.match(html,/css\/study-arena\.css\?v=12/);
+ assert.match(html,/css\/study-arena\.css\?v=[0-9-]+/);
  assert.match(js,/cover.onclick=\(\)=>openStudy\(book\)/);
 });
 
@@ -200,13 +200,13 @@ test('bookshelf accuracy uses completed attempts only and preserves original cyc
  assert.ok(html.includes('id="study-report"'));
 });
 test('legacy Worker bookshelf uses one completed report and keeps first and later accuracy',async()=>{
- const elements=()=>({children:[],textContent:'',isConnected:true,append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}});
+ const elements=()=>({children:[],textContent:'',isConnected:true,setAttribute(){},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]}});
  let calls=0;
  const root=elements(),c=vm.createContext({document:{createElement:elements},api:async path=>{calls++;assert.equal(path,'book/cycles/two/report');return {comparisons:[{number:1,correct:90},{number:2,correct:95}]}}});
  vm.runInContext(js.slice(js.indexOf('function attemptLabel('),js.indexOf('function renderBooks(')),c);
  const book={id:'book',cycles:[{id:'three',number:3,total:100,completed_at:null},{id:'two',number:2,total:100,completed_at:'later'},{id:'one',number:1,total:100,completed_at:'earlier'}]};
  c.renderBookAttempts(book,root);await new Promise(resolve=>setImmediate(resolve));
- assert.equal(calls,1);assert.deepEqual(root.children.map(row=>row.children.map(x=>x.textContent)),[['1st attempt','90%'],['2nd attempt','95%']]);
+ assert.equal(calls,1);assert.deepEqual(root.children[0].children.map(x=>x.textContent),['2nd attempt · 95%','1st attempt · 90%']);
  c.renderBookAttempts(book,root);assert.equal(calls,1);
 });
 
@@ -282,3 +282,4 @@ test('Promotion palette dims only the board and uses circular options with an ex
  assert.match(html,/puzzle-training\.css\?v=15/);
  assert.match(fs.readFileSync(new URL('../puzzles.html',import.meta.url),'utf8'),/puzzle-training\.css\?v=15/);
 });
+
