@@ -46,10 +46,23 @@ body #study-workspace:has(#study-board-panel[hidden]) .side :is(#puzzle-review,.
  body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools button:not([data-board-brush]){min-height:40px!important}
 }
 
-/* Compact, icon-labelled board tools on pointer devices. */
-@media (pointer:fine){
-body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools :is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]){font-size:0!important;width:32px!important;min-width:32px!important;height:34px!important;display:inline-grid;place-items:center;padding:0!important}
- body #puzzles #ca-workspace .side .board-drawing-tools :is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound])::before{content:'';width:18px;height:18px;background:currentColor;mask:var(--tool-icon) center/contain no-repeat}
+/* Desktop-only icon controls. Touch devices keep their existing text labels.
+   Include the button element so this rule overrides the shared button:not() rule. */
+@media (hover:hover) and (pointer:fine){
+ body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools{align-items:center!important;column-gap:5px!important;row-gap:7px!important}
+ body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound]){
+  position:relative;display:inline-flex!important;align-items:center;justify-content:center;
+  flex:0 0 36px!important;box-sizing:border-box!important;width:36px!important;min-width:36px!important;max-width:36px!important;
+  height:36px!important;min-height:36px!important;max-height:36px!important;padding:0!important;
+  font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;
+ }
+ body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools button:is([data-board-draw-mode],[data-board-clear-marks],[data-board-sound])::before{
+  content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;
+  mask:var(--tool-icon) center/contain no-repeat;pointer-events:none;
+ }
+ body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools .board-brushes{flex:0 0 auto;align-items:center;gap:5px}
+ body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools button[data-board-brush]{flex:0 0 30px!important;box-sizing:border-box!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important}
+ body[data-page] #puzzles #ca-workspace[data-ca-layout] .side .board-drawing-tools button[data-board-draw-mode][aria-pressed=true]{background:#294d77!important;color:#fff!important}
  body #puzzles #ca-workspace [data-board-draw-mode]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m4 20 4-1 12-12-4-4L4 15z'/%3E%3C/svg%3E")}
  body #puzzles #ca-workspace [data-board-clear-marks]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m3 15 11-11 7 7-9 9H8zM9 9l7 7M12 20h9'/%3E%3C/svg%3E")}
  body #puzzles #ca-workspace [data-board-sound]{--tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 8q5 4 0 8M19 5q8 7 0 14'/%3E%3C/svg%3E")}
