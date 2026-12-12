@@ -2,11 +2,22 @@ const $=s=>document.querySelector(s),G={w:'♚♛♜♝♞♟'};
 const GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 let me=null,solved={};
 const LICHESS_SESSION_KEY="caLichessSession",LICHESS_ACCOUNT_KEY="caLichessAccount";
+// Only approved same-origin destinations can be used after OAuth.
+function caLoginDestination(value){
+ if(typeof value!=='string'||value.length>320)return 'account.html';
+ if(['account.html','puzzles.html?mode=practice','puzzle-dashboard.html','puzzle-leaderboard.html','study/'].includes(value))return value;
+ if(/^study\/\?/.test(value)){
+  const q=new URLSearchParams(value.slice(7)),book=q.get('book'),puzzle=q.get('puzzle'),part=q.get('part');
+  if(/^[a-z0-9][a-z0-9_-]{0,79}$/.test(book||'')&&[...q.keys()].every(k=>['book','puzzle','part'].includes(k))&&(!puzzle||/^[1-9]\d{0,4}$/.test(puzzle))&&(!part||/^(all|[1-9]\d{0,4})$/.test(part)))return 'study/?'+q.toString();
+ }
+ return 'account.html';
+}
+function caStudyLoginHref(){return 'login.html?next='+encodeURIComponent(caLoginDestination('study/'+location.search));}
 function renderMe(){
  const header=document.getElementById('tl');if(!header)return;
  const link=document.createElement('a');link.href=me?'account.html':'login.html';
  const puzzlePage=['puzzles','study'].includes(document.body.dataset.page);
- if (!me && puzzlePage) link.href = document.body.dataset.page==='study'?'login.html?next=study%2F':'login.html?next=puzzles.html%3Fmode%3Dpractice';
+ if (!me && puzzlePage) link.href = document.body.dataset.page==='study'?caStudyLoginHref():'login.html?next=puzzles.html%3Fmode%3Dpractice';
  link.textContent=me?(puzzlePage?me.username:'My games'):'Log in';
  link.setAttribute('aria-label',me?me.username+': view your games':'Log in with Lichess');
  header.replaceChildren(link);
@@ -97,7 +108,11 @@ const caTabSession=(()=>{
  me=read()?.account||null;
  renderMe();
  request();
- return {read,login,refresh,logout,request,clearLocal:erase};
+ return {read,login,refresh,logout,request,clearLocal:erase,async waitForPeer(){
+  if(read()||!marker()?.active||!channel)return;
+  request();
+  await new Promise(resolve=>{let timeout;const finish=()=>{clearTimeout(timeout);document.removeEventListener('ca-shared-session-change',finish);resolve()};document.addEventListener('ca-shared-session-change',finish);timeout=setTimeout(finish,450)});
+ }};
 })();
 const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const currentPage=document.body.dataset.page;
@@ -116,3 +131,4 @@ function updateNavigation(){
 document.querySelectorAll('a[href="puzzles.html"]').forEach(a=>{if(/^daily puzzle$/i.test(a.textContent.trim())){a.textContent="Puzzle Arena";a.href="puzzles.html?mode=practice";if(a.closest(".resources-dropdown"))a.removeAttribute("data-p");}});
 updateNavigation();
 if(currentPage==='home')document.querySelector('header .brand')?.setAttribute('aria-current','page');
+

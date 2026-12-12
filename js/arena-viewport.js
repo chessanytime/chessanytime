@@ -1,29 +1,36 @@
+/* One geometry calculation for both arenas, independent of input device and board content. */
+function arenaGeometry(width,height,study,preference=()=>NaN){
+ const gap=width>=760?16:8;
+ const mode=width>=1420&&height>=540?'wide':width>=760?'split':'stack';
+ const rail=mode==='wide'?Math.min(290,Math.max(230,Math.floor(width*.19))):Math.min(340,Math.max(250,Math.floor(width*.31)));
+ const available=width-(mode==='wide'?2*(rail+gap):mode==='split'?rail+gap:0);
+ const limit=Math.max(1,Math.floor(Math.min(available,mode==='stack'?available:Math.max(320,height-(study?30:0)),960)));
+ const preferred=preference(mode);
+ const size=Number.isFinite(preferred)?Math.max(Math.min(320,limit),Math.round(limit*Math.max(.35,Math.min(1,preferred)))):limit;
+ return {mode,gap,rail,limit,size};
+}
 (function(){
  const w=document.getElementById('ca-workspace'),panel=w?.querySelector('.puzzle-board-panel'),side=w?.querySelector('.side'),frame=panel?.querySelector('.board-frame'),review=document.getElementById('puzzle-review'),drawing=w?.querySelector('.board-drawing-tools');
  if(!frame||!side||!review||!drawing)return;
- const marker=document.createComment('original controls');review.before(marker);
- const desktop=matchMedia('(any-pointer:fine)');let moved=false,raf=0;
+ const main=w.closest('main'),header=document.querySelector('header');
+ // Controls always stay in the same logical order, including touch screens.
+ side.append(review,drawing);
+ let raf=0;
  function layout(){
- const active=desktop.matches&&!!frame.getClientRects().length&&!panel.hidden;
- if(active!==moved){if(active)side.append(review,drawing);else marker.after(review,drawing);moved=active;}
- if(!active){delete w.dataset.caLayout;return;}
- const chapter=document.getElementById('study-chapter-name');if(chapter&&chapter.parentElement!==panel)panel.prepend(chapter);
- const width=Math.floor(w.parentElement.clientWidth),height=Math.max(80,Math.floor(innerHeight-frame.getBoundingClientRect().top-10));
- const gap=width>=1000?16:8,rail=Math.min(320,Math.max(190,Math.floor(width*.23)));
- const mode=width>=1000?'wide':width>=440?'split':'stack';
- const available=width-(mode==='wide'?2*(rail+gap):mode==='split'?rail+gap:0);
- const size=Math.max(80,Math.floor(Math.min(height-24,available,mode==='wide'?width*.46:available)));
- const set=(k,v)=>w.style.setProperty(k,v);
- w.dataset.caLayout=mode;
- set('--ca-gap',gap+'px');set('--ca-board-size',size+'px');
- set('--ca-columns',mode==='wide'?rail+'px '+size+'px '+rail+'px':mode==='split'?size+'px '+rail+'px':size+'px');
- set('--ca-board-area',mode==='wide'?'1 / 2':'1 / 1');
- set('--ca-side-area',mode==='wide'?'1 / 3':mode==='split'?'1 / 2':'2 / 1');
- set('--ca-account-area',mode==='wide'?'1 / 1':mode==='split'?'2 / 1 / 3 / 3':'3 / 1');
+  if(panel.hidden||!w.getClientRects().length){delete w.dataset.caLayout;return;}
+  const width=Math.floor(w.parentElement.clientWidth);
+  if(!width)return;
+  const height=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-16));
+  const {mode,gap,rail,limit,size}=arenaGeometry(width,height,document.body.dataset.page==='study',mode=>{try{return Number(localStorage.getItem('caArenaBoardRatio:'+mode)||NaN)}catch{return NaN}});
+  w.dataset.caLayout=mode;
+  const set=(k,v)=>w.style.setProperty(k,v);
+  set('--ca-gap',gap+'px');set('--ca-board-limit',limit+'px');set('--ca-board-size',size+'px');set('--ca-rail',rail+'px');
+  if(main)main.style.removeProperty('--ca-user-board-width');
  }
  function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout);}
- addEventListener('resize',schedule);desktop.addEventListener('change',schedule);
- const observer=new ResizeObserver(schedule);observer.observe(w.parentElement);observer.observe(frame);const header=document.querySelector('header');if(header)observer.observe(header);
+ addEventListener('resize',schedule);
+ addEventListener('ca-arena-resize',schedule);
+ const observer=new ResizeObserver(schedule);observer.observe(w.parentElement);if(header)observer.observe(header);
  new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['hidden']});
  const study=document.getElementById('study-workspace');if(study)new MutationObserver(schedule).observe(study,{attributes:true,attributeFilter:['hidden']});
  layout();

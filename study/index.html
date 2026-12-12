@@ -34,7 +34,7 @@ body #puzzles .board-frame .ca-board-resize {
   background: linear-gradient(135deg,transparent 43%,#44362c 45% 53%,transparent 55%) right bottom / 18px 18px no-repeat !important;
 }
 </style>
-<link rel="stylesheet" href="css/study-arena.css?v=15">
+<link rel="stylesheet" href="css/study-arena.css?v=16">
 <style>
 html { overflow-y: scroll !important; scrollbar-gutter: stable; }
 .ca-analysis-tree { display:flex; flex-wrap:wrap; align-items:center; gap:4px; width:100%; max-width:100%; min-width:0; box-sizing:border-box; margin:4px 0; }
@@ -52,7 +52,7 @@ body[data-page="study"] #study-arena > .study-heading .study-heading-art { font-
 <style>
 .study-book-attempts .study-attempt-select{display:block;width:100%;min-width:0;max-width:100%;height:34px;padding:4px 8px;border:1px solid #d7dce3;border-radius:6px;background:#fff;color:#142238;font:600 12px/1.2 inherit;font-size:12px;cursor:pointer}
 .study-book-attempts:empty{display:none}
-</style><link rel="stylesheet" href="css/arena-viewport.css?v=15">
+</style><link rel="stylesheet" href="css/arena-viewport.css?v=16">
 <style>body[data-page="study"] #study-board-panel #study-chapter-name:not([hidden]){display:block;text-align:center;width:100%;flex:none;margin:0 0 8px;grid-column:1;grid-row:auto} @media(max-width:700px){body[data-page="study"] #study-board-panel #study-chapter-name:not([hidden]){text-align:center;grid-row:1}}</style></head><body data-page="study" id="top">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
@@ -82,7 +82,7 @@ body[data-page="study"] #study-arena > .study-heading .study-heading-art { font-
 <section id="study-library" hidden>
 <div class="study-library-head"><div><p class="study-kicker">YOUR TRAINING COLLECTION</p><h2>Your bookshelf</h2></div><a id="study-admin-link" href="admin/studies.html" class="study-secondary" hidden>Study Manager</a><span id="study-library-summary" class="study-library-summary"></span></div>
 <div class="study-tabs" role="group" aria-label="Filter studies"><button data-filter="all" aria-pressed="true">All Studies <span data-count="all"></span></button><button data-filter="assigned">Assigned to Me <span data-count="assigned"></span></button><button data-filter="progress">In Progress <span data-count="progress"></span></button><button data-filter="completed">Completed <span data-count="completed"></span></button></div>
-<div id="study-books" class="study-books"></div></section>
+<section id="study-continue" class="study-continue" hidden aria-label="Continue learning"></section><div id="study-books" class="study-books"></div></section>
 <section id="study-parts-view" class="study-panel study-parts-view" hidden>
 <button id="study-parts-back" class="study-secondary" type="button">← All studies</button>
 <h2 id="study-parts-title"></h2><p id="study-parts-summary"></p><p>Choose a topic to practice, or solve the entire book in order. All results count toward the same book progress.</p>
@@ -123,5 +123,5 @@ body[data-page="study"] #study-arena > .study-heading .study-heading-art { font-
 </div></div></div></section>
 <section id="study-report-view" class="study-panel study-report" hidden><div class="study-report-toolbar"><button id="study-report-close" class="study-secondary">← Back to study</button></div><div id="study-report-history" class="study-report-history" hidden><label for="study-report-cycle">Previous reports</label><select id="study-report-cycle"></select></div><div id="study-report-content"></div></section>
 </main>
-<script src="js/main.js?v=10"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=8"></script><script src="js/board-sound.js?v=4"></script><div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/study-arena.js?v=20261211-title"></script><script src="js/chessboard-v5.js?v=20261209-solution-only-0ed159aa"></script>
-<script>function caAdminLink(){document.getElementById('study-admin-link').hidden=String(me?.id||'').toLowerCase()!=='shubham-singh';}lichessReady.then(caAdminLink);document.addEventListener('ca-shared-session-change',caAdminLink);</script><script src="js/arena-viewport.js?v=15"></script></body></html>
+<script src="js/main.js?v=11"></script><script src="js/navigation.js?v=5"></script><script src="js/header.js?v=3"></script><script src="js/lichess-login.js?v=9"></script><script src="js/board-sound.js?v=4"></script><div id="ca-network-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true"><span>Connecting…</span></div><script src="js/puzzle-connection.js?v=2"></script><script src="js/study-arena.js?v=20261212-resume"></script><script src="js/chessboard-v5.js?v=20261212-arena"></script>
+<script>function caAdminLink(){document.getElementById('study-admin-link').hidden=String(me?.id||'').toLowerCase()!=='shubham-singh';}lichessReady.then(caAdminLink);document.addEventListener('ca-shared-session-change',caAdminLink);</script><script src="js/arena-viewport.js?v=16"></script></body></html>
