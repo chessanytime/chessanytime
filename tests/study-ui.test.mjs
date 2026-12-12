@@ -62,7 +62,9 @@ test('study reuses Puzzle Arena header styles, real move icons and primary actio
  assert.equal(extractIcons(html).length,4);
  assert.deepEqual(extractIcons(html),extractIcons(puzzle));
  for(const id of ['puzzles','puzzle-review','ca-turn-piece','practice-next','bh','practice-giveup','st','mt'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.match(html,/href="css\/puzzle-compact\.css\?v=19"/);
+ const compact=/href="css\/puzzle-compact\.css\?v=([^"]+)"/;
+ assert.ok(compact.test(html)&&compact.test(puzzle));
+ assert.equal(html.match(compact)[1],puzzle.match(compact)[1]);
  assert.match(html,/class="ca-puzzle-action-slot"/);
  const css=fs.readFileSync(new URL('../css/study-arena.css',import.meta.url),'utf8');
  assert.match(css,/--study-fit-board:max\(200px,calc\(100svh - 270px\)\)/);

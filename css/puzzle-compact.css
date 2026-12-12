@@ -393,3 +393,6 @@ body #puzzles .side :is(#practice-source,#practice-game){min-height:32px;padding
 #puzzle-review button[aria-pressed=true]{background:var(--pw-accent);color:var(--pw-surface)}
 #puzzle-review button:disabled{opacity:.45}
 #puzzles .ca-puzzle-account[hidden]{display:none!important}
+
+/* Network status is shown only after a sustained interruption. */
+#ca-network-status[hidden]{display:none!important}

@@ -228,7 +228,7 @@ function renderPuzzleBoard(g,last,puzzleMoveFeedback,hintSq){
   if(im&&(!pc||im.dataset.piece!==position[sq])){im.remove();im=null}
   if(pc&&!im){
    im=document.createElement('img');im.className='pc';im.alt='';im.draggable=false;im.dataset.piece=position[sq];
-   im.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+pc.color+pc.type.toUpperCase()+'.svg';d.prepend(im);
+   im.src='images/pieces/cburnett/'+pc.color+pc.type.toUpperCase()+'.svg';d.prepend(im);
    if(animate&&old[sq]!==position[sq]){
     const [x,y]=coords(sq);const candidates=departures.filter(s=>!used.has(s)&&old[s]===position[sq]&&s!==sq);
     candidates.sort((a,b)=>{const [ax,ay]=coords(a),[bx,by]=coords(b);return Math.hypot(ax-x,ay-y)-Math.hypot(bx-x,by-y)});

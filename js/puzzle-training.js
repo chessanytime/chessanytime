@@ -182,10 +182,10 @@
     message(puzzle.boundary?"No nearby rating match was available. This is the closest eligible puzzle.":"");saveState();
   }
   async function prefetch(token){
-    if(prefetching===token||!library?.manifest)return;
+    if(prefetching===token||!library?.manifest||navigator.onLine===false||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||""))return;
     prefetching=token;
     try{
-      while(queue.length<(navigator.connection?.saveData?1:trainingFilter.mode==="adaptive"?3:1)&&token===operation&&library&&!document.hidden){
+      while(queue.length<(trainingFilter.mode==="adaptive"?3:1)&&token===operation&&library&&!document.hidden){
         const excluded=new Set([...seen,...queue.map(puzzle=>puzzle.id)]);
         const puzzle=await choosePuzzle(excluded);
         if(token!==operation)return;

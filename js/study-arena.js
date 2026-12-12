@@ -456,7 +456,7 @@ async function checkpoint(){
  await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds(),attempts:studyMoveAttempts.slice()});
 }
 function preloadNext(){
- prefetched=null;if(revisionPractice)return;
+ prefetched=null;if(revisionPractice||navigator.onLine===false||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||""))return;
  const target=nextTarget();
  if(!positionCheckpoint||!cycle||target===null)return;
  const path=route('puzzle/'+target);
@@ -739,7 +739,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock(
 setInterval(()=>{if(g&&!done&&!document.hidden&&!busy)checkpoint().catch(()=>{});},30000);
 document.addEventListener('lichess-session-change',()=>{if(!me||!lichessToken){clearState();byId('study-login').querySelector('a').href=caStudyLoginHref();show('study-login',true);status('');}else if(!study&&!busy)boot()});
 byId('study-reconnect').onclick=()=>boot();
-window.addEventListener('online',()=>{if(!study&&!busy)void boot();else if(saveFailed&&!saving)void saveResults();else if(g&&!done)void checkpoint().catch(()=>{});});
+function recoverStudyConnection(){if(!study&&!busy)void boot();else if(saveFailed&&!saving)void saveResults();else if(g&&!done)void checkpoint().catch(()=>{});}
+window.addEventListener('online',recoverStudyConnection);
+document.addEventListener('ca-network-recovered',recoverStudyConnection);
 window.addEventListener('DOMContentLoaded',boot);
 
 // Board sizing is viewport-based, not dependent on changing puzzle controls.

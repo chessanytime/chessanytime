@@ -18,7 +18,14 @@ const origin="https://lichess.org",team="chess-anytime",MAX_COMPLETED=29;
 const idOK=id=>typeof id==="string"&&/^[A-Za-z0-9]{8}$/.test(id);
 const dateFmt=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"});
 let chain=Promise.resolve(),blockedUntil=0;
+const publicCacheKey="ca-event-api-v1";
+let publicCache={};
+try{publicCache=JSON.parse(sessionStorage.getItem(publicCacheKey)||"{}")||{};}catch{}
+function storePublic(path,rows){publicCache[path]={time:Date.now(),rows};const keys=Object.keys(publicCache).sort((a,b)=>publicCache[b].time-publicCache[a].time);for(const key of keys.slice(40))delete publicCache[key];try{sessionStorage.setItem(publicCacheKey,JSON.stringify(publicCache));}catch{}}
+function cachedPublic(path){const entry=publicCache[path],age=path.includes("/results?")?86400000:120000;return entry&&Date.now()-entry.time<age&&Array.isArray(entry.rows)?entry.rows:null;}
+
 function request(path){
+ const cached=cachedPublic(path);if(cached)return Promise.resolve(cached);
  const task=chain.then(async()=>{
    if(Date.now()<blockedUntil)throw Error("Lichess rate limit; try again later.");
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
@@ -26,9 +33,7 @@ function request(path){
      const response=await fetch(origin+path,{headers:{Accept:"application/x-ndjson"},signal:controller.signal,cache:"no-store"});
      if(response.status===429){blockedUntil=Date.now()+60000;throw Error("Lichess rate limit; try again later.");}
      if(!response.ok)throw Error("Lichess HTTP "+response.status);
-     const raw=(await response.text()).trim();if(!raw)return [];
-     if(raw.startsWith("[")){const rows=JSON.parse(raw);if(!Array.isArray(rows))throw Error("Invalid response");return rows;}
-     return raw.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
+     const raw=(await response.text()).trim();const rows=!raw?[]:raw.startsWith("[")?JSON.parse(raw):raw.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));if(!Array.isArray(rows))throw Error("Invalid response");storePublic(path,rows);return rows;
    }finally{clearTimeout(timer);}
  });
  chain=task.catch(()=>{});return task;
@@ -53,7 +58,7 @@ const resultCache=new Map();
 function standings(t){const k=t.kind+":"+t.id;if(!resultCache.has(k)){resultCache.set(k,request("/api/"+(t.kind==="swiss"?"swiss":"tournament")+"/"+t.id+"/results?nb=3").catch(err=>{resultCache.delete(k);throw err;}));}return resultCache.get(k);}
 function countdown(start){const s=Math.max(0,Math.ceil((start-Date.now())/1000));return [Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];}
 function updateClocks(){for(const n of document.querySelectorAll("[data-countdown-start]")){const start=Number(n.dataset.countdownStart),d=countdown(start).map(v=>String(v).padStart(2,"0"));if(n.classList.contains("ca-countdown")){[...n.querySelectorAll("b")].forEach((b,i)=>b.textContent=d[i]);}else n.textContent=start<=Date.now()?"Scheduled start reached · check Lichess":"Starts in "+d[0]+"d "+d[1]+"h "+d[2]+"m "+d[3]+"s";}}
-setInterval(updateClocks,1000);
+setInterval(()=>{if(!document.hidden)updateClocks();},1000);
 function card(t){
  const a=el("article","ca-event-live-card");
  const state=t.state==="finished"?"Completed":t.state==="started"?"In progress":"Upcoming";
@@ -108,7 +113,7 @@ async function load(){if(loading)return;loading=true;lastAttempt=Date.now();refr
 for(const kind of ["swiss","arena"]){for(const state of ["created","started","finished"]){const k=kind+":"+state;try{const rows=await request("/api/team/"+team+"/"+kind+"?status="+state+"&max="+(state==="finished"?MAX_COMPLETED:30));feeds.set(k,rows.map(x=>normalize(x,kind)).filter(Boolean));}catch{failures++;}}}
 const map=new Map(),order={created:0,started:1,finished:2};for(const group of feeds.values())for(const t of group){const k=t.kind+":"+t.id,old=map.get(k);if(!old||order[t.state]>=order[old.state])map.set(k,t);}
 allEvents=[...map.values()];if(!failures)lastSync=Date.now();sync.textContent=failures?(lastSync?"Some feeds unavailable · last full update "+dateFmt.format(lastSync)+" IST":"Some Lichess feeds unavailable"):"Updated "+dateFmt.format(lastSync)+" IST · auto-refresh every 2 min";loading=false;refresh.disabled=false;render();}
-refresh.addEventListener("click",()=>void load());
+refresh.addEventListener("click",()=>{for(const path of Object.keys(publicCache))if(path.startsWith("/api/team/"))delete publicCache[path];void load();});
 setInterval(()=>{if(!document.hidden&&navigator.onLine)void load();},120000);addEventListener("online",()=>void load());document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine&&Date.now()-lastAttempt>120000)void load();});
 let hallVisible=false,hallBusy=false;
 async function renderHall(){if(!hallVisible||hallBusy)return;const root=$("ca-hall-online"),status=$("ca-hall-status"),latest=allEvents.filter(t=>t.state==="finished").sort((a,b)=>b.start-a.start).slice(0,6),key=latest.map(t=>t.kind+":"+t.id).join(",");if(key===hallKey&&root.childElementCount)return;hallBusy=true;hallKey=key;root.replaceChildren();status.textContent=latest.length?"Loading recent champions…":"No recent online results available yet.";let count=0;

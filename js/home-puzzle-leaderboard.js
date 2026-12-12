@@ -3,8 +3,12 @@
   if(!target||!status||!table||!podium)return;
   const controller=new AbortController();
   addEventListener("pagehide",()=>controller.abort(),{once:true});
+  const cacheKey="ca-home-leaderboard-v1",maxAge=120000;
+  function readCache(){try{const v=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(v&&Date.now()-v.time<maxAge&&Array.isArray(v.rows))return v.rows;}catch{}return null;}
   async function load(){
     try{
+      let rows=readCache();
+      if(!rows){
       const res=await fetch("https://yzirykhrobvkonbisius.supabase.co/functions/v1/chessanytime-puzzles",{
         method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_EVTJw42KQrKY7_XmpC8zyw_e2dG9Fv4"},
         body:JSON.stringify({action:"leaderboard",period:"weekly"}),
@@ -13,7 +17,9 @@
       if(!res.ok)throw Error("Rankings request returned "+res.status);
       const data=await res.json();
       if(!Array.isArray(data.rows))throw Error("Invalid rankings response");
-      const rows=data.rows.slice(0,5);
+      rows=data.rows.slice(0,5);
+      try{sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows}));}catch{}
+      }
       if(!rows.length){status.textContent="No ranked players in the last 7 days. Solve a puzzle to join the rankings.";return}
       const players=rows.map(player=>{
         const rank=Number(player.rank),xp=Number(player.xp);
@@ -57,5 +63,5 @@
       status.textContent="Rankings are temporarily unavailable. Use the full leaderboard to try again.";
     }
   }
-  void load();
+  if(readCache()||!("IntersectionObserver" in window)){void load();}else{const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void load();}},{rootMargin:"500px"});observer.observe(status);}
 })();
