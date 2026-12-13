@@ -21,3 +21,10 @@
  #home .event-announcement{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){#home .hub-hero-photo>img{transition:none}}
+
+/* Reduce mobile-only whitespace without changing type or photo crops. */
+@media(max-width:680px){
+ body main#home.pg .ca-home-panel{padding-block:28px}
+ body main#home.pg .hub-hero-grid{gap:18px}
+ body main#home.pg .hub-section{margin-top:0}
+}

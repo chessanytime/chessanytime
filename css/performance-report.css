@@ -92,3 +92,16 @@ body #portal #puzzles-view .ca-report-filters{margin:6px 0;gap:8px}
 body #portal #puzzles-view .ca-puzzle-table :is(td,th){padding:7px 9px!important}
 body #portal .ca-report-status{font-size:.78rem!important;margin:4px 0!important}
 @media(max-width:640px){body #portal #lichess-account-content .dash-hero-main{flex-basis:100%}body #portal #lichess-account-content .dash-hero-actions{width:100%!important}body #portal #puzzles-view .ca-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}body #portal #lichess-account-content .dash-hero{padding:10px 12px!important}}
+
+/* Mobile game cards fit narrow screens while retaining all game information. */
+@media(max-width:560px){
+ body #portal #games-view .dash-game{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px!important}
+ body #portal #games-view .dash-game-result{grid-row:1;grid-column:1}
+ body #portal #games-view .dash-game-identity{grid-row:2;grid-column:1/-1;min-width:0}
+ body #portal #games-view .dash-game-opening{grid-row:3;grid-column:1/-1;min-width:0}
+ body #portal #games-view .dash-game>strong{grid-row:1;grid-column:2;text-align:right}
+ body #portal #games-view .dash-game-links{grid-row:4;grid-column:1/-1}
+ body #portal #games-view .dash-game-links a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:1}
+ body #portal .dash-data-table :is(th,td){white-space:normal;overflow-wrap:normal}
+ body #portal .dash-table-wrap,body #portal .ca-scroll{overscroll-behavior-x:contain}
+}

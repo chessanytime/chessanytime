@@ -64,3 +64,14 @@
 @media(max-width:1000px){#blog #bl{grid-template-columns:repeat(2,minmax(0,360px))}}
 @media(max-width:680px){#blog #bl{grid-template-columns:minmax(0,360px)}#blog .ca-journal-card{max-width:360px}#post .body .post-cover{gap:12px}#about .ca-ac-hero .academy-benefit-detail{min-height:240px}#about .ca-coach-grid .coach-portrait{max-height:260px}#tournaments .ca-event-hero-photo{justify-self:start}#community .community-album .album-grid,#community .meetup-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#community .meetup-photo-grid img{max-height:200px}#community .community-intro>div{padding-bottom:8px}}
 @media(max-width:360px){#community .community-album .album-grid,#community .meetup-photo-grid{grid-template-columns:1fr}}
+
+/* Keep mobile showcase sections distinct, but shorten empty vertical space. */
+@media(max-width:680px){
+ body main#community.pg .ca-community-chapter,
+ body main#about.pg .ca-ac-band,
+ body main#tournaments.pg .ca-event-panel{padding-block:28px}
+ body main#community.pg .community-album .album-grid,
+ body main#community.pg .meetup-photo-grid{gap:10px}
+ body main#about.pg .ca-coach-grid>*{min-width:0}
+ body main#tournaments.pg .ca-event-panel>*{min-width:0}
+}

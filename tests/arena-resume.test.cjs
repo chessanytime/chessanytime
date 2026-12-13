@@ -48,3 +48,18 @@ test('opening a chapter deep link restores the requested unattempted puzzle with
  await c.openCycle(state,{part:'3',puzzle:4});assert.deepEqual(calls,[4]);assert.equal(c.activePart.start,3);
  calls.length=0;c.study.parts=[{title:'New 1',start:1,end:3},{title:'New 2',start:4,end:5}];await c.openCycle(state,{part:'3',puzzle:4});assert.deepEqual(calls,[4]);assert.equal(c.activePart.start,4);
 });
+
+test('touch landscape uses a height-limited board without changing desktop geometry or portrait board size',()=>{
+ const source=read('js/arena-viewport.js'),c=vm.createContext({});vm.runInContext(source.slice(0,source.indexOf('(function(){')),c);
+ for(const [w,h] of [[720,250],[820,290],[590,185],[480,220]]){
+  for(const study of [true,false]){
+   const a=c.arenaGeometry(w,h,study,()=>.7,true,true);
+   assert.equal(a.mode,'split');assert.ok(a.size<=h-(study?30:0));
+   assert.ok(a.size+a.rail+a.gap<=w);assert.equal(a.fit,false);
+   if(study)assert.ok(c.arenaGeometry(w,h,true,undefined,true,false).size>=a.size);
+  }
+ }
+ assert.equal(c.arenaGeometry(370,700,true).size,370);
+ assert.equal(c.arenaGeometry(1342,680,true).size,680);
+ assert.equal(c.arenaGeometry(720,250,true).mode,'stack');
+});
