@@ -13,7 +13,7 @@
 <body data-page="cloudflare-diagnostic"><main>
 <header><strong>Chess AnyTime</strong><a href="account.html">Back to account</a></header>
 <h1>Cloudflare backend test</h1>
-<p>Temporary diagnostic page. All tests target the new Cloudflare Worker, not Supabase.</p>
+<p>Diagnostic v2. All tests target the new Cloudflare Worker, not Supabase.</p>
 <div class="panel"><div id="session" role="status">Checking login…</div><a id="login" href="login.html" hidden>Log in with Lichess</a></div>
 <div class="panel">
 <h2>Connection and account</h2><p>Checks D1 health, blocks unauthenticated requests, verifies your Lichess identity, and reads puzzle history, selection and leaderboard. This creates a Cloudflare player profile if necessary.</p>
@@ -50,8 +50,14 @@ function check(v,msg){if(!v)throw Error(msg);}
 async function request(body, token, expected=200){
  const headers={"Content-Type":"application/json"};if(token)headers["x-lichess-token"]=token;
  const r=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
- if(r.status!==expected)throw Error(body.action+" returned HTTP "+r.status);
- return await r.json();
+ let result=null;try{result=await r.json();}catch{}
+ if(r.status!==expected){
+  const safe=["Lichess temporarily unavailable. Please retry.","Invalid Lichess response","Puzzle service could not complete this request. Please retry.","Lichess rate limited verification. Retry shortly.","Your Lichess session expired. Log in again.","Lichess login required","Database unavailable","Concurrent update; please retry."];
+  const message=safe.includes(result?.error)?result.error:"No recognized error detail";
+  throw Error(body.action+" returned HTTP "+r.status+" — "+message);
+ }
+ check(result&&typeof result==="object","Invalid JSON response");
+ return result;
 }
 function assertSession(record){
  check(session()?.session.token===record.session.token&&allowedUser(session()),"Session changed; sign in again.");
