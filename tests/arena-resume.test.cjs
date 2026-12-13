@@ -2,17 +2,25 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const read=p=>fs.readFileSync(p,'utf8');
 test('arena geometry fits phone, tablet, laptop, desktop and ultrawide; preference scales by available room',()=>{
  const source=read('js/arena-viewport.js'),c=vm.createContext({});vm.runInContext(source.slice(0,source.indexOf('(function(){')),c);
- for(const [w,h,expected] of [[348,720,'stack'],[378,764,'stack'],[744,944,'stack'],[1000,680,'split'],[1099,680,'split'],[1100,680,'wide'],[1222,470,'wide'],[1342,680,'wide'],[1512,780,'wide'],[1896,996,'wide'],[1900,1360,'wide'],[1512,440,'wide'],[1512,280,'wide']]){
+ for(const [w,h,expected] of [[348,720,'stack'],[378,764,'stack'],[744,944,'stack'],[1000,680,'split'],[1099,680,'split'],[1100,680,'wide'],[1222,470,'wide'],[1342,680,'wide'],[1512,780,'wide'],[1896,996,'wide'],[1900,1360,'wide'],[1512,440,'wide'],[1512,320,'wide'],[1512,280,'wide']]){
   for(const study of [false,true]){
    const a=c.arenaGeometry(w,h,study);assert.equal(a.mode,expected);
    const rails=expected==='wide'?2:expected==='split'?1:0;
    assert.ok(a.size+rails*(a.rail+a.gap)<=w);
-   if(expected!=='stack')assert.ok(a.size<=Math.max(320,h-(study?30:0)));
-   if(w===1222&&h===470){assert.equal(a.size,h-(study?30:0),'zoomed desktop keeps the full height-limited board');assert.equal(a.railHeight,a.size);assert.equal(a.fit,true);}
-   assert.equal(a.fit,expected==='wide'&&h>=320+(study?30:0));
+   if(expected!=='stack')assert.ok(a.size<=Math.max(320,h-(study&&expected!=='wide'?30:0)));
+   if(w===1222&&h===470){assert.equal(a.size,h,'zoomed desktop keeps the full height-limited board');assert.equal(a.railHeight,a.size);assert.equal(a.fit,true);}
+   assert.equal(a.fit,expected==='wide'&&h>=320);
    const small=c.arenaGeometry(w,h,study,()=>.7);assert.ok(small.size<=a.size&&small.size>=Math.min(320,a.size));
   }
  }
+});
+test('wide study uses a single title row and restores the chapter above the board on smaller screens',()=>{
+ const js=read('js/arena-viewport.js'),css=read('css/arena-viewport.css'),html=read('study/index.html');
+ assert.match(js,/if\(nextMode==='wide'\)titleRow\.append\(chapter\);else panel\.insertBefore\(chapter,frame\)/);
+ assert.ok(js.indexOf('titleRow.append(chapter)')<js.indexOf('const height=Math.floor(innerHeight'));
+ assert.match(css,/\.ca-arena-header #study-chapter-name\[hidden\]\{display:none!important\}/);
+ assert.doesNotMatch(css,/margin-top:30px!important/);
+ assert.equal((html.match(/id="study-chapter-name"/g)||[]).length,1);
 });
 test('OAuth returns only to known pages or validated study deep links',()=>{
  const s=read('js/main.js'),c=vm.createContext({URLSearchParams});vm.runInContext(s.slice(s.indexOf('function caLoginDestination'),s.indexOf('function caStudyLoginHref')),c);

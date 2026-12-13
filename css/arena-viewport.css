@@ -77,9 +77,20 @@ body[data-page=study]:has(#study-workspace:not([hidden])) .study-statusbar:not(:
    normal document scrolling remains available on narrower layouts and reports. */
 html:has(body[data-page] #ca-workspace[data-ca-fit="true"]){overflow-y:hidden!important;scrollbar-gutter:auto!important}
 body[data-page]:has(#ca-workspace[data-ca-fit="true"]){overflow-y:hidden!important}
-body[data-page=study] #puzzles #ca-workspace[data-ca-layout=wide] :is(.side,.ca-puzzle-account){
- margin-top:30px!important;
+/* A single compact title row, centered over the aligned three-column arena. */
+body[data-page=study] #puzzles:has(#ca-workspace[data-ca-layout=wide]){padding-top:3px!important}
+body[data-page=study] #puzzles:has(#ca-workspace[data-ca-layout=wide]) .ca-arena-header{
+ position:relative;display:flex!important;flex-direction:row!important;align-items:center!important;
+ width:min(100%,var(--ca-header-width,100%))!important;min-height:22px!important;
+ margin:0 auto 4px!important;padding:0!important;
 }
+body[data-page=study] #puzzles .ca-arena-header #study-chapter-name{
+ position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box;
+ display:block!important;width:auto!important;max-width:50%;height:auto!important;
+ margin:0!important;padding:0 4px!important;font-size:15px!important;line-height:1.25!important;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+}
+body[data-page=study] #puzzles .ca-arena-header #study-chapter-name[hidden]{display:none!important}
 body[data-page] #puzzles #ca-workspace[data-ca-layout=wide][data-ca-fit="true"] :is(.side,.ca-puzzle-account){
  max-height:var(--ca-rail-height)!important;
  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;
