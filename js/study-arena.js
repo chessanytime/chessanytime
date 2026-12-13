@@ -15,6 +15,14 @@ const apiBase=new URL('https://chessanytime-study.sos-shubham.workers.dev/study-
 function status(message='',retry=false){text('study-status',message);show('study-reconnect',retry)}
 const SESSION_CACHE='caStudySessionV2';
 let exchangePending=null,exchangeToken=null,sessionExpires=0,positionCheckpoint=false,prefetched=null;
+const checkpointJobs=new Map();
+let studyRetryTimer=null,studyRetryDelay=1500,studyRecovering=false;
+function scheduleStudyRecovery(){
+ if(studyRetryTimer!==null||document.hidden||navigator.onLine===false||!lichessToken)return;
+ studyRetryTimer=setTimeout(()=>{studyRetryTimer=null;void recoverStudyConnection();},studyRetryDelay);
+ studyRetryDelay=Math.min(30000,studyRetryDelay*2);
+}
+function clearStudyRetry(){clearTimeout(studyRetryTimer);studyRetryTimer=null;studyRetryDelay=1500;}
 // Cache only the authorized bookshelf and small cover thumbnails within this tab.
 // All puzzle access and results still go through the authenticated Worker.
 const SHELF_CACHE='caStudyBookshelfV1',SHELF_TTL=5*60*1000,COVER_TTL=15*60*1000;
@@ -101,7 +109,7 @@ async function exchange(force=false){
    studySession=cached.session;studySessionToken=token;sessionExpires=cached.expires;return studySession;
   }
   // API origin is fixed, HTTPS and owned by Chess AnyTime. Never follow redirects.
-  const response=await fetch(new URL('session',apiBase),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+  const response=await fetch(new URL('session',apiBase),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
   const data=await response.json().catch(()=>null);
   if(!response.ok||!data?.session)throw Error(data?.error||'Study Arena is awaiting Cloudflare backend activation.');
   if(lichessToken!==token||!me)throw Error('Your login changed. Please retry.');
@@ -114,7 +122,7 @@ async function exchange(force=false){
 }
 async function requestStudy(path='',method='GET',data,raw=false){
  const ownerToken=lichessToken;
- const send=session=>fetch(new URL(path,apiBase),{method,headers:{Authorization:'Bearer '+session,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+ const send=session=>fetch(new URL(path,apiBase),{method,headers:{Authorization:'Bearer '+session,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
  let used=await exchange();
  if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
  let r=await send(used);
@@ -125,12 +133,14 @@ async function requestStudy(path='',method='GET',data,raw=false){
  }
  if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
  if(!r.ok){const e=await r.json().catch(()=>null);const error=Error(e?.error||'Study Arena is awaiting Cloudflare backend activation.');error.status=r.status;throw error;}
- return raw?r.blob():r.json();
+ const payload=await (raw?r.blob():r.json());
+ if(lichessToken!==ownerToken)throw Error('Your login changed. Please retry.');
+ return payload;
 }
 async function api(...args){
  const connection=globalThis.caPuzzleConnection;
  try{const data=await requestStudy(...args);connection?.report('library','online');return data;}
- catch(error){if(connection?.transient(error))connection.report('library','reconnecting');throw error;}
+ catch(error){if(connection?.transient(error)){connection.report('library','reconnecting');if(!args[3])scheduleStudyRecovery();}throw error;}
 }
 const route=(suffix='')=>study.id+'/cycles/'+cycle.id+(suffix?'/'+suffix:'');
 // A route is a pointer, never an authorization grant. All content is rechecked by the API.
@@ -179,7 +189,7 @@ function startClock(){if(!done&&!puzzleWaiting&&!document.hidden&&!clockStart)cl
 function seconds(){return Math.min(86400,Math.floor((elapsed+(clockStart?performance.now()-clockStart:0))/1000))}
 function stopBoard(){show('study-analyze',false);byId('study-analyze').disabled=true;unavailablePosition=false;text('study-chapter-name','');show('study-chapter-name',false);generation++;clearTimeout(timer);document.getElementById('promotion-dialog').close();stopClock();done=true;puzzleWaiting=false;studyReplyPending=false;puzzleClearPremove();g=null;cur=null;sel=null;last=null;hintSq=null;activeGesture=null;boardMarks=[];userBoardMarks=[];puzzleMoveFeedback=null;liveReviewFrame=null;clearGhost();draw()}
 function releaseCovers(){coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];}
-function clearState(){revisionPractice=null;clearShelfCache();forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;activePart=null;pendingResults=new Map();saving=null;saveFailed=false;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);}
+function clearState(){clearStudyRetry();checkpointJobs.clear();revisionPractice=null;clearShelfCache();forgetSession();prefetched=null;positionCheckpoint=false;stopBoard();study=null;cycle=null;activePart=null;pendingResults=new Map();saving=null;saveFailed=false;books=[];results.clear();releaseCovers();byId('study-books').replaceChildren();show('study-library',false);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);}
 function displayShelf(data){
  positionCheckpoint=data.features?.positionCheckpoint===true;books=data.studies;
  show('study-library',true);show('study-parts-view',false);show('study-workspace',false);show('study-report-view',false);renderBooks();
@@ -303,12 +313,13 @@ async function run(action,allowPending=false){
 }
 async function openStudy(book,resume=null){
  await run(async()=>{
-  shelfRevision++;study=book;
+  const owner=lichessToken;shelfRevision++;study=book;
   try{
-   const history=await api(book.id+'/cycles');study={...book,...history.study,cycles:history.cycles};const current=history.cycles[0];
+   const history=await api(book.id+'/cycles');if(owner!==lichessToken)return;study={...book,...history.study,cycles:history.cycles};const current=history.cycles[0];
    const state=current?await api(book.id+'/cycles/'+current.id):await api(book.id+'/cycles','POST',{});
+   if(owner!==lichessToken)return;
    if(!studyRoute())setStudyRoute({book:book.id},true);await openCycle(state,resume);
-  }catch(e){study=null;cycle=null;activePart=null;stopBoard();show('study-workspace',false);show('study-parts-view',false);show('study-library',true);renderBooks();status(e.message,true);throw e;}
+  }catch(e){if(owner!==lichessToken)return;study=null;cycle=null;activePart=null;stopBoard();show('study-workspace',false);show('study-parts-view',false);show('study-library',true);renderBooks();status(e.message,true);throw e;}
  });
 }
 function applyState(data){cycle=data.cycle;results=new Map(data.results.map(x=>[x.puzzle,x]));}
@@ -453,10 +464,30 @@ function controls(){
 async function checkpoint(){
  if(revisionPractice||!study||!cycle||!g||results.has(number)||done)return;
  persistCheckpoint();
- await api(route('checkpoint/'+number),'POST',{wrong,assisted,seconds:seconds(),attempts:studyMoveAttempts.slice()});
+ if(navigator.onLine===false){globalThis.caPuzzleConnection?.report('library','reconnecting');throw new TypeError('Network offline — progress saved on this device.');}
+ const owner=lichessToken,path=route('checkpoint/'+number),n=number,cycleId=cycle.id;
+ const saved=readLocalCheckpoint(n),body={wrong:!!(wrong||saved?.wrong),assisted:!!(assisted||saved?.assisted),seconds:Math.max(seconds(),saved?.seconds||0),attempts:studyMoveAttempts.slice()};
+ const key=owner+':'+path,signature=JSON.stringify(body);
+ let job=checkpointJobs.get(key);
+ if(!job){job={pending:null,signature:null,sent:null};checkpointJobs.set(key,job);}
+ if(job.signature===signature&&job.pending)return job.pending;
+ if(!job.pending&&job.sent===signature)return;
+ const previous=job.pending;
+ const work=(async()=>{
+  if(previous)try{await previous}catch{}
+  if(lichessToken!==owner||cycle?.id!==cycleId||results.has(n))return;
+  if(job.sent===signature)return;
+  await api(path,'POST',body);
+  job.sent=signature;
+ })();
+ job.signature=signature;job.pending=work;
+ try{return await work}finally{
+  if(job.pending===work){job.pending=null;job.signature=null;}
+  if(checkpointJobs.size>12)for(const [k,v] of checkpointJobs){if(!v.pending&&k!==key)checkpointJobs.delete(k);if(checkpointJobs.size<=12)break;}
+ }
 }
 function preloadNext(){
- prefetched=null;if(revisionPractice||navigator.onLine===false||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||""))return;
+ prefetched=null;if(revisionPractice||document.hidden||navigator.onLine===false||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||""))return;
  const target=nextTarget();
  if(!positionCheckpoint||!cycle||target===null)return;
  const path=route('puzzle/'+target);
@@ -507,10 +538,10 @@ async function loadPuzzle(n){
  }
  if(!revisionPractice)setStudyRoute({book:study.id,part:activePart?String(activePart.start):'all',puzzle:n});
  skipMoveAnimation=true;draw();startClock();
- byId('ca-turn-piece').src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
+ byId('ca-turn-piece').src='images/pieces/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
  text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this topic.':'Last remaining puzzle — finish it to complete the study.') : '');
  if(unavailablePosition){text('st',p.unavailable==='invalid-position'?'Illegal position':p.unavailable==='invalid-solution'?'Invalid recorded solution':'No solution recorded');text('mt',g.representable?'View the diagram, then move on. This position is not graded.':'The supplied FEN cannot be displayed as a board. Continue without grading.');}
- if(!unavailablePosition&&played.length&&!tree.length&&!done){finish();return;}
+ if(!unavailablePosition&&played.length&&!tree.length&&!done){finish();if(Number.isInteger(saved?.reviewIndex))review(Math.max(0,Math.min(played.length,saved.reviewIndex)),true);return;}
  updateProgress();controls();preloadNext();
 }
 function navigate(){
@@ -578,7 +609,7 @@ function requestStudyPromotion(from,to,legal){
  for(const button of dialog.querySelectorAll('[data-promotion]')){
   const piece=button.dataset.promotion;
   button.disabled=!legal.some(move=>move.promotion===piece);
-  const image=document.createElement('img');image.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+color+piece.toUpperCase()+'.svg';image.alt='';image.draggable=false;
+  const image=document.createElement('img');image.src='images/pieces/cburnett/'+color+piece.toUpperCase()+'.svg';image.alt='';image.draggable=false;
   button.replaceChildren(image);button.setAttribute('aria-label','Promote to '+names[piece]);button.title=names[piece];
   button.onclick=()=>{
    dialog.close();
@@ -667,13 +698,13 @@ byId('study-save').onclick=async()=>{
  if(!saveFailed&&!g&&cycle&&!complete())await run(()=>{if(studyParts(study).length){renderParts();return;}return loadPuzzle(results.has(number)?nextTarget()||number:number)},true);
 };
 window.addEventListener('beforeunload',e=>{persistCheckpoint();if(pendingResults.size){e.preventDefault();e.returnValue='';}});
-function review(n){
+function review(n,silent=false){
  if(!done||!g||n<0||n>played.length||n===reviewIndex)return;
  const board=new Chess(initialFen);let m=null;
  for(const u of played.slice(0,n))m=board.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
  const oldIndex=reviewIndex;reviewIndex=n;liveReviewFrame=n===played.length?null:{position:board,last:m?[m.from,m.to]:null};
- if(n>oldIndex&&m)window.boardSound?.(m);else if(n<oldIndex){const next=played[n];if(next){const undone=board.move({from:next.slice(0,2),to:next.slice(2,4),promotion:next[4]});if(undone)window.boardSound?.(undone);board.undo();}}
- draw();controls();
+ if(!silent&&n>oldIndex&&m)window.boardSound?.(m);else if(!silent&&n<oldIndex){const next=played[n];if(next){const undone=board.move({from:next.slice(0,2),to:next.slice(2,4),promotion:next[4]});if(undone)window.boardSound?.(undone);board.undo();}}
+ draw();controls();saveReviewSnapshot();
 }
 byId('study-analyze').onclick=()=>{if(!studyCanAnalyze())return;const url=studyAnalysisUrl();if(url)window.open(url,'_blank','noopener,noreferrer');};
 byId('study-first').onclick=()=>review(0);byId('study-prev-move').onclick=()=>review(reviewIndex-1);byId('study-next-move').onclick=()=>review(reviewIndex+1);byId('study-last').onclick=()=>review(played.length);
@@ -735,11 +766,29 @@ byId('study-report-cycle').onchange=e=>run(async()=>{report(await api(study.id+'
 byId('study-report-close').onclick=()=>{show('study-report-view',false);show('study-workspace',true);startClock();};
 window.addEventListener('popstate',()=>{persistCheckpoint();location.reload()});
 window.addEventListener('pagehide',()=>{persistCheckpoint();if(done)saveReviewSnapshot()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();checkpoint().catch(()=>{});}else startClock();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();persistCheckpoint();if(navigator.onLine!==false)checkpoint().catch(()=>{});clearTimeout(studyRetryTimer);studyRetryTimer=null;}else{startClock();if(saveFailed||globalThis.caPuzzleConnection&&byId('ca-network-status')?.dataset.state==='reconnecting')void recoverStudyConnection();}});
 setInterval(()=>{if(g&&!done&&!document.hidden&&!busy)checkpoint().catch(()=>{});},30000);
-document.addEventListener('lichess-session-change',()=>{if(!me||!lichessToken){clearState();byId('study-login').querySelector('a').href=caStudyLoginHref();show('study-login',true);status('');}else if(!study&&!busy)boot()});
+document.addEventListener('lichess-session-change',()=>{
+ if(!me||!lichessToken){clearState();byId('study-login').querySelector('a').href=caStudyLoginHref();show('study-login',true);status('');return;}
+ // An account switch must discard the previous account's authorized content immediately.
+ if(shelfOwner&&shelfOwner!==lichessToken){clearState();status('Checking your Lichess session…');if(busy)scheduleStudyRecovery();else void boot();return;}
+ if(!study&&!busy)void boot();
+});
 byId('study-reconnect').onclick=()=>boot();
-function recoverStudyConnection(){if(!study&&!busy)void boot();else if(saveFailed&&!saving)void saveResults();else if(g&&!done)void checkpoint().catch(()=>{});}
+async function recoverStudyConnection(){
+ if(studyRecovering||document.hidden||navigator.onLine===false||!lichessToken)return;
+ if(busy){scheduleStudyRecovery();return;}
+ studyRecovering=true;
+ try{
+  if(!study)await boot();
+  else if(saveFailed&&!saving){
+   await saveResults();
+   if(!saveFailed&&!g&&cycle&&!complete())await run(()=>{if(studyParts(study).length){renderParts();return;}return loadPuzzle(results.has(number)?nextTarget()||number:number)},true);
+  }else if(g&&!done)await checkpoint();
+  if(!saveFailed&&studyRetryTimer===null)clearStudyRetry();
+ }catch(error){if(globalThis.caPuzzleConnection?.transient(error))scheduleStudyRecovery();}
+ finally{studyRecovering=false;}
+}
 window.addEventListener('online',recoverStudyConnection);
 document.addEventListener('ca-network-recovered',recoverStudyConnection);
 window.addEventListener('DOMContentLoaded',boot);

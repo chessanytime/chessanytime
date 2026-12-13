@@ -91,7 +91,7 @@
   }
   function readSaved(){try{const s=JSON.parse(sessionStorage.getItem(storageKey(identity()))||localStorage.getItem(storageKey(identity()))||"null");return s?.puzzle?.id&&Array.isArray(s.puzzle.moves)&&s.uid===identity()?s:null;}catch{return null;}}
   function clearSaved(){try{sessionStorage.removeItem(storageKey(identity()));localStorage.removeItem(storageKey(identity()));}catch{}}
-  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{const snapshot=JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintUsed:puzzleHintUsed,reviewMoves:puzzleReview?.moves,revealing:puzzleRevealing,revealSan:puzzleRevealSan,hintSq,themeRevealed,flip,fen:done?(puzzleReview?.frames.at(-1).fen||g.fen()):null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating});sessionStorage.setItem(storageKey(accountId),snapshot);localStorage.setItem(storageKey(accountId),snapshot);}catch{}}
+  function saveState(){if(!active||active!==cur||!g||accountId!==identity())return;try{const snapshot=JSON.stringify({uid:accountId,puzzle:{...active,setup:false},idx,failed,done,hintUsed:puzzleHintUsed,reviewMoves:puzzleReview?.moves,reviewPly:puzzleReview?.ply,revealing:puzzleRevealing,revealSan:puzzleRevealSan,hintSq,themeRevealed,flip,fen:done?(puzzleReview?.frames.at(-1).fen||g.fen()):null,result:pendingResult,solution:element("puzzle-solution")?.hidden?null:element("puzzle-solution")?.textContent,filter:trainingFilter,difficulty:appliedDifficulty,wins,losses,streak,seen:[...seen].slice(-500),rating:practiceRating});sessionStorage.setItem(storageKey(accountId),snapshot);localStorage.setItem(storageKey(accountId),snapshot);}catch{}}
   document.addEventListener("ca-puzzle-checkpoint",saveState);
   const targetRating=()=>caPuzzleSelection.target(practiceRating??1500,appliedDifficulty);
   function selectionRange(){return signedIn()?caPuzzleSelection.range(practiceRating??1500,appliedDifficulty):guestRange()}
@@ -171,7 +171,7 @@
       puzzleHintUsed=!!(saved.hintUsed??(saved.hintSq||(!saved.done&&saved.themeRevealed)));failed=!!saved.failed;flip=!!saved.flip;hintSq=saved.hintSq||null;done=!!saved.done||(!saved.revealing&&idx>=prepared.moves.length);
       if(done&&saved.fen){const terminal=new Chess(saved.fen);g=terminal;}
       if(done&&saved.solution){const node=element("puzzle-solution");node.textContent=saved.solution;node.hidden=false;}
-      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;setUpPuzzleReview(saved.reviewMoves||prepared.moves.slice(0,count));showPuzzleResult(pendingResult.solved??!(saved.solution||saved.revealSan?.length));}
+      if(done){pendingResult=saved.result||{won:!failed};element("bh").disabled=true;setUpPuzzleReview(saved.reviewMoves||prepared.moves.slice(0,count));showPuzzleResult(pendingResult.solved??!(saved.solution||saved.revealSan?.length));if(Number.isInteger(saved.reviewPly))reviewPly(saved.reviewPly,true);}
       else showSolverTurn(failed?"Try another move.":"");
       draw();
     }

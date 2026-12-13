@@ -62,7 +62,7 @@ test('study reuses Puzzle Arena header styles, real move icons and primary actio
  assert.equal(extractIcons(html).length,4);
  assert.deepEqual(extractIcons(html),extractIcons(puzzle));
  for(const id of ['puzzles','puzzle-review','ca-turn-piece','practice-next','bh','practice-giveup','st','mt'])assert.ok(html.includes('id="'+id+'"'),id);
- const compact=/href="css\/puzzle-compact\.css\?v=([^"]+)"/;
+ const compact=/href="css\/arena-shared\.css\?v=([^"]+)"/;
  assert.ok(compact.test(html)&&compact.test(puzzle));
  assert.equal(html.match(compact)[1],puzzle.match(compact)[1]);
  assert.match(html,/class="ca-puzzle-action-slot"/);
@@ -281,7 +281,7 @@ test('Promotion palette dims only the board and uses circular options with an ex
  assert.match(style,/button:not\(:disabled\):hover\{border-radius:0!important/);
  assert.match(style,/button:not\(:disabled\):hover img\{transform:scale\(1\)\}/);
  assert.match(style,/ca-board-promotion::backdrop\{background:transparent!important\}/);
- assert.match(html,/puzzle-training\.css\?v=15/);
- assert.match(fs.readFileSync(new URL('../puzzles.html',import.meta.url),'utf8'),/puzzle-training\.css\?v=15/);
+ assert.match(html,/arena-shared\.css\?v=[a-f0-9]+/);
+ assert.match(fs.readFileSync(new URL('../puzzles.html',import.meta.url),'utf8'),/arena-shared\.css\?v=[a-f0-9]+/);
 });
 

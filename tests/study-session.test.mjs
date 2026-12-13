@@ -16,7 +16,7 @@ test('Study sessions reuse on refresh, coalesce parallel login, refresh on 401 a
   return Response.json({studies:[]});
  };
  function tab(token='token-a'){
-  const ctx=vm.createContext({URL,TextEncoder,crypto:webcrypto,sessionStorage,fetch,lichessToken:token,me:{id:'alice'},Date,console});
+  const ctx=vm.createContext({URL,TextEncoder,AbortSignal,crypto:webcrypto,sessionStorage,fetch,lichessToken:token,me:{id:'alice'},Date,console});
   vm.runInContext(source,ctx);return {ctx,api:()=>vm.runInContext('api()',ctx)};
  }
  const first=tab();

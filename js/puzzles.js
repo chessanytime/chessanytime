@@ -181,7 +181,7 @@ function requestPromotion(from,to,moves){
  for(const button of dialog.querySelectorAll('[data-promotion]')){
   const piece=button.dataset.promotion;
   button.disabled=!moves.some(move=>move.promotion===piece);
-  const image=document.createElement('img');image.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+color+piece.toUpperCase()+'.svg';image.alt='';image.draggable=false;
+  const image=document.createElement('img');image.src='images/pieces/cburnett/'+color+piece.toUpperCase()+'.svg';image.alt='';image.draggable=false;
   button.replaceChildren(image);button.setAttribute('aria-label','Promote to '+names[piece]);button.title=names[piece];
   button.onclick=()=>{
    dialog.close();
@@ -291,10 +291,10 @@ function setUpPuzzleReview(moves){
  document.getElementById('puzzle-solution').hidden=true;
  reviewPly(moves.length);
 }
-function reviewPly(ply){
+function reviewPly(ply,silent=false){
  if(!done||!puzzleReview||!puzzleReview.frames[ply])return;
  const review=puzzleReview,frame=review.frames[ply];
- if(ply!==review.ply){
+ if(!silent&&ply!==review.ply){
   const crossedPly=ply<review.ply?ply+1:ply;
   window.boardSound?.(review.frames[crossedPly].move);
  }
@@ -345,7 +345,7 @@ function say(text,className,message){
  const card=document.querySelector('.puzzle-status');
  if(card)card.classList.toggle('is-replaying',puzzleRevealing);
  $('#st').textContent=text;$('#st').className=className;$('#mt').textContent=message;
- const icon=document.getElementById('ca-turn-piece');if(icon){const side=cur?.side0||'w';icon.src='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/'+side+'K.svg';}
+ const icon=document.getElementById('ca-turn-piece');if(icon){const side=cur?.side0||'w';icon.src='images/pieces/cburnett/'+side+'K.svg';}
 }
 document.getElementById('bh')?.addEventListener('click',showPuzzleHint);
 document.getElementById('daily-giveup')?.addEventListener('click',giveUpPuzzle);
