@@ -204,3 +204,16 @@ button.study-cover:hover{filter:brightness(1.05)}
 .study-jump-row{display:flex;gap:8px;align-items:center}
 #study-jump-number{min-width:0;width:100%;padding:8px;border:1px solid var(--ln,#69788a);border-radius:5px;background:var(--bg2,#1b2a3e);color:var(--tx,#eef2f6);font:inherit}
 #study-jump-status,#study-result-summary{font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+
+/* Report only; deliberately does not change the board workspace. */
+#study-report-view .study-report-quality{background:#f5f7f9;border:1px solid #dce3ea;border-radius:9px;padding:16px;margin:12px 0}
+#study-report-view .study-report-quality h3{margin:0 0 12px}
+#study-report-view .study-report-quality p{margin:9px 0 0;color:#526176}
+#study-report-view .study-report-meter{height:12px;border-radius:6px;background:#e3e8ee;display:flex;overflow:hidden}
+#study-report-view .study-report-meter span[data-result=correct]{background:#397f65}
+#study-report-view .study-report-meter span[data-result=incorrect]{background:#b85c50}
+#study-report-view .study-report-meter span[data-result=assisted]{background:#c59a54}
+#study-report-view .study-report-meter span[data-result=unavailable]{background:#9ba8b5}
+#study-report-view #study-report-content>select{font:inherit;margin:6px 8px 6px 0;padding:8px 10px;border:1px solid #b9c5d0;border-radius:6px;background:#fff;color:#26394c;max-width:100%}
+#study-report-view .study-report-count{color:#526176;font-size:.85rem;margin:8px 0}
+#study-report-view #study-report-content>button:last-child{margin-top:12px}

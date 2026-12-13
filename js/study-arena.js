@@ -724,28 +724,39 @@ function duration(n){return Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+n
 function date(s){return s?new Date(s.replace(' ','T')+'Z').toLocaleString():'—'}
 async function endRevision(){const rev=revisionPractice;if(!rev)return;stopBoard();revisionPractice=null;await openCycle(await api(study.id+'/cycles/'+rev.activeCycle));stopClock();show('study-parts-view',false);report(rev.report);}
 function report(data){
- const {cycle:c,results:r,comparisons}=data;const stats={correct:0,incorrect:0,assisted:0,unavailable:0};let sum=0;for(const x of r){stats[x.status]++;sum+=x.seconds}
- const graded=c.total-stats.unavailable,accuracy=graded?(stats.correct/graded*100).toFixed(1)+'%':'—',avg=graded?(sum/graded).toFixed(1)+'s':'—';
+ const {cycle:c,results:r,comparisons}=data;const stats={correct:0,incorrect:0,assisted:0,unavailable:0};let sum=0;
+ const times=[];for(const x of r){if(Object.hasOwn(stats,x.status))stats[x.status]++;if(Number.isFinite(x.seconds)&&x.seconds>=0){sum+=x.seconds;if(['correct','incorrect','assisted'].includes(x.status))times.push(x.seconds);}}
+ const graded=stats.correct+stats.incorrect+stats.assisted,accuracy=graded?(stats.correct/graded*100).toFixed(1)+'%':'—',avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1)+'s':'—';
+ times.sort((a,b)=>a-b);const median=times.length?((times[Math.floor((times.length-1)/2)]+times[Math.floor(times.length/2)])/2).toFixed(1)+'s':'—';
  const root=byId('study-report-content');root.replaceChildren();
  const add=(tag,value,parent=root)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el};
  add('h2',study.title+' — Cycle '+c.number);add('p','Player: '+me.username);add('p','Started: '+date(c.started_at)+' · Completed: '+date(c.completed_at));
  const metrics=document.createElement('div');metrics.className='study-report-stats';root.append(metrics);
- const values=[['Total puzzles',c.total],['Correct',stats.correct],['Incorrect',stats.incorrect],['Assisted',stats.assisted],['Ungraded positions',stats.unavailable],['Accuracy',accuracy],['Total solving time',duration(sum)],['Average time',avg]];
+ const values=[['Total puzzles',c.total],['Correct',stats.correct],['Incorrect',stats.incorrect],['Assisted',stats.assisted],['Ungraded positions',stats.unavailable],['Accuracy',accuracy],['Total solving time',duration(sum)],['Average graded time',avg],['Median graded time',median]];
  for(const [label,value] of values){const el=document.createElement('div');add('span',label,el);add('strong',value,el);metrics.append(el)}
+ const quality=add('div','');quality.className='study-report-quality';add('h3','First-attempt outcomes',quality);
+ const meter=add('div','',quality);meter.className='study-report-meter';meter.setAttribute('aria-label','Correct '+stats.correct+', incorrect '+stats.incorrect+', assisted '+stats.assisted+', ungraded '+stats.unavailable);
+ for(const key of ['correct','incorrect','assisted','unavailable']){const part=add('span','',meter);part.dataset.result=key;part.style.flexGrow=String(stats[key]);part.title=key+': '+stats[key];}
+ add('p',graded?stats.correct+' correct out of '+graded+' graded positions. Ungraded positions are excluded from accuracy and graded timing.':'No graded positions in this cycle.',quality);
+ const previous=[...(comparisons||[])].filter(x=>x.number<c.number&&attemptAccuracy(x)!==null).sort((a,b)=>b.number-a.number)[0];
+ if(previous&&graded){const delta=Number((stats.correct/graded*100-parseFloat(attemptAccuracy(previous))).toFixed(1));add('p',(delta>0?'+':'')+delta+' percentage points compared with Cycle '+previous.number+'.',quality);}
  add('h3','Cycle comparison');const table=document.createElement('table');table.className='study-report-table';root.append(table);
  const row=(cols,tag='td')=>{const tr=document.createElement('tr');cols.forEach(v=>add(tag,v,tr));table.append(tr)};
- row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons)row([x.number,attemptAccuracy(x)||'—',duration(x.seconds)]);
+ row(['Cycle','Accuracy','Solving time'],'th');for(const x of comparisons||[])row([x.number,attemptAccuracy(x)||'—',duration(x.seconds)]);
  const mistakes=r.filter(x=>['incorrect','assisted'].includes(x.status)).map(x=>x.puzzle).sort((a,b)=>a-b);if(mistakes.length){const retry=add('button','Revise mistakes & assisted ('+mistakes.length+')');retry.type='button';retry.className='btn g';retry.onclick=()=>run(async()=>{await checkpoint();revisionPractice={report:data,puzzles:mistakes,index:0,activeCycle:cycle.id};try{await loadPuzzle(mistakes[0]);show('study-report-view',false);show('study-workspace',true);text('mt','Revision only — answers are not saved.');}catch(e){revisionPractice=null;throw e;}},true);add('p','Revision practice does not change your official results.');}
  add('h3','Puzzle results');
  const attempts=Array.isArray(data.attempts)?data.attempts:[], grouped=new Map();
  for(const a of attempts){if(!grouped.has(a.puzzle))grouped.set(a.puzzle,[]);grouped.get(a.puzzle).push(a);}
  const filter=document.createElement('select');filter.setAttribute('aria-label','Filter puzzle results');for(const [value,label] of [['all','All puzzles'],['incorrect','Mistakes'],['correct','Correct'],['assisted','Assisted'],['unavailable','Ungraded']]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;filter.append(opt);}root.append(filter);
- const list=document.createElement('div');list.style.overflowX='auto';root.append(list);
+ const sort=document.createElement('select');sort.setAttribute('aria-label','Sort puzzle results');for(const [value,label] of [['number','Puzzle order'],['slow','Slowest first'],['fast','Fastest first']]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;sort.append(opt);}root.append(sort);
+ const resultCount=add('p','');resultCount.className='study-report-count';
+ const list=document.createElement('div');list.style.overflowX='auto';root.append(list);const more=add('button','Show more results');more.type='button';more.className='study-secondary';let limit=30;
  function renderResults(){list.replaceChildren();const t=document.createElement('table');t.className='study-report-table';list.append(t);
  const header=document.createElement('tr');for(const label of ['Puzzle','Result','Time','Your moves','Review'])add('th',label,header);t.append(header);
- for(const x of [...r].sort((a,b)=>a.puzzle-b.puzzle)){if(filter.value!=='all'&&filter.value!==x.status)continue;const tr=document.createElement('tr');t.append(tr);add('td',x.puzzle,tr);add('td',x.status,tr);add('td',duration(x.seconds),tr);const cell=add('td','',tr);const moves=grouped.get(x.puzzle)||[];if(!moves.length)cell.textContent='Not recorded';for(const a of moves){const link=add('a',a.san+(a.correct?' ✓':' ✗'),cell);link.style.display='inline-block';link.style.marginRight='8px';link.href='https://lichess.org/analysis/'+a.fen.replace(/ /g,'_');link.target='_blank';link.rel='noopener noreferrer';link.title='Position before this move';}
+ const matching=[...r].filter(x=>filter.value==='all'||filter.value===x.status).sort((a,b)=>sort.value==='slow'?(b.seconds||0)-(a.seconds||0):sort.value==='fast'?(a.seconds||0)-(b.seconds||0):a.puzzle-b.puzzle);resultCount.textContent=Math.min(limit,matching.length)+' of '+matching.length+' results';more.hidden=matching.length<=limit;
+ for(const x of matching.slice(0,limit)){const tr=document.createElement('tr');t.append(tr);add('td',x.puzzle,tr);add('td',x.status,tr);add('td',duration(x.seconds),tr);const cell=add('td','',tr);const moves=grouped.get(x.puzzle)||[];if(!moves.length)cell.textContent='Not recorded';for(const a of moves){const link=add('a',a.san+(a.correct?' ✓':' ✗'),cell);link.style.display='inline-block';link.style.marginRight='8px';link.href='https://lichess.org/analysis/'+a.fen.replace(/ /g,'_');link.target='_blank';link.rel='noopener noreferrer';link.title='Position before this move';}
  const review=add('td','',tr);const btn=add('button','View solution',review);btn.type='button';btn.className='btn g';btn.onclick=async()=>{btn.disabled=true;try{const d=await api(study.id+'/cycles/'+c.id+'/puzzle/'+x.puzzle);const p=d.puzzle,board=new Chess(p.fen),line=[];let nodes=p.moves||[];while(nodes.length){const node=nodes[0],u=typeof node==='string'?node:node.uci;if(!u)break;const m=board.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;line.push(m.san);nodes=node.moves||[];}btn.replaceWith(document.createTextNode(line.join(' ')||'No solution available'));}catch(e){btn.textContent='Retry solution';btn.disabled=false;}};}
- }filter.onchange=renderResults;renderResults();
+ }filter.onchange=sort.onchange=()=>{limit=30;renderResults()};more.onclick=()=>{limit+=30;renderResults()};renderResults();
 
  show('study-workspace',false);show('study-report-view',true);
 }

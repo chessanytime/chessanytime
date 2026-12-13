@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),fmt=n=>Number.isFinite(n)?n.toLocaleString():'—',node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
  const labels={bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',classical:'Classical',correspondence:'Correspondence',puzzle:'Puzzles',ultraBullet:'UltraBullet',chess960:'Chess960',crazyhouse:'Crazyhouse',atomic:'Atomic',antichess:'Antichess',horde:'Horde',kingOfTheHill:'King of the Hill',racingKings:'Racing Kings',threeCheck:'Three-check'};
  const icons={bullet:'◷',blitz:'ϟ',rapid:'◴',classical:'♜',correspondence:'✉',puzzle:'♞'};
- let records=[],series=[],limit=12,account=null,arenaController=null;
+ let records=[],series=[],limit=12,account=null,arenaController=null,reportCache=null;
  const number=n=>Number.isFinite(n)?n:null,pct=(n,d)=>d?Math.round(n/d*100)+'%':'—',signed=n=>Number.isFinite(n)?(n>0?'+':'')+n:'—';
  function metric(label,value,detail){const e=node('article',undefined,'dash-metric');e.append(node('span',label),node('strong',value),node('small',detail));return e}
  function profile(user){
@@ -32,10 +32,10 @@
   const result=g.winner?g.winner===color?'Win':'Loss':['draw','stalemate'].includes(g.status)?'Draw':'Other';
   return {g,color,result,self,opp,format:g.speed||g.perf||'unknown',opening:g.opening?.name||'Unclassified'};
  }
- function games(items,user){records=items.map(g=>normalized(g,user)).filter(Boolean);limit=12;render();}
+ function games(items,user){reportCache={uid:user.id,sample:Number($('dash-sample').value),at:Date.now(),items};records=items.map(g=>normalized(g,user)).filter(Boolean);limit=12;render();}
  function current(){const f=$('dash-filter-format').value,c=$('dash-filter-color').value,r=$('dash-filter-result').value;return records.filter(x=>(f==='all'||x.format===f)&&(c==='all'||x.color===c)&&(r==='all'||x.result===r))}
  function totals(list){return {win:list.filter(x=>x.result==='Win').length,loss:list.filter(x=>x.result==='Loss').length,draw:list.filter(x=>x.result==='Draw').length}}
- function resultBlock(list){const t=totals(list),d=t.win+t.loss+t.draw;const root=node('div');const headline=node('strong',pct(t.win,d),'dash-big');root.append(headline,node('span',' win rate · '+d+' decided games','dash-note'));const bar=node('div',undefined,'dash-result-bar');for(const [key,n] of Object.entries(t)){const e=node('span');e.className='dash-'+key;e.style.flexGrow=String(n);e.title=key+' '+n;bar.append(e)}if(d)root.append(bar);const legend=node('div',undefined,'dash-legend');legend.append(node('span',t.win+' wins','dash-positive'),node('span',t.draw+' draws'),node('span',t.loss+' losses','dash-negative'));root.append(legend);return root}
+ function resultBlock(list){const t=totals(list),d=t.win+t.loss+t.draw;const root=node('div');const headline=node('strong',pct(t.win,d),'dash-big');root.append(headline,node('span',' win rate · '+d+' decided games','dash-note'),node('p','Score: '+pct(t.win+t.draw/2,d)+' (draw = half point)','dash-note'));const bar=node('div',undefined,'dash-result-bar');for(const [key,n] of Object.entries(t)){const e=node('span');e.className='dash-'+key;e.style.flexGrow=String(n);e.title=key+' '+n;bar.append(e)}if(d)root.append(bar);const legend=node('div',undefined,'dash-legend');legend.append(node('span',t.win+' wins','dash-positive'),node('span',t.draw+' draws'),node('span',t.loss+' losses','dash-negative'));root.append(legend);return root}
  function render(){
   const list=current(),t=totals(list),d=t.win+t.loss+t.draw;
   $('dash-results').replaceChildren(resultBlock(list));
@@ -89,7 +89,7 @@
   svg.addEventListener('pointermove',event=>{const r=svg.getBoundingClientRect(),px=(event.clientX-r.left)*700/r.width;const p=points.reduce((a,b)=>Math.abs(x(b[0])-px)<Math.abs(x(a[0])-px)?b:a);marker.setAttribute('cx',x(p[0]));marker.setAttribute('cy',y(p[1]));marker.setAttribute('visibility','visible');guide.setAttribute('x1',x(p[0]));guide.setAttribute('x2',x(p[0]));guide.setAttribute('visibility','visible');msg.textContent=new Date(p[0]).toLocaleDateString()+' · Rating '+p[1]});svg.addEventListener('pointerleave',reset);
   container.append(svg);reset();
  }
- function clear(){arenaController?.abort();arenaController=null;records=[];series=[];account=null;for(const id of ['dash-milestones','dash-strength','dash-repertoire','dash-best-wins','dash-tournament-games','dash-arenas'])$(id)?.replaceChildren();if($('dash-arena-message'))$('dash-arena-message').textContent='Load recent Arena results on demand.';if($('dash-arena-load'))$('dash-arena-load').disabled=false;for(const id of ['dash-lifetime','dash-chart','dash-history-stats','dash-history-format','dash-results','dash-colors','dash-openings','dash-insights'])$(id)?.replaceChildren();$('dash-history-message').textContent='Rating history loads after your recent games.'}
+ function clear(){reportCache=null;arenaController?.abort();arenaController=null;records=[];series=[];account=null;for(const id of ['dash-milestones','dash-strength','dash-repertoire','dash-best-wins','dash-tournament-games','dash-arenas'])$(id)?.replaceChildren();if($('dash-arena-message'))$('dash-arena-message').textContent='Load recent Arena results on demand.';if($('dash-arena-load'))$('dash-arena-load').disabled=false;for(const id of ['dash-lifetime','dash-chart','dash-history-stats','dash-history-format','dash-results','dash-colors','dash-openings','dash-insights'])$(id)?.replaceChildren();$('dash-history-message').textContent='Rating history loads after your recent games.'}
  for(const id of ['dash-filter-format','dash-filter-color','dash-filter-result'])$(id).addEventListener('change',()=>{limit=12;render()});
  for(const id of ['dash-history-format','dash-history-period'])$(id).addEventListener('change',chart);
  $('dash-more').addEventListener('click',()=>{limit+=12;render()});
@@ -136,5 +136,5 @@
  $('dash-arena-load')?.addEventListener('click',loadArenas);
  $('dash-sample')?.addEventListener('change',()=>{if(account&&!lichessBusy)loadLichessGames()});
 
- window.caPlayerDashboard={profile,games,history,clear};
+ window.caPlayerDashboard={profile,games,history,clear,reportGames:(uid,sample)=>reportCache?.uid===uid&&reportCache.sample===sample&&Date.now()-reportCache.at<120000?reportCache.items:null};
 })();
