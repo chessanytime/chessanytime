@@ -27,14 +27,38 @@ async function run(button){
   await lichessReady;if(!me||!lichessToken)throw Error('Log in with Lichess first.');
   const user=me,uid=user.id,token=lichessToken,scope=button.dataset.performanceReport||'all';set('Preparing your private report…');
   const selected=Number(document.getElementById('dash-sample')?.value||200),sample=[50,200,500,1000].includes(selected)?selected:200;
-  const cached=window.caPlayerDashboard?.reportGames?.(uid,sample);
-  const [p,g]=await Promise.allSettled([scope==='games'?null:window.caPuzzleTracking.report(),scope==='puzzles'?null:cached!==null&&cached!==undefined?cached:lichessRequest('/api/games/user/'+encodeURIComponent(user.username)+'?'+new URLSearchParams({max:String(sample),opening:'true',moves:'false',ongoing:'false'}),{headers:{Accept:'application/x-ndjson'}},token).then(r=>r.text()).then(t=>t.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x)))]);
+  const cached=()=>window.caPlayerDashboard?.reportGames?.(uid,sample);
+  const training=scope==='games'?Promise.resolve(null):window.caPuzzleTracking.report();
+  const gameData=scope==='puzzles'?Promise.resolve(null):(async()=>{
+   // Request a single enriched export, not a separate request per game.
+   set('Downloading recent games and available Lichess analysis…');
+   try{
+    // Do not overlap the existing Lichess dashboard export with the report.
+    const waitUntil=Date.now()+35000;
+    while(typeof lichessBusy!=='undefined'&&lichessBusy&&Date.now()<waitUntil){
+     await new Promise(resolve=>setTimeout(resolve,250));
+     if(me?.id!==uid||lichessToken!==token)throw Error('Account changed. Try again.');
+    }
+    if(typeof lichessBusy!=='undefined'&&lichessBusy)throw Error('Lichess dashboard is still loading. Retry shortly.');
+    const params=new URLSearchParams({max:String(sample),opening:'true',moves:'true',evals:'true',accuracy:'true',division:'true',clocks:'true',ongoing:'false',finished:'true'});
+    const result=await lichessRequest('/api/games/user/'+encodeURIComponent(user.username)+'?'+params,{headers:{Accept:'application/x-ndjson'},signal:AbortSignal.timeout(90000)},token);
+    return (await result.text()).split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));
+   }catch(e){const previous=cached();if(Array.isArray(previous))return previous;throw e;}
+  })();
+  const [p,g]=await Promise.allSettled([training,gameData]);
   if(me?.id!==uid||lichessToken!==token)throw Error('Account changed. Try again.');
-  const puzzle=p.status==='fulfilled'?p.value:null,games=g.status==='fulfilled'&&Array.isArray(g.value)?g.value.map(x=>normalize(x,user)).filter(Boolean):null;
+  const puzzle=p.status==='fulfilled'?p.value:null,raw=g.status==='fulfilled'&&Array.isArray(g.value)?g.value:null;
+  const pairs=raw?.map(x=>({raw:x,record:normalize(x,user)})).filter(x=>x.record);
+  const games=pairs?pairs.map(x=>x.record):null;
   if(!puzzle?.summary&&games===null)throw Error('Report data is unavailable. Please retry.');
   const file='ChessAnyTime-'+user.username.replace(/[^A-Za-z0-9_-]/g,'_')+'-'+scope+'-'+new Date().toISOString().slice(0,10)+'.pdf';
   if(!window.caReportPDF)throw Error('PDF engine unavailable. Refresh this page.');
-  window.caReportPDF.download(window.caReportPDF.performance(user,puzzle,games,sample,scope),file);
+  set('Preparing coaching recommendations and PDF…');
+  await import('./coaching-analysis.js?v=1');
+  if(me?.id!==uid||lichessToken!==token)throw Error('Account changed. Try again.');
+  const coach=window.caCoachingAnalysis;
+  const coaching={games:pairs?coach.gameReport(pairs.map(x=>x.raw),games):null,puzzle:puzzle?.summary?coach.puzzleReport(puzzle):null};
+  window.caReportPDF.download(window.caReportPDF.performance(user,puzzle,games,sample,scope,coaching),file);
   set('PDF downloaded.');setTimeout(()=>{if(status?.textContent==='PDF downloaded.')set('')},3500);
  }catch(e){set(e.message||'Report could not be generated.');}finally{buttons.forEach(b=>b.disabled=false)}
 }

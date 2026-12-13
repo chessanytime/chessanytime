@@ -33,3 +33,37 @@ test('PDF literal strings and external links are safe and cross-reference offset
  const refs=doc.slice(start).split('\n').slice(3).filter(x=>/^\d{10} 00000 n /.test(x));
  refs.forEach((x,i)=>assert.ok(doc.slice(Number(x.slice(0,10))).startsWith((i+1)+' 0 obj')));
 });
+
+const coaching=require('../js/coaching-analysis.js');
+function evaluated(id,color,opening,format='rapid'){
+ const opponent={user:{id:'opponent'},rating:1700},self={user:{id:'player'},rating:1800,analysis:{accuracy:81}};
+ const evals=[10,0,10,0,20,0,100,0,200,0,300,0,200,0,400,400,-300,0,0,0,0,0,0,0,300,0,0,0,200,0,0,0,100,0,0,0];
+ const sign=color==='white'?1:-1;
+ return {id,variant:'standard',rated:true,perf:format,status:'mate',winner:color,players:{white:color==='white'?self:opponent,black:color==='black'?self:opponent},opening:{name:opening},moves:evals.map(()=> 'Nf3').join(' '),division:{middle:10,end:24},analysis:evals.map(e=>({eval:e*sign})),clocks:evals.map((_,i)=>5000-i*100),clock:{increment:0}};
+}
+test('coaching phase and color data are derived from contiguous evaluations, not unanalysed games',()=>{
+ const raw=[evaluated('abcde123','white','Italian Game: Giuoco Piano'),evaluated('abcde124','black','Caro-Kann Defense'),{...evaluated('abcde125','white','Italian Game'),analysis:undefined,players:{white:{user:{id:'player'}},black:{user:{id:'opp'}}}},{...evaluated('abcde126','white','Italian Game'),variant:'atomic'}];
+ const rows=raw.map(g=>normalize(g,user)),model=coaching.gameReport(raw,rows);
+ assert.equal(model.eligible,3);assert.equal(model.evaluated,2);assert.equal(model.official,2);assert.equal(model.officialAccuracy,81);
+ assert.equal(model.repertoire.white.list[0].games,2);assert.equal(model.repertoire.white.list[0].analysedGames,1);assert.equal(model.repertoire.black.list[0].opening,'Caro-Kann Defense');
+ assert.ok(model.phaseRows.every(x=>x.white.moves&&x.black.moves));
+ assert.equal(model.formats[0].sampleGames,3);assert.equal(model.formats[0].gameAccuracy,81);
+ assert.ok(model.critical.every(m=>m.id&&m.ply>1));
+ assert.equal(model.weak,null);
+ const missing=coaching.analyseGame({...raw[0],analysis:[{eval:0},{},{eval:300}]},rows[0]);assert.equal(missing.moves.length,0);
+ assert.equal(coaching.phaseAt({},15),null);assert.equal(coaching.phaseAt({middle:12,end:32},32),'Endgame');
+ assert.ok(coaching.chances({mate:-3})===0&&coaching.chances({mate:3})===100);
+ const black=coaching.analyseGame(raw[1],rows[1]);assert.ok(black.moves.every(x=>x.ply%2===0));
+});
+test('recent puzzle coaching excludes abandoned attempts and does not invent timings or strengths',()=>{
+ const rows=[{puzzle_id:'abcde',puzzle_rating:1400,status:'correct',hints:0,mistakes:0,started_at:'2026-12-01T00:00:00Z',finished_at:'2026-12-01T00:00:12Z',themes:['fork']},{puzzle_id:'abcdf',puzzle_rating:1700,status:'solved_after_mistake',hints:0,mistakes:1,themes:['pin']},{puzzle_id:'abcdg',status:'abandoned',hints:0,mistakes:0}];
+ const m=coaching.puzzleReport({...puzzle,rows});assert.equal(m.rows.attempts,2);assert.equal(m.rows.clean,1);assert.equal(m.rows.median,12);assert.equal(m.weak[0].theme,'fork');assert.equal(m.strong[0].theme,'pin');assert.equal(m.revision.length,1);assert.equal(m.recentHalf,null);
+});
+test('coaching pages have real PDF review links, no study changes, and handle missing analysis',()=>{
+ const g=evaluated('abcde123','white','Italian Game'),rec=normalize(g,user),gameModel=coaching.gameReport([g],[rec]),puzzleModel=coaching.puzzleReport(puzzle);
+ const doc=raw(pdf.performance(user,puzzle,[rec],50,'all',{games:gameModel,puzzle:puzzleModel}));
+ assert.match(doc,/\/Count 5/);assert.match(doc,/Game coaching analysis/);assert.match(doc,/Opening and critical positions/);assert.match(doc,/Puzzle coaching plan/);assert.match(doc,/Mean move accuracy/);assert.match(doc,/lichess.org\/abcde123\/white#\d+/);
+ const absent=coaching.gameReport([{...g,analysis:undefined,players:{white:{user:{id:'player'}},black:{user:{id:'opponent'}}}}],[rec]);assert.equal(absent.total.moves,0);assert.equal(absent.officialAccuracy,null);
+ const no=raw(pdf.performance(user,null,[rec],50,'games',{games:absent}));assert.match(no,/More analysed games are needed/);assert.match(no,/N\/A/);
+ const crypto=require('node:crypto');const study=pdf.study({username:'Study test'},'Test',{cycle:{number:1,total:2,completed_at:'2026-12-01'},results:[{puzzle:1,status:'correct',seconds:11},{puzzle:2,status:'incorrect',seconds:20}]});assert.equal(crypto.createHash('sha256').update(study).digest('hex'),'30e63d336ce133875a2b7ed204beae29415253780b9743038957bd1cc9b8bb7e');
+});
