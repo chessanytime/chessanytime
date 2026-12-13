@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Log in with Lichess | Chess AnyTime</title>
+<title>Sign in | Chess AnyTime</title>
 <meta name="description" content="Log in with Lichess. Your password stays with Lichess; account details are not saved here.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Figtree:wght@400;500;600&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
 
 <link rel="icon" type="image/svg+xml" sizes="any" href="https://chessanytime.in/header-logo-favicon.svg">
 <meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="css/sign-in.css?v=1">
 </head>
 <body id="top" data-page="login">
 <header><div class="w"><nav aria-label="Main navigation">
@@ -39,42 +40,28 @@
 <div class="header-utility" id="tl"><a href="login.html" aria-label="Log in with Lichess">Log in</a></div>
 </nav></div></header>
 <main class="pg" id="login"><div class="w">
-  <div class="dash-login-grid"><section class="dash-login-intro"><span class="dash-kicker">CHESS ANYTIME · PLAYER HUB</span><h1>Every move tells a story.</h1><p>Discover your chess journey with a personal dashboard connected to Lichess.</p><div class="dash-login-features"><span>♞ Track ratings and progress</span><span>♜ Review games and openings</span><span>♛ Practise and improve</span></div><div class="dash-login-board" aria-hidden="true">♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜</div></section><div class="lichess-auth-card"><span class="dash-kicker">SECURE SIGN-IN</span>
-    <h2>Log in with Lichess</h2>
-    <p class="sub">One login for everyone. Continue to Lichess to sign in with your existing account.</p>
-    <button class="btn" id="lichess-login" type="button">Continue with Lichess</button>
-    <p class="meta">Your password is entered only on lichess.org. Your login is shared across open Chess AnyTime tabs in this browser. Your token stays in tab session storage, not permanent storage. Logging out signs out all open Chess AnyTime tabs. Practice does not change your Lichess rating.</p>
+  <section class="ca-signin-card" aria-labelledby="signin-title">
+    <img class="ca-signin-brand" src="images/brand-logo.png" alt="" width="52" height="52" decoding="async">
+    <h1 id="signin-title">Welcome to Chess AnyTime</h1>
+    <p class="ca-signin-description">Sign in to save your training and track your progress.</p>
+    <div class="ca-signin-providers">
+      <button class="ca-provider-button ca-provider-primary" id="lichess-login" type="button">
+        <img src="images/lichess-brand.svg" alt="" width="28" height="28"><span class="ca-provider-text">Continue with Lichess</span><span class="ca-provider-arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="ca-provider-button ca-provider-upcoming" type="button" disabled>
+        <img src="images/chesscom-brand.svg" alt="" width="28" height="28"><span class="ca-provider-text">Continue with Chess.com<small>Coming soon</small></span>
+      </button>
+    </div>
     <p id="lichess-login-message" class="lichess-message" role="status" aria-live="polite"></p>
-  </div></div>
+    <p class="ca-signin-security"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your password is entered only on lichess.org.</p>
+    <details class="ca-signin-details"><summary>How sign-in works</summary><p>Your session is shared across open Chess AnyTime tabs in this browser. The token stays in tab session storage, not permanent storage. Logging out signs out all open tabs. Practice does not affect your Lichess rating.</p></details>
+    <nav class="ca-signin-links" aria-label="Sign-in help"><a href="index.html">Back to home</a><a href="privacy.html">Privacy policy</a><a href="data-deletion.html">Data deletion</a></nav>
+  </section>
 </div></main>
-<footer class="academy-footer ca-footer-v2" aria-label="Chess AnyTime site footer">
-  <div class="w">
-    <div class="footer-main">
-      <div class="footer-brand">
-        <a class="footer-brand-lockup" href="index.html" aria-label="Chess AnyTime home"><span class="footer-brand-mark" aria-hidden="true"><img src="images/brand-logo.png" alt="" width="48" height="48" loading="lazy" decoding="async"></span><span>Chess <b>AnyTime</b></span></a>
-        <p>A place to learn, play and grow.</p>
-        <a class="footer-community-link" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer">Join our community ↗</a>
-      </div>
-      <nav class="footer-nav" aria-label="Footer navigation">
-        <div class="footer-link-group"><h2>Explore</h2><a href="community.html">Community</a><a href="events.html">Events</a><a href="academy.html">Academy</a></div>
-        <div class="footer-link-group"><h2>Learn &amp; play</h2><a href="puzzles.html">Puzzle Arena</a><a href="videos.html">Video lessons</a><a href="blog.html">Articles</a><a href="curriculum.html">Curriculum</a><a href="demo.html">Book a demo</a></div>
-        <div class="footer-link-group"><h2>Contact</h2><a href="mailto:chessanytime@yahoo.com">chessanytime@yahoo.com</a><a href="tel:+918882245792">+91 88822 45792</a><a href="contact.html">Get in touch</a><a href="privacy.html">Privacy policy</a><a href="data-deletion.html">Data deletion</a></div>
-      </nav>
-    </div>
-    <div class="footer-bottom">
-      <small>© 2026 Chess AnyTime</small>
-      <nav class="footer-socials" aria-label="Social media"><a href="https://www.youtube.com/@ChessAnyTime" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://instagram.com/chessanytime" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://lichess.org/team/chess-anytime" target="_blank" rel="noopener noreferrer">Lichess</a><a href="https://twitch.tv/chessanytime" target="_blank" rel="noopener noreferrer">Twitch</a><a href="https://paypal.me/chessanytime" target="_blank" rel="noopener noreferrer">Support</a></nav>
-      <a class="footer-top-link" href="#top">Back to top ↑</a>
-    </div>
-  </div>
-</footer>
 <script src="js/main.js?v=20261213-manager"></script>
 <script src="js/navigation.js?v=5"></script>
 <script src="js/header.js"></script>
 <script src="js/lichess-login.js?v=9"></script>
 <script src="js/init.js"></script>
-<a class="whatsapp-floater" href="https://chat.whatsapp.com/EEiO2B6orPa53V6WeOKmdm" target="_blank" rel="noopener noreferrer" aria-label="Join the Chess AnyTime WhatsApp community (opens in a new tab)">
-<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M27 15a11 11 0 0 1-16 9.8L5 27l2-6A11 11 0 1 1 27 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1 0-2 2-1 4 1 4 4 7 8 8 2 0 4-2 3-3l-3-2-2 2c-2-1-4-3-5-5l2-1-2-3Z" fill="currentColor"/></svg>
-<span>Join WhatsApp</span></a>
 </body></html>
 
