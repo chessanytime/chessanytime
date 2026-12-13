@@ -64,8 +64,8 @@
   const guestRange=()=>appliedDifficulty<0?[1000,1300]:appliedDifficulty>0?[1600,1900]:[1300,1600];
   const identity=()=>me?.id||guestId;
   const signedIn=()=>identity()!==guestId;
-  const storageKey=uid=>"caPuzzleActive:v1:"+uid;
-  const handoffKey = "caPuzzleGuestLogin:v1";
+  const storageKey=uid=>"caPuzzleActive:v2:"+uid;
+  const handoffKey = "caPuzzleGuestLogin:v2";
   document.addEventListener("click", event => {
     const link = event.target.closest?.("a[href]");
     if (!link || signedIn() || new URL(link.href).pathname.split("/").pop() !== "login.html") return;
@@ -98,11 +98,11 @@
   function updateLevel(){element("practice-level").textContent=signedIn()?String(Math.round(practiceRating??1500)):"Guest";}
   function updateScore(){element("practice-score").textContent=wins+" solved · "+losses+" missed";element("ca-streak").textContent=String(streak);}
   function localHistory(uid){
-    try{const value=JSON.parse(localStorage.getItem("caPuzzleCooldown:"+uid)||"{}");return Object.fromEntries(Object.entries(value||{}).filter(([id,time])=>/^[A-Za-z0-9]{5,10}$/.test(id)&&Number.isFinite(time)&&time>Date.now()-cooldown));}catch{return {}}
+    try{const value=JSON.parse(localStorage.getItem("caPuzzleCooldown:d1:"+uid)||"{}");return Object.fromEntries(Object.entries(value||{}).filter(([id,time])=>/^[A-Za-z0-9]{5,10}$/.test(id)&&Number.isFinite(time)&&time>Date.now()-cooldown));}catch{return {}}
   }
   function rememberAttempt(id){
     recentSolved.add(id);
-    try{const history=localHistory(identity());history[id]=Date.now();localStorage.setItem("caPuzzleCooldown:"+identity(),JSON.stringify(history));}catch{}
+    try{const history=localHistory(identity());history[id]=Date.now();localStorage.setItem("caPuzzleCooldown:d1:"+identity(),JSON.stringify(history));}catch{}
   }
   async function refreshSelection(token,force=false){
     const uid=identity(),local=Object.keys(localHistory(uid));
@@ -161,7 +161,7 @@
     rememberAttempt(prepared.id);
     positionHistory.add(prepared.positionKey||caPuzzleSelection.key(prepared.fen));positionHistory.add(caPuzzleSelection.key(prepared.fen));
     if(!saved){recentPatterns.push({theme:prepared.theme,side:prepared.fen.split(' ')[1]});recentPatterns=recentPatterns.slice(-12);}
-    try{localStorage.setItem("caPuzzlePatterns:"+identity(),JSON.stringify({time:Date.now(),positions:[...positionHistory].slice(-500),recent:recentPatterns}));}catch{}
+    try{localStorage.setItem("caPuzzlePatterns:d1:"+identity(),JSON.stringify({time:Date.now(),positions:[...positionHistory].slice(-500),recent:recentPatterns}));}catch{}
     element("bd").classList.remove("is-empty");
     startPuzzle(!!saved);
     if(saved){
@@ -200,7 +200,7 @@
     conn()?.report("library","connecting");
     loading=true;element("practice-difficulty").disabled=true;const token=++operation;
     if(accountId!==identity()){wins=0;losses=0;streak=0;seen.clear();recentSolved.clear();profileCache=null;weaknesses=[];recentPatterns=[];positionHistory=new Set();accountId=identity();
-    try{const p=JSON.parse(localStorage.getItem("caPuzzlePatterns:"+identity())||"{}");if(Date.now()-p.time<cooldown){positionHistory=new Set(p.positions||[]);recentPatterns=p.recent||[];}}catch{}practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;appliedDifficulty=signedIn()?0:-300;element("practice-difficulty").value=String(appliedDifficulty);}
+    try{const p=JSON.parse(localStorage.getItem("caPuzzlePatterns:d1:"+identity())||"{}");if(Date.now()-p.time<cooldown){positionHistory=new Set(p.positions||[]);recentPatterns=p.recent||[];}}catch{}practiceRating=Number.isFinite(me?.perfs?.puzzle?.rating)?me.perfs.puzzle.rating:1500;appliedDifficulty=signedIn()?0:-300;element("practice-difficulty").value=String(appliedDifficulty);}
     const saved=active?null:(readLoginHandoff() || readSaved());
     if(saved){trainingFilter=saved.filter||{mode:"adaptive",value:"mix"};appliedDifficulty=Number(saved.difficulty)||0;element("practice-difficulty").value=String(appliedDifficulty);element("ca-theme").value=trainingFilter.value||"mix";element("ca-filter-note").hidden=trainingFilter.mode==="adaptive";wins=Number(saved.wins)||0;losses=Number(saved.losses)||0;streak=Number(saved.streak)||0;seen=new Set(saved.seen||[]);if(Number.isFinite(saved.rating))practiceRating=saved.rating;}
     updateScore();updateLevel();

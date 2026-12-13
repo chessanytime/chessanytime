@@ -16,7 +16,7 @@ async function setup({signedIn=true,visible=false,fail=false}={}){
     console:{error:(...args)=>errors.push(args)},
     fetch:async(url,options)=>{
       const body=JSON.parse(options.body);
-      requests.push({body,token:options.headers["x-lichess-token"]});
+      requests.push({body,token:options.headers["x-lichess-token"],url,headers:options.headers});
       const failed=fail&&body.action==="visibility";
       return {ok:!failed,json:async()=>failed?{error:"Registration unavailable"}:body.action==="profile"?{leaderboard_opt_in:visible}:{}};
     }
@@ -30,6 +30,7 @@ test("logged-in puzzle players register their Lichess identity automatically",as
   const {requests}=await setup();
   assert.deepEqual(requests.map(r=>r.body),[{action:"profile"},{action:"visibility",enabled:true}]);
   assert(requests.every(r=>r.token==="test-session"));
+  assert(requests.every(r=>r.url==="https://chessanytime-puzzles.sos-shubham.workers.dev"&&!Object.hasOwn(r.headers,"apikey")));
 });
 test("already-visible players and guests do not change visibility",async()=>{
   const active=await setup({visible:true});

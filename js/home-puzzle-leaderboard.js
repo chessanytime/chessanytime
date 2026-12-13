@@ -3,14 +3,14 @@
   if(!target||!status||!table||!podium)return;
   const controller=new AbortController();
   addEventListener("pagehide",()=>controller.abort(),{once:true});
-  const cacheKey="ca-home-leaderboard-v1",maxAge=120000;
+  const cacheKey="ca-home-leaderboard-v2",maxAge=120000;
   function readCache(){try{const v=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(v&&Date.now()-v.time<maxAge&&Array.isArray(v.rows))return v.rows;}catch{}return null;}
   async function load(){
     try{
       let rows=readCache();
       if(!rows){
-      const res=await fetch("https://yzirykhrobvkonbisius.supabase.co/functions/v1/chessanytime-puzzles",{
-        method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_EVTJw42KQrKY7_XmpC8zyw_e2dG9Fv4"},
+      const res=await fetch("https://chessanytime-puzzles.sos-shubham.workers.dev",{
+        method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({action:"leaderboard",period:"weekly"}),
         signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]),cache:"no-store"
       });

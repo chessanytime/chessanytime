@@ -1,13 +1,12 @@
 (()=>{
 "use strict";
-const url="https://yzirykhrobvkonbisius.supabase.co/functions/v1/chessanytime-puzzles";
-const key="sb_publishable_EVTJw42KQrKY7_XmpC8zyw_e2dG9Fv4";
+const url="https://chessanytime-puzzles.sos-shubham.workers.dev";
 const el=id=>document.getElementById(id);
 let current=null, pending=Promise.resolve(), period="weekly", page=0, rankVersion=0, historyVersion=0;
 const identity=()=>typeof me!=="undefined"?me?.id:null;
 const session=()=>typeof lichessToken!=="undefined"?lichessToken:null;
 async function api(body,token=session()){
- const headers={"Content-Type":"application/json",apikey:key};if(token)headers["x-lichess-token"]=token;
+ const headers={"Content-Type":"application/json"};if(token)headers["x-lichess-token"]=token;
  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",keepalive:body.action==="start"||body.action==="event",signal:AbortSignal.timeout(20000)});
  let data;try{data=await response.json();}catch(e){if(response.ok)throw e;data={};}
  if(!response.ok||data.error){const err=Error(data.error||"Puzzle service unavailable ("+response.status+")");err.status=response.status;throw err;}return data;
@@ -61,7 +60,7 @@ const jobs=[];let draining=false,retryTimer=null,retryDelay=1500;
   addEventListener("offline",()=>{clearTimeout(retryTimer);retryTimer=null;});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&jobs.length)void drain();});
  }
-const journalKey=uid=>"caPuzzleAttempt:v1:"+uid;
+const journalKey=uid=>"caPuzzleAttempt:v2:"+uid;
 const durableJournal=(uid,puzzle)=>journalKey(uid)+":"+puzzle;
 function journal(a){try{const data=JSON.stringify({id:a.id,puzzle:a.puzzle,requests:a.requests,finished:a.finished});sessionStorage.setItem(journalKey(a.user),data);localStorage.setItem(durableJournal(a.user,a.puzzle),data);}catch{}}
 function clearJournal(a){try{const saved=JSON.parse(sessionStorage.getItem(journalKey(a.user))||"null");if(saved?.id===a.id)sessionStorage.removeItem(journalKey(a.user));const durable=JSON.parse(localStorage.getItem(durableJournal(a.user,a.puzzle))||"null");if(durable?.id===a.id)localStorage.removeItem(durableJournal(a.user,a.puzzle));}catch{}}
