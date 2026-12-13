@@ -1,7 +1,9 @@
 /* One geometry calculation for both arenas, independent of input device and board content. */
 function arenaGeometry(width,height,study,preference=()=>NaN){
  const gap=width>=760?16:8;
- const mode=width>=1420&&height>=540?'wide':width>=760?'split':'stack';
+ // Desktop layouts should depend on usable horizontal space, not window height.
+ // A short or zoomed desktop can fit both rails without shrinking its height-limited board.
+ const mode=width>=1100?'wide':width>=760?'split':'stack';
  const rail=mode==='wide'?Math.min(290,Math.max(230,Math.floor(width*.19))):Math.min(340,Math.max(250,Math.floor(width*.31)));
  const available=width-(mode==='wide'?2*(rail+gap):mode==='split'?rail+gap:0);
  const limit=Math.max(1,Math.floor(Math.min(available,mode==='stack'?available:Math.max(320,height-(study?30:0)),960)));

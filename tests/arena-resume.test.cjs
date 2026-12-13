@@ -2,12 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const read=p=>fs.readFileSync(p,'utf8');
 test('arena geometry fits phone, tablet, laptop, desktop and ultrawide; preference scales by available room',()=>{
  const source=read('js/arena-viewport.js'),c=vm.createContext({});vm.runInContext(source.slice(0,source.indexOf('(function(){')),c);
- for(const [w,h,expected] of [[348,720,'stack'],[378,764,'stack'],[744,944,'stack'],[1342,680,'split'],[1512,780,'wide'],[1896,996,'wide'],[1900,1360,'wide'],[1512,440,'split']]){
+ for(const [w,h,expected] of [[348,720,'stack'],[378,764,'stack'],[744,944,'stack'],[1000,680,'split'],[1099,680,'split'],[1100,680,'wide'],[1222,470,'wide'],[1342,680,'wide'],[1512,780,'wide'],[1896,996,'wide'],[1900,1360,'wide'],[1512,440,'wide']]){
   for(const study of [false,true]){
    const a=c.arenaGeometry(w,h,study);assert.equal(a.mode,expected);
    const rails=expected==='wide'?2:expected==='split'?1:0;
    assert.ok(a.size+rails*(a.rail+a.gap)<=w);
    if(expected!=='stack')assert.ok(a.size<=Math.max(320,h-(study?30:0)));
+   if(w===1222&&h===470)assert.equal(a.size,h-(study?30:0),'zoomed desktop keeps the full height-limited board');
    const small=c.arenaGeometry(w,h,study,()=>.7);assert.ok(small.size<=a.size&&small.size>=Math.min(320,a.size));
   }
  }
