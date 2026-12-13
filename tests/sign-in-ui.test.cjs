@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 test('login has the original active Lichess handler and a disabled Chess.com option with local logos',()=>{
  const html=read('login.html'),account=read('account.html');
  for(const page of [html,account]){
-  assert.match(page,/css\/sign-in\.css\?v=1/);
+  assert.match(page,/css\/sign-in\.css\?v=2/);
   assert.match(page,/images\/lichess-brand\.svg/);
   assert.match(page,/images\/chesscom-brand\.svg/);
   assert.match(page,/<button[^>]+ca-provider-upcoming[^>]+disabled[^>]*>/);
@@ -28,4 +28,14 @@ test('sign-in styles are local, mobile-first and preserve hidden account state',
  assert.match(css,/@media\(max-height:520px\)/);
  assert.match(css,/\.ca-provider-upcoming:disabled/);
  assert.doesNotMatch(css,/https?:\/\//);
+});
+
+
+test('Lichess primary style wins against legacy ID rule and has accessible contrast',()=>{
+ const css=read('css/sign-in.css'),login=read('login.html');
+ assert.doesNotMatch(login,/css\/player-dashboard\.css/);
+ assert.match(css,/#login #lichess-login\.ca-provider-primary,[\s\S]*?background:#e9b77f!important;color:#17283b!important/);
+ assert.match(css,/#login #lichess-login\.ca-provider-primary:hover:not\(:disabled\),[\s\S]*?background:#dfaa70!important;color:#17283b!important/);
+ const luminance=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+ for(const bg of ['#e9b77f','#dfaa70'])assert.ok((luminance(bg)+.05)/(luminance('#17283b')+.05)>7);
 });
