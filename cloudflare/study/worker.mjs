@@ -52,6 +52,25 @@ function studyParts(s){
  }
  return start===s.total+1?parts.map(p=>({title:p.title.trim(),start:p.start,end:p.end})):[];
 }
+// Preserve the original named ranges so count grouping is reversible.
+function countParts(total,size){
+ if(!Number.isInteger(total)||total<1||total>20000||!Number.isInteger(size)||size<1||size>20000)fail('Invalid puzzles per part.');
+ if(Math.ceil(total/size)>200)fail('Choose at least '+Math.ceil(total/200)+' puzzles per part (maximum 200 parts).');
+ const parts=[];for(let start=1;start<=total;start+=size)parts.push({title:'Part '+(parts.length+1),start,end:Math.min(total,start+size-1)});
+ return parts.length>1?parts:[];
+}
+function validOriginal(parts,total){
+ if(!Array.isArray(parts)||(parts.length&&!studyParts({parts,total}).length))fail('Invalid original topics.');
+ return parts.length?studyParts({parts,total}):[];
+}
+function setGrouping(s,grouping){
+ if(!grouping||!['original','count','single'].includes(grouping.mode))fail('Invalid study grouping.');
+ const source=validOriginal(s.originalParts??studyParts(s),s.total);
+ const parts=grouping.mode==='count'?countParts(s.total,grouping.size):grouping.mode==='original'?source:[];
+ s.originalParts=source;
+ if(parts.length)s.parts=parts;else delete s.parts;
+ s.partGrouping=grouping.mode==='count'?{mode:'count',size:grouping.size}:{mode:grouping.mode};
+}
 function info(s,user){return {id:s.id,title:s.title,description:s.description||'',total:s.total,assigned:assigned(s,user),cover:!!s.cover,parts:studyParts(s),ratingLevel:typeof s.ratingLevel==='string'?s.ratingLevel.trim().slice(0,80):''};}
 function integer(n,min,max){if(!Number.isInteger(n)||n<min||n>max)fail('Invalid puzzle or time.');return n;}
 async function body(req){if(Number(req.headers.get('Content-Length'))>12000)fail('Request too large.',413);const text=await req.text();if(text.length>12000)fail('Request too large.',413);try{return JSON.parse(text)}catch{fail('Invalid request.');}}
@@ -109,6 +128,7 @@ async function uploadStudy(req,env,usernames){
  if(!slug(id)||!['draft','public','restricted'].includes(visibility))fail('Invalid study ID or visibility.');
  const decode=(name,max)=>{try{return JSON.parse(field(name,max,true));}catch{fail('Invalid '+name+'.');}};
  const assigned=usernames(decode('assigned',12000)),parts=decode('parts',1000000);
+ const originalParts=form.has('originalParts')?decode('originalParts',1000000):parts,grouping=form.has('partGrouping')?decode('partGrouping',200):null;
  if(visibility==='restricted'&&!assigned.length)fail('Restricted studies must have at least one assigned username.');
  const pgn=file('pgn',5*1024*1024),cover=file('cover',2*1024*1024),packed=file('packed',12*1024*1024),indexFile=file('index',1024*1024);
  const signature=new Uint8Array(await cover.slice(0,16).arrayBuffer());
@@ -133,6 +153,7 @@ async function uploadStudy(req,env,usernames){
  if(!Array.isArray(parts)||(parts.length&&!studyParts({parts,total}).length))fail('Invalid study topics.');
  // Unique immutable object prefix prevents concurrent uploads from touching each other's data.
  const prefix='uploads/'+crypto.randomUUID(),book={id,title,description,ratingLevel,visibility,assigned,total,format:'indexed-v1',cover:coverName,storagePrefix:prefix,...(parts.length?{parts}:{}),createdAt:new Date().toISOString()};
+ if(grouping){book.originalParts=validOriginal(originalParts,total);setGrouping(book,grouping);if(JSON.stringify(studyParts(book))!==JSON.stringify(validOriginal(parts,total)))fail('Grouping does not match the uploaded puzzle ranges.');}
  const objects=[[prefix+'/puzzles.pgn',pgn],[prefix+'/'+coverName,cover],[prefix+'/puzzles.ndjson',packed],[prefix+'/index.json',indexFile]];
  let uncertain=false,committed=false;
  try{
@@ -159,7 +180,7 @@ async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'study-manager-upload-1'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'study-manager-parts-1'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -190,7 +211,7 @@ async function handler(req,env){
   if(user!=='shubham-singh')return error('Forbidden.',403);
   if(path.length===1&&req.method==='GET'){
    const groups=await env.STUDIES.get('admin-groups.json');
-   return json({studies,groups:groups?await groups.json():{},features:{upload:true,archive:true,description:true}});
+   return json({studies,groups:groups?await groups.json():{},features:{upload:true,archive:true,description:true,partGrouping:true}});
   }
   if(path[1]==='progress'&&req.method==='GET'){
    const q=await env.DB.prepare("SELECT c.username,c.study_id,c.number,c.total,c.started_at,c.completed_at,COUNT(r.puzzle) attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) unavailable,SUM(r.seconds) seconds FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id GROUP BY c.id ORDER BY c.started_at DESC LIMIT 2000").all();
@@ -228,6 +249,7 @@ async function handler(req,env){
     if(change.addAssigned!==undefined)s.assigned=usernames([...(s.assigned||[]),...usernames(change.addAssigned)]);
     if(change.title!==undefined){if(typeof change.title!=='string'||!change.title.trim()||change.title.length>200)fail('Invalid title.');s.title=change.title.trim();}
     if(change.description!==undefined){if(typeof change.description!=='string'||change.description.length>1000)fail('Invalid description.');s.description=change.description.trim();}
+    if(change.partGrouping!==undefined)setGrouping(s,change.partGrouping);
     if(change.ratingLevel!==undefined){if(typeof change.ratingLevel!=='string'||change.ratingLevel.length>80)fail('Invalid rating.');s.ratingLevel=change.ratingLevel.trim();}
    }
    const result=await env.STUDIES.put('catalog.json',JSON.stringify(raw,null,2),{onlyIf:{etagMatches:obj.etag}});

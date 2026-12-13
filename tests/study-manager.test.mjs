@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import worker from '../cloudflare/study/worker.mjs';
-const require=createRequire(import.meta.url), {prepare}=require('../js/study-pgn-pack.js');
+const require=createRequire(import.meta.url), {prepare}=require('../js/study-pgn-pack.js'),{splitByCount,chooseParts}=require('../js/study-partition.js');
 const pgn='[Event "One"]\n[ChapterName "Échec"]\n[Topic "Opening"]\n1. e4 (1. d4) *\n\n[Event "Two"]\n[Topic "Finish"]\n1. d4 d5 *';
 const pack=prepare(pgn);
 const encoder=new TextEncoder(),decoder=new TextDecoder();
@@ -11,6 +11,15 @@ test('shared parser packs UTF-8 offsets, named topics, variation and original or
  const bytes=encoder.encode(pack.ndjson),[offset,length]=pack.index[0],first=JSON.parse(decoder.decode(bytes.slice(offset,offset+length)));
  assert.equal(first.chapterName,'Échec');assert.deepEqual(first.moves.map(m=>m.uci),['e2e4','d2d4']);
  const [next,size]=pack.index[1];assert.equal(next,length+1);assert.equal(JSON.parse(decoder.decode(bytes.slice(next,next+size))).moves[0].uci,'d2d4');
+});
+test('number grouping creates consecutive ranges, a short remainder, and protects the catalogue',()=>{
+ assert.deepEqual(splitByCount(250,100),[{title:'Part 1',start:1,end:100},{title:'Part 2',start:101,end:200},{title:'Part 3',start:201,end:250}]);
+ assert.deepEqual(splitByCount(100,100),[]);
+ assert.equal(splitByCount(20000,100).length,200);
+ assert.throws(()=>splitByCount(20000,99),/maximum 200/);
+ for(const size of [0,-5,2.5,NaN,20001])assert.throws(()=>splitByCount(250,size));
+ assert.deepEqual(chooseParts('original',2,pack.parts,100),pack.parts);
+ assert.deepEqual(chooseParts('single',2,pack.parts,100),[]);
 });
 test('upload, duplicate protection, access control, confirmation, archive and restore',async()=>{
  const objects=new Map();let version=0;
@@ -40,6 +49,22 @@ test('upload, duplicate protection, access control, confirmation, archive and re
   const resp=await call('admin/upload','POST',admin,form());assert.equal(resp.status,201,await resp.clone().text());
   const {study}=await resp.json();assert.equal(study.total,2);assert.equal(study.parts.length,2);
   assert.equal((await call('admin/upload','POST',admin,form())).status,409);
+  // Existing grouping is metadata-only; keep immutable object bytes and proof of original ranges.
+  const before=objects.get(study.storagePrefix+'/puzzles.ndjson').data;
+  assert.equal((await call('admin/studies','POST',alice,{changes:[{id:'new-book',partGrouping:{mode:'count',size:1}}]})).status,403);
+  assert.equal((await call('admin/studies','POST',admin,{changes:[{id:'new-book',partGrouping:{mode:'count',size:0}}]})).status,400);
+  assert.equal((await call('admin/studies','POST',admin,{changes:[{id:'new-book',partGrouping:{mode:'count',size:1}}]})).status,200);
+  assert.deepEqual((await (await call('','GET',alice)).json()).studies[0].parts,splitByCount(2,1));
+  assert.equal((await call('admin/studies','POST',admin,{changes:[{id:'new-book',partGrouping:{mode:'single'}}]})).status,200);
+  assert.deepEqual((await (await call('','GET',alice)).json()).studies[0].parts,[]);
+  assert.equal((await call('admin/studies','POST',admin,{changes:[{id:'new-book',partGrouping:{mode:'original'}}]})).status,200);
+  assert.deepEqual((await (await call('','GET',alice)).json()).studies[0].parts,pack.parts);
+  assert.deepEqual(objects.get(study.storagePrefix+'/puzzles.ndjson').data,before);
+  const meta={parts:JSON.stringify(splitByCount(2,1)),originalParts:JSON.stringify(pack.parts),partGrouping:JSON.stringify({mode:'count',size:1})};
+  assert.equal((await call('admin/upload','POST',admin,form('bad-grouping',{...meta,parts:'[]'}))).status,400);
+  const divided=await call('admin/upload','POST',admin,form('numbered-book',{...meta,visibility:'draft'}));assert.equal(divided.status,201,await divided.clone().text());
+  const created=(await divided.json()).study;assert.deepEqual(created.originalParts,pack.parts);assert.deepEqual(created.parts,splitByCount(2,1));
+
   assert.equal((await call('new-book/cover','GET',alice)).status,200);
   assert.equal((await (await call('','GET',alice)).json()).studies[0].id,'new-book');
   assert.equal((await call('admin/archive','POST',alice,{id:'new-book',confirm:'new-book'})).status,403);
@@ -50,7 +75,7 @@ test('upload, duplicate protection, access control, confirmation, archive and re
   assert.equal((await call('admin/upload','POST',admin,form())).status,409);
   assert.equal((await call('admin/studies','POST',admin,{changes:[{id:'new-book',visibility:'public'}]})).status,409);
   assert.equal((await call('admin/restore','POST',admin,{id:'new-book',confirm:'new-book'})).status,200);
-  const listed=await (await call('admin','GET',admin)).json();assert.equal(listed.studies[0].visibility,'draft');assert.equal(listed.studies[0].archived,undefined);assert.equal(listed.features.upload,true);
+  const listed=await (await call('admin','GET',admin)).json();assert.equal(listed.studies[0].visibility,'draft');assert.equal(listed.studies[0].archived,undefined);assert.equal(listed.features.upload,true);assert.equal(listed.features.partGrouping,true);
   assert.equal((await call('admin/studies','POST',admin,{changes:[{id:'new-book',visibility:'public',description:'Updated'}]})).status,200);
   assert.equal((await call('new-book/cover','GET',alice)).status,200);
   assert.equal((await (await call('','GET',alice)).json()).studies[0].description,'Updated');

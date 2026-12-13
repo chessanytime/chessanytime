@@ -46,4 +46,5 @@ test('opening a chapter deep link restores the requested unattempted puzzle with
  vm.runInContext(s.slice(s.indexOf('function applyState'),s.indexOf('function nextTarget')),c);
  vm.runInContext(s.slice(s.indexOf('async function openCycle'),s.indexOf('function updateProgress')),c);
  await c.openCycle(state,{part:'3',puzzle:4});assert.deepEqual(calls,[4]);assert.equal(c.activePart.start,3);
+ calls.length=0;c.study.parts=[{title:'New 1',start:1,end:3},{title:'New 2',start:4,end:5}];await c.openCycle(state,{part:'3',puzzle:4});assert.deepEqual(calls,[4]);assert.equal(c.activePart.start,4);
 });

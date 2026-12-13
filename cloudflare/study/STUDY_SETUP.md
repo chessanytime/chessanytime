@@ -182,3 +182,29 @@ players, keeps the original files and student progress, and marks the entry as
 deleted/draft. Use the Deleted / recoverable filter and Restore to draft to
 recover it. Publish separately when ready. No permanent purge is exposed.
 The manager disables upload/delete until the updated Worker advertises support.
+
+
+## Divide studies by puzzle count
+
+The Study Manager accepts three grouping options for new PGNs: automatic named
+topics, one collection, or **Split by puzzle count**. For example, 250 puzzles
+with a size of 100 produce ranges 1–100, 101–200 and 201–250. Preview the ranges
+before upload. The PGN, packed positions, index and puzzle IDs are not changed.
+The largest studies may be divided into at most 200 numbered parts.
+
+For existing studies, choose the study in **Edit study → Study parts**, select
+a grouping mode, preview ranges, then **Apply grouping** and confirm. This
+changes only catalog metadata, preserves the original named ranges for later
+restoration, and does not update any D1 records or immutable puzzle files.
+Previously saved puzzle deep links are matched to the new containing range.
+
+To enable editing existing studies, deploy the updated Worker to the existing
+`chessanytime-study` service, preserving its bindings and secret. Health
+should report `revision: "study-manager-parts-1"`. The manager checks the
+`partGrouping` capability and disables existing-study grouping until it is
+supported. New upload range grouping also works with the previous
+upload-capable Worker, but the original named topics are saved separately only
+with the newer API. No D1 migration or R2 object rewrite is needed.
+
+For command-line preparation, alternatively use `--part-size 100` in place
+of `--parts parts.json`. All puzzles remain in their original numbering.

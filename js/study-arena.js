@@ -296,7 +296,7 @@ function renderBooks(){
   const latest=book.cycles?.[0],count=latest?.attempted||0,pct=Math.round(count/book.total*100);
   const badge=make('span','study-book-badge',latest?.completed_at?'Completed':latest?'In progress':book.assigned?'Assigned':'Ready to train');badge.dataset.state=latest?.completed_at?'completed':latest?'progress':'ready';content.append(badge);
   const heading=make('h3'),titleButton=make('button','study-book-title',book.title);titleButton.type='button';titleButton.onclick=()=>openStudy(book);heading.append(titleButton);content.append(heading);
-  content.append(make('p','study-book-meta',book.total.toLocaleString()+' puzzles'+(studyParts(book).length?' · '+studyParts(book).length+' topics':'')+(book.assigned?' · Assigned to you':'')));
+  content.append(make('p','study-book-meta',book.total.toLocaleString()+' puzzles'+(studyParts(book).length?' · '+studyParts(book).length+' parts':'')+(book.assigned?' · Assigned to you':'')));
   if(typeof book.ratingLevel==='string'&&book.ratingLevel.trim())content.append(make('p','study-book-rating','Rating level: '+book.ratingLevel));
   const attempts=make('div','study-book-attempts');content.append(attempts);renderBookAttempts(book,attempts);
   if(book.description)content.append(make('p','study-description',book.description));
@@ -390,8 +390,11 @@ async function openCycle(state,resume=null){
  if(complete()){setStudyRoute({book:study.id});updateProgress();controls();return;}
  const parts=studyParts(study);
  if(parts.length){
-  const part=resume?.part==='all'?null:parts.find(p=>String(p.start)===resume?.part);
-  if(resume?.part&&(part||resume.part==='all')){activePart=part;const range=part||{start:1,end:cycle.total};const desired=resume.puzzle>=range.start&&resume.puzzle<=range.end?resume.puzzle:cycle.current_puzzle;const n=resume.puzzle>=range.start&&resume.puzzle<=range.end?resume.puzzle:firstInRange(range,results,desired);if(n!==null){await loadPuzzle(n);updateProgress();return;}}
+  // A regrouped study may have different part starts. Route by the immutable
+  // puzzle number first, then by the old part-start marker if no puzzle was saved.
+  const savedNumber=Number.isInteger(resume?.puzzle)&&resume.puzzle>=1&&resume.puzzle<=cycle.total?resume.puzzle:Number(resume?.part);
+  const part=resume?.part==='all'?null:parts.find(p=>savedNumber>=p.start&&savedNumber<=p.end)||parts.find(p=>String(p.start)===resume?.part);
+  if((resume?.part||resume?.puzzle)&&(part||resume?.part==='all')){activePart=part;const range=part||{start:1,end:cycle.total};const desired=resume.puzzle>=range.start&&resume.puzzle<=range.end?resume.puzzle:cycle.current_puzzle;const n=resume.puzzle>=range.start&&resume.puzzle<=range.end?resume.puzzle:firstInRange(range,results,desired);if(n!==null){await loadPuzzle(n);updateProgress();return;}}
   renderParts();return;
  }
  if(resume?.puzzle>=1&&resume.puzzle<=cycle.total)number=resume.puzzle;
@@ -539,7 +542,7 @@ async function loadPuzzle(n){
  if(!revisionPractice)setStudyRoute({book:study.id,part:activePart?String(activePart.start):'all',puzzle:n});
  skipMoveAnimation=true;draw();startClock();
  byId('ca-turn-piece').src='images/pieces/cburnett/'+(flip?'b':'w')+'K.svg';text('st',(flip?'Black':'White')+' to play');const previous=results.get(number);
- text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this topic.':'Last remaining puzzle — finish it to complete the study.') : '');
+ text('mt',previous?'First result: '+previous.status+'. Practice again without changing your report.':nextTarget()===null?(activePart?'Last remaining puzzle in this part.':'Last remaining puzzle — finish it to complete the study.') : '');
  if(unavailablePosition){text('st',p.unavailable==='invalid-position'?'Illegal position':p.unavailable==='invalid-solution'?'Invalid recorded solution':'No solution recorded');text('mt',g.representable?'View the diagram, then move on. This position is not graded.':'The supplied FEN cannot be displayed as a board. Continue without grading.');}
  if(!unavailablePosition&&played.length&&!tree.length&&!done){finish();if(Number.isInteger(saved?.reviewIndex))review(Math.max(0,Math.min(played.length,saved.reviewIndex)),true);return;}
  updateProgress();controls();preloadNext();
@@ -552,7 +555,7 @@ function navigate(){
 }
 byId('practice-next').onclick=navigate;byId('study-skip').onclick=()=>{if(!done)markSkipped(number);navigate()};
 byId('study-jump-number').addEventListener('input',()=>{const n=Number(byId('study-jump-number').value);text('study-jump-status',results.get(n)?.status||(skippedSet().has(n)?'Skipped':'Unattempted'))});
-byId('study-jump-go').onclick=()=>{const n=Number(byId('study-jump-number').value);if(!Number.isInteger(n)||n<(activePart?.start||1)||n>(activePart?.end||cycle.total)){status('Choose a puzzle in the current topic.');return;}if(n===number)return;run(async()=>{stopClock();try{await checkpoint();if(!done)markSkipped(number);await loadPuzzle(n);}catch(e){startClock();throw e}})};
+byId('study-jump-go').onclick=()=>{const n=Number(byId('study-jump-number').value);if(!Number.isInteger(n)||n<(activePart?.start||1)||n>(activePart?.end||cycle.total)){status('Choose a puzzle in the current part.');return;}if(n===number)return;run(async()=>{stopClock();try{await checkpoint();if(!done)markSkipped(number);await loadPuzzle(n);}catch(e){startClock();throw e}})};
 async function backToLibrary(){
  if(revisionPractice){await endRevision();return;}
  stopClock();try{await checkpoint();}catch(e){startClock();throw e;}

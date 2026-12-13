@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), base='https://chessanytime-study.sos-shubham.workers.dev/study-api/';
-let books=[],groups={},rows=[],selected=new Set(),owner=null,session=null,features={},busy=false,packed=null,parser=null,confirmJob=null,progressLoaded=false;
+let books=[],groups={},rows=[],selected=new Set(),owner=null,session=null,features={},busy=false,packed=null,parser=null,confirmJob=null,progressLoaded=false,uploadParts=null,editParts=null;
 const msg=(text,error=false)=>{$('message').textContent=text;$('message').dataset.error=String(error);};
 const names=t=>[...new Set(t.split(/[\s,;]+/).filter(Boolean).map(x=>x.toLowerCase()))];
 const validNames=t=>{const a=names(t);if(a.length>500||a.some(x=>!/^[a-z0-9_-]{1,40}$/.test(x)))throw Error('Enter valid Lichess usernames (up to 500).');return a;};
@@ -15,18 +15,45 @@ async function api(path,data){current();for(let attempt=0;attempt<2;attempt++){
 const opt=(v,t)=>new Option(t,v), active=()=>books.filter(b=>!b.archived), visible=()=>books.filter(b=>($('filter').value==='archived'?b.archived:!b.archived&&(!$('filter').value||b.visibility===$('filter').value))&&[b.title,b.id,...(b.assigned||[])].join(' ').toLowerCase().includes($('search').value.trim().toLowerCase()));
 const element=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
 function updateSelection(){$('selectionCount').textContent=selected.size+' selected';for(const id of ['assign','publish','draft','none'])$(id).disabled=busy||!selected.size;$('all').disabled=busy||!visible().some(b=>!b.archived);}
-function setButtons(){updateSelection();$('save').disabled=busy||!$('edit').value;$('archive').disabled=busy||!features.archive||!$('edit').value;$('upload').disabled=busy||!features.upload||!packed||!$('pgn').files.length||!$('cover').files.length;for(const id of ['refresh','saveGroup','deleteGroup','progress','newStudy'])$(id).disabled=busy;for(const el of $('list').querySelectorAll('button,input'))el.disabled=busy||(el.dataset.restore==='true'&&!features.archive);}
+function setButtons(){updateSelection();$('saveGrouping').disabled=busy||!features.partGrouping||!$('edit').value||$('editGrouping').value==='keep'||editParts===null;$('save').disabled=busy||!$('edit').value;$('archive').disabled=busy||!features.archive||!$('edit').value;$('upload').disabled=busy||!features.upload||!packed||uploadParts===null||!$('pgn').files.length||!$('cover').files.length;for(const id of ['refresh','saveGroup','deleteGroup','progress','newStudy'])$(id).disabled=busy;for(const el of $('list').querySelectorAll('button,input'))el.disabled=busy||(el.dataset.restore==='true'&&!features.archive);}
 function render(){const l=$('list'),list=visible();l.replaceChildren();$('count').textContent=list.length+' of '+($('filter').value==='archived'?books.filter(b=>b.archived).length:active().length)+' studies';
  if(!list.length)l.append(element('p','sub','No matching studies.'));
  for(const b of list){const row=element('div','study-row'),c=document.createElement('input');c.type='checkbox';c.checked=selected.has(b.id);c.setAttribute('aria-label','Select '+b.title);c.onchange=()=>{c.checked?selected.add(b.id):selected.delete(b.id);updateSelection();};
-  const detail=element('div','study-details');detail.append(element('div','study-name',b.title),element('div','study-info',b.id+' · '+b.total+' puzzles'+(b.ratingLevel?' · '+b.ratingLevel:'')+' · '+(b.assigned||[]).length+' assigned'));
+  const detail=element('div','study-details');detail.append(element('div','study-name',b.title),element('div','study-info',b.id+' · '+b.total+' puzzles'+(b.parts?.length?' · '+b.parts.length+' parts':'')+(b.ratingLevel?' · '+b.ratingLevel:'')+' · '+(b.assigned||[]).length+' assigned'));
   const badge=element('span','study-status',b.archived?'Deleted':b.visibility);badge.dataset.status=b.archived?'archived':b.visibility;
   const btn=element('button','secondary',b.archived?'Restore':'Edit');btn.type='button';
   if(b.archived){btn.dataset.restore='true';btn.onclick=()=>confirmStudy(b,'restore');}else{btn.onclick=()=>{$('edit').value=b.id;edit();$('title').focus();};row.append(c);}
   row.append(detail,badge,btn);l.append(row);
  }setButtons();
 }
-function edit(){const b=active().find(b=>b.id===$('edit').value);$('editFields').hidden=!b;if(b){$('title').value=b.title;$('description').value=b.description||'';$('description').disabled=!features.description;$('rating').value=b.ratingLevel||'';$('visibility').value=b.visibility;$('users').value=(b.assigned||[]).join(', ');}setButtons();}
+function groupingOptions(prefix,total,source,current){
+ const mode=$(prefix+'Grouping').value,size=Number($(prefix+'PartSize').value);
+ $(prefix+'PartSizeField').hidden=mode!=='count';
+ const preview=$(prefix+'PartsPreview');preview.replaceChildren();preview.dataset.error='false';
+ if(!total){preview.append(element('p','sub','Select a study or PGN to preview part sizes.'));return null;}
+ try{
+  const parts=mode==='keep'?(current||[]):CAStudyPartition.chooseParts(mode,total,source,size);
+  preview.append(element('strong','',parts.length?parts.length+' parts · '+total+' puzzles':'One collection · '+total+' puzzles'));
+  if(parts.length){
+   const list=element('div','part-ranges');const shown=parts.length>10?[...parts.slice(0,9),null,parts.at(-1)]:parts;
+   for(const part of shown)list.append(element('span','',part?part.title+' · '+part.start+'–'+part.end+' ('+(part.end-part.start+1)+')':'… '+(parts.length-10)+' more parts'));
+   preview.append(list);
+  }return parts;
+ }catch(e){preview.dataset.error='true';preview.append(element('p','',e.message));return null;}
+}
+function refreshEditGrouping(){const b=active().find(b=>b.id===$('edit').value);editParts=groupingOptions('edit',b?.total,b?.originalParts??b?.parts,b?.parts);setButtons();}
+function refreshUploadGrouping(){uploadParts=groupingOptions('new',packed?.total,packed?.parts);if(packed&&$('newGrouping').value!=='original'&&packed.parts.length&&!features.partGrouping)$('newPartsPreview').append(element('p','sub','The current API can save these ranges, but restoring detected topics later requires the updated API.'));setButtons();}
+$('editGrouping').onchange=$('editPartSize').oninput=refreshEditGrouping;
+$('newGrouping').onchange=$('newPartSize').oninput=refreshUploadGrouping;
+function edit(){const b=active().find(b=>b.id===$('edit').value);$('editFields').hidden=!b;if(b){$('title').value=b.title;$('description').value=b.description||'';$('description').disabled=!features.description;$('rating').value=b.ratingLevel||'';$('visibility').value=b.visibility;$('users').value=(b.assigned||[]).join(', ');$('currentGrouping').textContent=b.parts?.length?b.parts.length+' current parts · '+b.total+' puzzles':'One collection · '+b.total+' puzzles';$('editGrouping').value='keep';$('editPartSize').value=b.partGrouping?.size||100;$('groupingUnavailable').hidden=!!features.partGrouping;$('editGrouping').disabled=!features.partGrouping;$('editPartSize').disabled=!features.partGrouping;}refreshEditGrouping();}
+$('saveGrouping').onclick=runGrouping;
+function runGrouping(){
+ const b=active().find(b=>b.id===$('edit').value),mode=$('editGrouping').value;
+ if(!b||!features.partGrouping||mode==='keep'||editParts===null||busy)return;
+ const partGrouping=mode==='count'?{mode,size:Number($('editPartSize').value)}:{mode};
+ if(!confirm('Apply '+(editParts.length?editParts.length+' parts':'one collection')+' to “'+b.title+'”? All puzzle numbers and saved student progress stay unchanged.'))return;
+ return run(()=>change([{id:b.id,partGrouping}]),'Study grouping updated. Existing progress retained.')();
+}
 function renderStats(){const a=active();$('stats').replaceChildren(...[['Active studies',a.length],['Total puzzles',a.reduce((s,b)=>s+b.total,0)],['Restricted',a.filter(b=>b.visibility==='restricted').length],['Drafts',a.filter(b=>b.visibility==='draft').length]].map(([n,v])=>{const box=element('div','stat');box.append(element('strong','',v.toLocaleString()),element('span','',n));return box;}));}
 async function load(){const d=await api('');books=d.studies;groups=d.groups||{};features=d.features||{};const old=$('edit').value;selected=new Set([...selected].filter(id=>active().some(b=>b.id===id)));$('edit').replaceChildren(opt('','Select a study'),...active().map(b=>opt(b.id,b.title)));if(active().some(b=>b.id===old))$('edit').value=old;else if(active().length)$('edit').value=active()[0].id;
  for(const id of ['groupPick','groupEdit']){const oldGroup=$(id).value;$(id).replaceChildren(opt('',id==='groupPick'?'Choose group':'New group'),...Object.keys(groups).map(n=>opt(n,n)));if(Object.hasOwn(groups,oldGroup))$(id).value=oldGroup;}
@@ -52,20 +79,22 @@ $('saveGroup').onclick=run(async()=>{const n=$('groupName').value.trim();if(!/^[
 $('deleteGroup').onclick=run(async()=>{const n=$('groupEdit').value;if(!n||!confirm('Delete group? Existing study assignments remain.'))return;const next={...groups};delete next[n];await api('/groups',next);await load();$('groupEdit').onchange();},'Group updated.');
 $('progress').onclick=run(async()=>{rows=(await api('/progress')).rows;progressLoaded=true;progress();},'Progress refreshed.');
 function setPreview(text){$('uploadPreview').textContent=text;}
-$('pgn').onchange=()=>{packed=null;parser?.terminate();parser=null;setButtons();const file=$('pgn').files[0];if(!file){setPreview('Select a PGN to preview its puzzles and topics.');return;}if(!/\.pgn$/i.test(file.name)||file.size>5*1024*1024||file.size===0){setPreview('Select a non-empty PGN file under 5 MiB.');return;}
+$('pgn').onchange=()=>{packed=null;refreshUploadGrouping();parser?.terminate();parser=null;setButtons();const file=$('pgn').files[0];if(!file){setPreview('Select a PGN to preview its puzzles and topics.');return;}if(!/\.pgn$/i.test(file.name)||file.size>5*1024*1024||file.size===0){setPreview('Select a non-empty PGN file under 5 MiB.');return;}
  if(!$('newTitle').value.trim())$('newTitle').value=file.name.replace(/\.pgn$/i,'').replace(/[_-]/g,' ');
  if(!$('newId').value.trim())$('newId').value=slug($('newTitle').value);
  if(!features.upload){setPreview('The updated Study API is required for upload.');return;}
  setPreview('Reading positions and legal solution variations…');
  const w=new Worker('js/study-pack-worker.js?v=1');parser=w;
- w.onmessage=e=>{if(parser!==w)return;w.terminate();parser=null;if(e.data.error){setPreview(e.data.error);return;}const p=e.data.packed;if(new Blob([p.ndjson]).size>12*1024*1024){setPreview('Packed puzzles exceed 12 MiB. Split the PGN into smaller books.');return;}packed=p;setPreview(p.total+' puzzles · '+p.ungraded+' ungraded diagrams · '+(p.parts.length?p.parts.length+' named topics':'one collection')+'. Original order and alternative lines preserved.');setButtons();};
+ w.onmessage=e=>{if(parser!==w)return;w.terminate();parser=null;if(e.data.error){setPreview(e.data.error);return;}const p=e.data.packed;if(new Blob([p.ndjson]).size>12*1024*1024){setPreview('Packed puzzles exceed 12 MiB. Split the PGN into smaller books.');return;}packed=p;setPreview(p.total+' puzzles · '+p.ungraded+' ungraded diagrams · '+(p.parts.length?p.parts.length+' named topics detected':'no named topics detected')+'. Original order and alternative lines preserved.');refreshUploadGrouping();};
  w.onerror=()=>{if(parser===w){parser=null;w.terminate();setPreview('Could not read this PGN. Retry or use a smaller file.');}};w.postMessage({file});};
 $('newTitle').oninput=()=>{if(!$('newId').dataset.manual)$('newId').value=slug($('newTitle').value);};$('newId').oninput=()=>{$('newId').dataset.manual='true';};$('cover').onchange=setButtons;
-$('uploadForm').onsubmit=e=>{e.preventDefault();run(async()=>{if(!features.upload||!packed)throw Error('Preview a valid PGN first.');const cover=$('cover').files[0],pgn=$('pgn').files[0];if(!cover||cover.size<1||cover.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(cover.type))throw Error('Choose a PNG, JPEG or WebP cover under 2 MiB.');
+$('uploadForm').onsubmit=e=>{e.preventDefault();run(async()=>{if(!features.upload||!packed||uploadParts===null)throw Error('Preview a valid PGN and grouping first.');const cover=$('cover').files[0],pgn=$('pgn').files[0];if(!cover||cover.size<1||cover.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(cover.type))throw Error('Choose a PNG, JPEG or WebP cover under 2 MiB.');
+ if(!features.partGrouping&&$('newGrouping').value!=='original'&&packed.parts.length&&!confirm('The current API can save these parts, but cannot separately retain the detected named ranges for later restoration. Continue?'))throw Error('Upload cancelled.');
  const id=$('newId').value.trim(),assigned=validNames($('newUsers').value);if(!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)||books.some(b=>b.id===id))throw Error('Choose a new, unused study ID.');if($('newVisibility').value==='restricted'&&!assigned.length)throw Error('Add at least one assigned username.');
- const form=new FormData();for(const [key,value] of Object.entries({id,title:$('newTitle').value,description:$('newDescription').value,ratingLevel:$('newRating').value,visibility:$('newVisibility').value,assigned:JSON.stringify(assigned),parts:JSON.stringify(packed.parts)}))form.append(key,value);
+ const form=new FormData();for(const [key,value] of Object.entries({id,title:$('newTitle').value,description:$('newDescription').value,ratingLevel:$('newRating').value,visibility:$('newVisibility').value,assigned:JSON.stringify(assigned),parts:JSON.stringify(uploadParts)}))form.append(key,value);
+ if(features.partGrouping){const mode=$('newGrouping').value;form.append('originalParts',JSON.stringify(packed.parts));form.append('partGrouping',JSON.stringify(mode==='count'?{mode,size:Number($('newPartSize').value)}:{mode}));}
  form.append('pgn',pgn);form.append('cover',cover);form.append('packed',new Blob([packed.ndjson],{type:'application/x-ndjson'}),'puzzles.ndjson');form.append('index',new Blob([JSON.stringify(packed.index)],{type:'application/json'}),'index.json');
- msg('Uploading '+packed.total+' puzzles and cover to private storage…');await api('/upload',form);packed=null;$('uploadForm').reset();delete $('newId').dataset.manual;setPreview('Select a PGN to preview its puzzles and topics.');await load();$('filter').value='';$('search').value='';render();$('edit').value=id;edit();switchTab('library');
+ msg('Uploading '+packed.total+' puzzles and cover to private storage…');await api('/upload',form);packed=null;$('uploadForm').reset();delete $('newId').dataset.manual;setPreview('Select a PGN to preview its puzzles and topics.');refreshUploadGrouping();await load();$('filter').value='';$('search').value='';render();$('edit').value=id;edit();switchTab('library');
  },'Study uploaded successfully.')();};
 async function init(){await lichessReady;if(!me||!lichessToken){$('login').hidden=false;msg('Please log in as administrator.');return;}owner=lichessToken;await load();$('panel').hidden=false;$('refresh').hidden=false;msg('Administrator verified.');}
 document.addEventListener('ca-shared-session-change',()=>{$('panel').hidden=true;location.reload();});init().catch(e=>msg(e.message,true));
