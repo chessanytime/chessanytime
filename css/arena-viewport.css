@@ -72,3 +72,17 @@ body #study-workspace:has(#study-board-panel[hidden]) .side :is(#puzzle-review,.
 /* Keep the board position stable during a temporary network/status message. */
 body[data-page=study]:has(#study-workspace:not([hidden])) .study-statusbar:not(:has(#study-status:empty)):not(:has(#study-reconnect:not([hidden]))){position:fixed;bottom:40px;left:12px;max-width:min(90vw,480px);z-index:35;padding:10px 14px;background:#142238;color:#fff;border:1px solid #475569;border-radius:8px;box-shadow:0 3px 18px #0004;margin:0}
 @media(max-width:759px){body:is([data-page=puzzles],[data-page=study]) header>.w>nav{gap:6px!important}body:is([data-page=puzzles],[data-page=study]) header .brand{font-size:15px!important}}
+
+/* Wide active arenas keep the board stationary. Each rail scrolls independently;
+   normal document scrolling remains available on narrower layouts and reports. */
+html:has(body[data-page] #ca-workspace[data-ca-fit="true"]){overflow-y:hidden!important;scrollbar-gutter:auto!important}
+body[data-page]:has(#ca-workspace[data-ca-fit="true"]){overflow-y:hidden!important}
+body[data-page=study] #puzzles #ca-workspace[data-ca-layout=wide] :is(.side,.ca-puzzle-account){
+ margin-top:30px!important;
+}
+body[data-page] #puzzles #ca-workspace[data-ca-layout=wide][data-ca-fit="true"] :is(.side,.ca-puzzle-account){
+ max-height:var(--ca-rail-height)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;
+ scrollbar-width:thin;scrollbar-color:#53647a transparent;
+}
+body[data-page] #puzzles #ca-workspace[data-ca-fit="true"] :is(.side,.ca-puzzle-account)>*{flex-shrink:0}

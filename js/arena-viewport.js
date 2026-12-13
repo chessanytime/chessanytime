@@ -9,24 +9,31 @@ function arenaGeometry(width,height,study,preference=()=>NaN){
  const limit=Math.max(1,Math.floor(Math.min(available,mode==='stack'?available:Math.max(320,height-(study?30:0)),960)));
  const preferred=preference(mode);
  const size=Number.isFinite(preferred)?Math.max(Math.min(320,limit),Math.round(limit*Math.max(.35,Math.min(1,preferred)))):limit;
- return {mode,gap,rail,limit,size};
+ const chapter=study?30:0;
+ // Only lock the page when the desktop has space for a playable board.
+ const fit=mode==='wide'&&height>=320+chapter;
+ return {mode,gap,rail,limit,size,fit,railHeight:Math.max(0,height-chapter)};
 }
 (function(){
  const w=document.getElementById('ca-workspace'),panel=w?.querySelector('.puzzle-board-panel'),side=w?.querySelector('.side'),frame=panel?.querySelector('.board-frame'),review=document.getElementById('puzzle-review'),drawing=w?.querySelector('.board-drawing-tools');
  if(!frame||!side||!review||!drawing)return;
- const main=w.closest('main'),header=document.querySelector('header');
+ const main=w.closest('main'),header=document.querySelector('header'),account=w.querySelector('.ca-puzzle-account');
  // Controls always stay in the same logical order, including touch screens.
  side.append(review,drawing);
  let raf=0;
  function layout(){
-  if(panel.hidden||!w.getClientRects().length){delete w.dataset.caLayout;return;}
+  if(panel.hidden||!w.getClientRects().length){delete w.dataset.caLayout;delete w.dataset.caFit;for(const rail of [account,side])rail?.removeAttribute('tabindex');return;}
   const width=Math.floor(w.parentElement.clientWidth);
   if(!width)return;
-  const height=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-16));
-  const {mode,gap,rail,limit,size}=arenaGeometry(width,height,document.body.dataset.page==='study',mode=>{try{return Number(localStorage.getItem('caArenaBoardRatio:'+mode)||NaN)}catch{return NaN}});
+  const height=Math.floor(innerHeight-(w.getBoundingClientRect().top+window.scrollY)-16);
+  const {mode,gap,rail,limit,size,fit,railHeight}=arenaGeometry(width,height,document.body.dataset.page==='study',mode=>{try{return Number(localStorage.getItem('caArenaBoardRatio:'+mode)||NaN)}catch{return NaN}});
+  const enteringFit=fit&&w.dataset.caFit!=='true';
   w.dataset.caLayout=mode;
+  if(fit)w.dataset.caFit='true';else delete w.dataset.caFit;
+  for(const panel of [account,side])if(panel){if(fit)panel.tabIndex=0;else panel.removeAttribute('tabindex');}
   const set=(k,v)=>w.style.setProperty(k,v);
-  set('--ca-gap',gap+'px');set('--ca-board-limit',limit+'px');set('--ca-board-size',size+'px');set('--ca-rail',rail+'px');
+  set('--ca-gap',gap+'px');set('--ca-board-limit',limit+'px');set('--ca-board-size',size+'px');set('--ca-rail',rail+'px');set('--ca-rail-height',railHeight+'px');
+  if(enteringFit&&window.scrollY!==0)window.scrollTo(0,0);
   if(main)main.style.removeProperty('--ca-user-board-width');
  }
  function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(layout);}
