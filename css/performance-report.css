@@ -35,18 +35,60 @@ body #portal .dash-hero h1{font-size:clamp(1.5rem,2.8vw,2.35rem)!important}
 body #portal .dash-metric,body #portal .dash-rating{padding:15px;border-radius:12px!important}
 @media(max-width:560px){#portal .ca-dashboard-link{padding:14px}#portal .dash-hero-actions{width:100%}}
 
-/* Reports remain on the account page; no popup or extra library is needed. */
-.ca-report-dialog{width:min(1200px,96vw);height:min(900px,92dvh);max-width:none;max-height:none;padding:0;border:1px solid #526177;border-radius:12px;background:#142238;color:#f2f5fa;overflow:hidden}
-.ca-report-dialog[open]{display:flex;flex-direction:column}
-.ca-report-dialog::backdrop{background:#07101dcc}
-.ca-report-dialog-toolbar{display:flex;align-items:center;gap:8px;padding:10px 15px}
-.ca-report-dialog-toolbar strong{flex:1;font:650 15px Figtree,sans-serif}
-.ca-report-dialog-toolbar button{font:650 13px Figtree,sans-serif;background:#24354b;border:1px solid #72829a;border-radius:6px;color:#fff;padding:8px 12px;cursor:pointer}
-.ca-report-dialog-toolbar button:first-of-type{background:#e9b77f;color:#142238;border-color:#e9b77f}
-.ca-report-dialog iframe{flex:1;width:100%;min-height:0;border:0;background:#eef1f5}
 .ca-report-focus{background:#f5efe3;color:#253747;border-left:3px solid #bc8c50;padding:12px 14px;margin:12px 0;border-radius:6px}
 .ca-report-focus p{margin:5px 0 0;font-size:.88rem}
 .ca-report-filters{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;color:inherit}
 .ca-report-filters label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.84rem}
 .ca-report-filters :is(input,select){font:inherit;background:white;color:#253747;border:1px solid #a7b4c1;border-radius:6px;padding:7px 9px;max-width:100%}
-@media(max-width:600px){.ca-report-dialog{width:100vw;height:100dvh;border-radius:0;border:0}.ca-report-dialog-toolbar{padding:8px;flex-wrap:wrap}.ca-report-dialog-toolbar strong{flex-basis:100%}}
+
+
+/* Compact account dashboard. Keep branding/fonts, but spend screen space on data. */
+body:has(#portal #lichess-account-content:not([hidden])) .whatsapp-floater{display:none!important}
+body #portal{padding-block:8px 24px!important}
+body #portal>.dashboard-shell{padding-inline:clamp(12px,2vw,28px)!important}
+body #portal .dashboard-switch{margin:0 0 8px!important;padding:3px!important;border-radius:8px!important}
+body #portal .dashboard-switch a{font-size:.84rem!important;padding:6px 15px!important}
+body #portal #lichess-account-content .dash-hero{
+ display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:0!important;
+ border-radius:10px!important;padding:12px 16px!important;box-shadow:none!important;
+}
+body #portal #lichess-account-content .dash-hero:after{content:none!important}
+body #portal #lichess-account-content .dash-hero-main{flex:1 1 600px;gap:10px;min-width:0}
+body #portal #lichess-account-content .lichess-identity{gap:10px;min-width:0}
+body #portal #lichess-account-content #lichess-avatar{width:42px!important;height:42px!important;flex:0 0 42px;border-radius:8px!important;font-size:1.2rem!important}
+body #portal #lichess-account-content .dash-hero h1{font:700 clamp(1.2rem,1.8vw,1.55rem)/1.15 Poppins,sans-serif!important;letter-spacing:-.025em!important;margin:0!important}
+body #portal #lichess-account-content .dash-hero p{font-size:.78rem!important;line-height:1.3!important;margin:4px 0 0!important}
+body #portal #lichess-account-content .dash-hero-actions,body #portal #lichess-account-content .dash-quick{gap:6px!important;margin:0!important;width:auto!important}
+body #portal #lichess-account-content :is(.dash-hero-actions,.dash-quick) :is(a,button){padding:6px 10px!important;font-size:.78rem!important;line-height:1.3!important;min-height:32px!important;border-radius:6px!important}
+body #portal #lichess-account-content .dash-nav{margin:8px 0!important;padding:3px!important;gap:3px!important;border-radius:8px!important}
+body #portal #lichess-account-content .dash-nav a{padding:7px 10px!important;font-size:.8rem!important;line-height:1.3!important}
+body #portal #games-view .dash-section,body #portal #puzzles-view .dash-section{margin:10px 0!important;padding:12px 15px!important;border-radius:10px!important}
+body #portal #lichess-account-content .dash-heading{margin-bottom:8px!important;align-items:center;gap:8px}
+body #portal #lichess-account-content .dash-heading h2{font-size:clamp(1.12rem,1.7vw,1.4rem)!important;line-height:1.2!important;margin:0!important}
+body #portal #lichess-account-content :is(.dash-rating,.dash-metric,.dash-panel){padding:10px 12px!important;border-radius:8px!important;box-shadow:none!important}
+body #portal #games-view .dash-metric strong,body #portal #games-view .dash-rating>strong{font-size:clamp(1.25rem,1.7vw,1.6rem)!important;line-height:1.2!important;margin:4px 0!important}
+body #portal #lichess-account-content .dash-ratings,body #portal #lichess-account-content .dash-metrics{gap:8px!important}
+body #portal #lichess-account-content .dash-panel h3{font-size:1rem!important;margin:0 0 8px!important}
+body #portal #lichess-account-content .dash-subhead{margin-top:14px!important}
+body #portal #lichess-account-content .dash-filters{gap:8px!important;padding:8px!important}
+body #portal #lichess-account-content .dash-filters select{min-height:32px!important;padding:5px 8px!important;font-size:.84rem!important}
+body #portal #lichess-account-content .dash-analysis-grid{gap:10px!important}
+body #portal #lichess-account-content .dash-color-row{padding:6px 0!important}
+body #portal #lichess-account-content .dash-data-table :is(td,th){padding:7px!important}
+body #portal #puzzles-view .ca-perf-hero{background:transparent!important;color:#172b42!important;border-radius:0!important;padding:0 0 8px!important;gap:8px!important;border-bottom:1px solid #dce3ea}
+body #portal #puzzles-view .ca-perf-hero h2{color:#172b42!important;font-size:clamp(1.12rem,1.7vw,1.4rem)!important;line-height:1.2!important;margin:0!important;letter-spacing:-.015em!important}
+body #portal #puzzles-view .ca-perf-actions{gap:6px!important}
+body #portal #puzzles-view .ca-perf-actions :is(a,button){font:600 .78rem/1.3 Figtree,sans-serif!important;padding:7px 10px!important;min-height:32px!important;border:1px solid #b0bdc9!important;border-radius:6px!important;color:#172b42!important;background:#fff!important}
+body #portal #puzzles-view .ca-perf-actions button{background:#e9b77f!important;border-color:#e9b77f!important}
+body #portal #puzzles-view .ca-metrics{gap:8px!important;margin:8px 0 12px!important;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))!important}
+body #portal #puzzles-view .ca-metric{padding:10px 12px!important;border-radius:8px!important}
+body #portal #puzzles-view .ca-metric strong{font-size:clamp(1.2rem,1.6vw,1.55rem)!important;line-height:1.2!important;margin:4px 0!important}
+body #portal #puzzles-view .ca-insight{padding:12px!important;border-radius:8px!important}
+body #portal #puzzles-view .ca-insight h3{font-size:1rem!important;margin:4px 0 8px!important}
+body #portal #puzzles-view .ca-analysis-grid{gap:10px!important}
+body #portal #puzzles-view .ca-history-status{font-size:.8rem!important;margin:5px 0!important}
+body #portal #puzzles-view .ca-report-focus{margin:8px 0;padding:8px 10px}
+body #portal #puzzles-view .ca-report-filters{margin:6px 0;gap:8px}
+body #portal #puzzles-view .ca-puzzle-table :is(td,th){padding:7px 9px!important}
+body #portal .ca-report-status{font-size:.78rem!important;margin:4px 0!important}
+@media(max-width:640px){body #portal #lichess-account-content .dash-hero-main{flex-basis:100%}body #portal #lichess-account-content .dash-hero-actions{width:100%!important}body #portal #puzzles-view .ca-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}body #portal #lichess-account-content .dash-hero{padding:10px 12px!important}}
