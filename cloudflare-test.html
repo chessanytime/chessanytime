@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://chessanytime-puzzles.sos-shubham.workers.dev https://chessanytime-community.sos-shubham.workers.dev https://lichess.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://chessanytime-puzzles.sos-shubham.workers.dev https://chessanytime-community.sos-shubham.workers.dev https://pub-84448f2e546a432c823c8c933dd181a1.r2.dev https://lichess.org; base-uri 'none'; form-action 'none'">
 <title>Cloudflare backend test | Chess AnyTime</title>
 <style>
 :root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#142238;background:#f4f2ec}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:40px auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#214d69}h1{font-size:clamp(25px,5vw,36px);margin:22px 0 8px}p{margin:8px 0 16px;color:#526173}.panel{background:white;border:1px solid #dce2e7;border-radius:12px;padding:20px;margin:16px 0}button{cursor:pointer;background:#172d43;color:white;border:0;border-radius:7px;padding:12px 16px;font:600 15px system-ui}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:3px solid #d4a35f;outline-offset:3px}li{padding:10px 0;border-bottom:1px solid #e5e8eb;overflow-wrap:anywhere}li:last-child{border:0}ol{padding-left:24px;margin:8px 0 0}li[data-type=pass]{color:#13683d}li[data-type=fail]{color:#a32929}small{color:#526173}#session{font-weight:600;color:#172d43}#login[hidden]{display:none}
@@ -13,7 +13,7 @@
 <body data-page="cloudflare-diagnostic"><main>
 <header><strong>Chess AnyTime</strong><a href="account.html">Back to account</a></header>
 <h1>Cloudflare backend test</h1>
-<p>Diagnostic v3. All tests target the new Cloudflare Worker, not Supabase.</p>
+<p>Diagnostic v4. All tests target the new Cloudflare Worker, not Supabase.</p>
 <div class="panel"><div id="session" role="status">Checking login…</div><a id="login" href="login.html" hidden>Log in with Lichess</a></div>
 <div class="panel">
 <h2>Connection and account</h2><p>Checks D1 health, blocks unauthenticated requests, verifies your Lichess identity, and reads puzzle history, selection and leaderboard. This creates a Cloudflare player profile if necessary.</p>
@@ -21,7 +21,7 @@
 </div>
 <div class="panel">
 <h2>Puzzle recording</h2><p>Creates one synthetic daily puzzle attempt in the new test database and replays its recorded answer. Tests XP, duplicate requests and history. Does not affect Lichess ratings or the current Supabase database. These test records should be cleared before the public cutover.</p>
-<button id="puzzle" disabled>Run puzzle recording test</button>
+<button id="puzzle" disabled>Run daily puzzle test</button> <button id="practice" disabled>Run R2 practice puzzle test</button>
 </div>
 <div class="panel"><h2>Community connection</h2><p>Read-only check of administrator authorization, encrypted sender token, team information and tournament listing. No messages or tournaments are created.</p><button id="community" disabled>Test Community Worker</button></div>
 <div class="panel"><h2>Results</h2><div id="state" role="status" aria-live="polite">Ready when signed in.</div><ol id="results" role="log" aria-live="polite"></ol><small>Only status and test results are shown. Never share your access token.</small></div>
@@ -44,6 +44,7 @@ function update(){
  else by("session").textContent="Signed in as "+r.account.username;
  by("login").hidden=!!r;by("connection").disabled=busy||!ok;by("community").disabled=busy||!ok;
  by("puzzle").disabled=busy||!ok||!verified||r.session.token!==verifiedToken;
+ by("practice").disabled=by("puzzle").disabled;
 }
 function line(text,type="pass"){
  const li=document.createElement("li");li.dataset.type=type;li.textContent=text;by("results").append(li);
@@ -111,6 +112,26 @@ by("puzzle").addEventListener("click",()=>run(async record=>{
  const moves=await request({action:"moves",attempt_id},token);check(moves.rows.length===Math.ceil(d.puzzle.solution.length/2)&&moves.rows.every(m=>m.correct),"Move history mismatch");line("Move history is correct");
  const after=await request({action:"history",page:0},token);
  check(after.rows.some(a=>a.id===attempt_id&&a.status==="correct")&&after.summary.xp===before.summary.xp+final.xp,"History or XP total mismatch");line("History and cumulative XP verified");
+}));
+by("practice").addEventListener("click",()=>run(async record=>{
+ check(verified&&verifiedToken===record.session.token,"Run the connection test first.");
+ const token=record.session.token, root="https://pub-84448f2e546a432c823c8c933dd181a1.r2.dev/";
+ async function read(path){const res=await fetch(root+path,{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});check(res.ok,"R2 returned HTTP "+res.status);return res.json();}
+ const manifest=await read("manifest.json");check(Array.isArray(manifest.chunks)&&manifest.chunks.length>0,"R2 manifest unavailable");
+ const available=manifest.chunks.filter(c=>/^[a-f0-9]{16}\/\d{4}-\d+\.json$/.test(c.file)&&c.min>=800&&c.max<=1800);
+ const chunk=(available.length?available:manifest.chunks)[0].file;check(/^[a-f0-9]{16}\/\d{4}-\d+\.json$/.test(chunk),"Invalid R2 chunk");
+ const rows=await read("library/"+chunk);let sample=null;
+ for(const r of rows){try{const g=new Chess(r[1]),moves=r[2].split(" ");if(r[5]&&!g.move({from:moves[0].slice(0,2),to:moves[0].slice(2,4),promotion:moves[0][4]}))continue;if(r[5])moves.shift();const fen=g.fen();if(moves.length&&moves.length<=9&&moves.every(m=>g.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}))){sample={id:r[0],fen,moves};break;}}catch{}}
+ check(sample,"No valid short practice puzzle in selected chunk");line("R2 manifest and puzzle batch loaded");
+ const before=await request({action:"history",page:0},token), attempt_id=crypto.randomUUID();
+ assertSession(record);
+ const started=await request({action:"start",attempt_id,puzzle_id:sample.id,mode:"practice",chunk,fen:sample.fen},token);check(started.id===attempt_id,"Practice attempt not created");line("R2 practice puzzle accepted");
+ await request({action:"event",attempt_id,event_id:crypto.randomUUID(),event:"hint"},token);
+ let final,last;
+ for(let i=0;i<sample.moves.length;i+=2){assertSession(record);last={action:"event",attempt_id,event_id:crypto.randomUUID(),event:"move",uci:sample.moves[i]};final=await request(last,token);check(final.correct===true,"Practice answer rejected");}
+ check(final.status==="correct"&&[0,50].includes(final.xp)&&Number.isFinite(final.rating),"Practice rating or hint XP incorrect");line("Hint and rating update verified: "+final.xp+" XP, rating "+final.rating);
+ const replay=await request(last,token);check(JSON.stringify(replay)===JSON.stringify(final),"Duplicate event result changed");
+ const after=await request({action:"history",page:0},token);check(after.rows.some(a=>a.id===attempt_id&&a.status==="correct")&&after.summary.xp===before.summary.xp+final.xp,"Practice history or XP mismatch");line("Practice history and duplicate XP protection verified");
 }));
 by("community").addEventListener("click",()=>run(async record=>{
  const health=await fetch(communityEndpoint+"/health",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000)});
