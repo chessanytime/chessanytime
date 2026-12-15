@@ -1,0 +1,59 @@
+body[data-page=training]{margin:0;min-height:100dvh;background:#f7f7f5;color:#191c24;font:16px/1.45 system-ui,sans-serif}
+.app-head{background:white;border-bottom:1px solid #e5e5e3;padding-top:env(safe-area-inset-top)}
+.app-head>div,.app-home{margin:auto;max-width:1100px;padding-inline:clamp(16px,4vw,42px)}
+.app-head>div,.app-name,.app-title,.app-home button,.tile,.play,.symbol,[data-symbol]{display:flex;align-items:center}
+.app-head>div{min-height:72px;justify-content:space-between;gap:8px}
+.app-head a,.tile{color:inherit;text-decoration:none}
+.app-name{font-size:20px;font-weight:800;letter-spacing:-.8px;white-space:nowrap;margin-left:-6px}
+.app-head #tl a{display:block;max-width:min(35vw,160px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:#f4f4f2;padding:10px 15px;border-radius:24px;font-size:14px;font-weight:650}
+.app-home{padding-block:clamp(22px,5vh,48px)}
+.app-title{justify-content:space-between;margin-bottom:20px}
+.app-title h1,.tile h2,.tile p{margin:0}
+.app-title h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1.3px;line-height:1.15}
+#install-app{font:650 14px system-ui;background:white;border:1px solid #dededc;border-radius:25px;padding:10px 15px;gap:7px;cursor:pointer;color:#25272b}
+#install-app[hidden],#install-help[hidden]{display:none}
+#install-app svg,.play svg{width:18px;height:18px}
+.training-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tile{position:relative;border-radius:22px;background:white;padding:24px;gap:16px;border:1px solid #e6e5e2;box-shadow:0 3px 5px #1d253104;transition:transform .18s,box-shadow .18s}
+.tile:not(.tactics){align-items:flex-start;flex-direction:column}
+.tile:active{transform:scale(.985)}
+.tile h2{font-size:21px;line-height:1.2;letter-spacing:-.7px}
+.tile p{margin-top:5px;font-size:14px;color:#636972}
+.tile>[data-symbol=chevron]{position:absolute;right:20px;top:32px;color:#75777d}
+.tile>[data-symbol=chevron] svg{width:19px}
+.symbol{justify-content:center;width:48px;height:48px;flex:none;border-radius:15px}
+.books .symbol{background:#e0f3ec;color:#14735c}
+.progress .symbol{background:#e8edff;color:#434fb4}
+.ranks .symbol{background:#fff1cf;color:#995805}
+.tactics{grid-column:1/-1;background:linear-gradient(108deg,#ffe9de 10%,#ffc8a9 72%,#ff9b69);border:0;overflow:hidden;isolation:isolate;min-height:265px;padding:clamp(20px,4vw,44px)}
+.tactics h2{font-size:clamp(24px,4.6vw,42px);letter-spacing:-.045em}
+.tactics p{color:#61443c;font-size:clamp(13px,2vw,17px)}
+.play{display:inline-flex;gap:12px;background:#212229;color:white;margin-top:26px;padding:14px 21px;font-weight:650;border-radius:30px}
+.chess-art{position:absolute;z-index:-1;width:47%;max-width:435px;right:0;top:50%;aspect-ratio:1;transform:translateY(-50%);pointer-events:none}
+.squares{position:absolute;inset:17% -10% -27% 8%;transform:rotate(-14deg);border-radius:6%;background:repeating-conic-gradient(#fff2dc 0 25%,#ed6139 0 50%) 0 0/50% 50%;box-shadow:-3px 9px #ac361c,-12px 21px 28px #82280d33}
+.chess-art img{position:absolute;filter:drop-shadow(-4px 7px 2px #652a1938)}
+.knight{width:42%;left:24%;top:26%;transform:rotate(7deg)}
+.rook{width:25%;left:71%;top:15%}
+.pawn{width:22%;left:76%;top:61%}
+#install-help{margin:24px 0;color:#505763;font-size:14px;max-width:540px}
+#install-help summary{cursor:pointer;font-weight:600}
+@media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:0 10px 26px #25170410}}
+@media(max-width:999px){
+ .app-head>div{min-height:60px}
+ .app-name{font-size:18px}
+ .app-head #tl a{font-size:13px;padding:9px 12px}
+}
+@media(max-width:720px){
+ .app-title{margin-bottom:16px}
+ .training-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .tile:not(.tactics){flex-direction:row;align-items:center;padding:16px;gap:14px;border-radius:18px}
+ .tile h2{font-size:18px}.tile p{font-size:13px;margin-top:3px}
+ .tile>[data-symbol=chevron]{position:static;margin-left:auto}
+ .tactics{min-height:clamp(170px,45vw,228px)}
+ .tactics h2{font-size:clamp(21px,6vw,30px)}
+ .chess-art{width:50%;right:-4%}
+ .play{font-size:14px;padding:12px 16px;gap:8px;margin-top:22px}
+}
+@media(max-width:370px){.app-name{font-size:16px}.app-name img{width:36px;height:36px}.tactics{padding:16px}.chess-art{right:-9%}.tile p{font-size:12px}.play{font-size:13px;padding:12px}.tile:not(.tactics){padding:13px;gap:10px}}
+@media(prefers-reduced-motion:reduce){.tile,#ca-dock a{transition:none}}
+

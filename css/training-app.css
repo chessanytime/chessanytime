@@ -1,0 +1,36 @@
+/* Standalone training shell. Other browser pages retain the website navigation. */
+.ca-app #primary-navigation,.ca-app header .nav-toggle,.ca-app header .brand small{display:none!important}
+.ca-app header .brand img{background:white;border-radius:12px}
+#ca-dock,#ca-dock *,.app-home *,.app-head *{box-sizing:border-box}
+#ca-dock{display:flex;justify-content:center;align-items:center;gap:6px;font:600 14px/1.15 system-ui,sans-serif;color:#545963}
+#ca-dock a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:inherit;text-decoration:none;padding:8px 11px;border-radius:12px;transition:background .15s}
+#ca-dock svg{width:21px;height:21px;flex:none}
+#ca-dock a:hover{background:#f3f3f5}
+#ca-dock a[aria-current]{color:#be3516;background:#ffede6}
+#ca-dock a:focus-visible,.app-head a:focus-visible,.app-home :is(a,button,summary):focus-visible{outline:3px solid #326dba;outline-offset:2px}
+@media(min-width:1000px){
+ .ca-app:not(:has(.app-head)) #ca-dock{background:#fff;padding:3px 6px;border-radius:15px}
+}
+@media(max-width:999px){
+ .ca-app body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ #ca-dock{position:fixed;inset:auto 0 0;z-index:95;background:white;gap:0;border-top:1px solid #e6e5e2;padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));box-shadow:0 -4px 18px #19263906}
+ #ca-dock a{flex-direction:column;flex:1;max-width:128px;min-width:0;font-size:clamp(10px,2.9vw,12px);gap:4px;padding:7px 0;min-height:54px}
+ #ca-dock svg{width:22px;height:22px}
+}
+@media(min-width:1000px),(orientation:landscape) and (min-width:540px) and (max-height:540px){
+ .ca-app body[data-page] header>.w>nav{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+ .ca-app body[data-page] header #ca-dock{position:static;flex-direction:row;gap:2px;margin:auto;background:white;border:none;padding:2px;box-shadow:none;border-radius:14px}
+ .ca-app body[data-page] header #ca-dock a{flex:none;font-size:13px;min-height:38px;padding:7px;flex-direction:row}
+ .ca-app body[data-page]{padding-bottom:0!important}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:540px){
+ #ca-dock a span,.ca-app header a.brand span{display:none!important}
+ .ca-app header .header-utility{max-width:32vw!important}
+ .ca-app body[data-page] header #ca-dock a{min-width:40px}
+}
+@media(max-width:999px){
+ .ca-app body[data-page] header>.w>nav .nav-toggle{display:none!important}
+}
+.ca-app body:is([data-page=puzzles],[data-page=study]) #ca-dock{background:#182230;color:#c9d3e2;border-color:#303c4c}
+.ca-app body:is([data-page=puzzles],[data-page=study]) #ca-dock a:is(:hover,[aria-current]){background:#39302f;color:#ffa484}
+.ca-app body:is([data-page=puzzles],[data-page=study]) header #ca-dock{background:transparent}

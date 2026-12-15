@@ -1,28 +1,24 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chess AnyTime</title><meta name="theme-color" content="#142238">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/images/train-192.png"><link rel="icon" href="/images/train-192.png">
-<script defer src="/js/install.js?v=2"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#142238;color:#fff;font:16px system-ui}
-main{max-width:740px;margin:auto;padding:clamp(18px,5vw,44px)}
-header,header a,nav a{display:flex;align-items:center;gap:10px}
-header{justify-content:space-between;font-weight:650}a{color:inherit;text-decoration:none}
-#tl a{color:#f6cf83;padding:12px 0}h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.045em;margin:8vh 0 24px}
-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-nav a{background:#203652;border:1px solid #405471;padding:22px;border-radius:16px;flex-direction:column;align-items:start;font-size:18px;font-weight:650}
-nav a:first-child,button{background:#f5cc80;color:#142238}nav a:hover{border-color:#f5cc80;transform:translateY(-2px)}
-b{font:40px Georgia,serif}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:14px 22px;cursor:pointer}
-footer{margin-top:30px;color:#ccd8ea;line-height:1.6;font-size:14px}summary{cursor:pointer;color:#f5cc80;font-weight:700}
-@media(max-width:470px){nav{grid-template-columns:1fr;gap:10px}nav a{flex-direction:row;align-items:center;padding:14px;gap:16px}b{font-size:32px}h1{margin:5vh 0 18px}}
-</style></head>
-<body data-page="training"><main><header><a href="/" aria-label="Chess AnyTime website"><img src="/images/train-192.png" width="40" height="40" alt="">Chess AnyTime</a><div id="tl"><a href="login.html">Log in</a></div></header>
-<h1>Training</h1><nav aria-label="Training">
-<a href="puzzles.html?mode=practice"><b aria-hidden="true">♞</b>Puzzle Arena</a>
-<a href="study/"><b aria-hidden="true">♝</b>Study Arena</a>
-<a href="puzzle-dashboard.html"><b aria-hidden="true">♜</b>My progress</a>
-<a href="puzzle-leaderboard.html"><b aria-hidden="true">♛</b>Leaderboard</a>
-</nav><footer><button hidden id="install-app">Install Chess AnyTime</button>
-<details id="install-help"><summary>Install on this device</summary><p>In Chrome, open the menu and choose Install app or Add to Home screen. On iPhone, open in Safari and choose Share → Add to Home Screen.</p></details></footer></main>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess AnyTime</title><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/images/app-white-192.png"><link rel="icon" href="/images/app-white-192.png">
+<link rel="stylesheet" href="/css/training-app.css?v=3"><link rel="stylesheet" href="/css/training-home.css?v=3"><script defer src="/js/install.js?v=3"></script>
+</head><body data-page="training">
+<header class="app-head"><div><a class="app-name" href="/train.html"><img src="/images/app-white-192.png" alt="" width="44" height="44">Chess AnyTime</a><div id="tl"><a href="login.html?next=train.html">Log in</a></div></div></header>
+<main class="app-home">
+<div class="app-title"><h1>Training</h1><button hidden id="install-app"><span data-symbol="download"></span>Install app</button></div>
+<div class="training-grid">
+<a class="tile tactics" href="/puzzles.html?mode=practice">
+<div><h2>Puzzle Arena</h2><p>Sharpen your tactics.</p><span class="play"><span id="puzzle-action">Start solving</span><span data-symbol="arrow"></span></span></div>
+<div class="chess-art" aria-hidden="true"><div class="squares"></div>
+<img class="rook" src="/images/pieces/cburnett/bR.svg" alt=""><img class="pawn" src="/images/pieces/cburnett/wP.svg" alt=""><img class="knight" src="/images/pieces/cburnett/wN.svg" alt=""></div>
+</a>
+<a class="tile books" href="/study/"><span class="symbol" data-symbol="book"></span><div><h2>Study Arena</h2><p>Open your bookshelf</p></div><span data-symbol="chevron"></span></a>
+<a class="tile progress" href="/puzzle-dashboard.html"><span class="symbol" data-symbol="chart"></span><div><h2>My progress</h2><p>Results &amp; accuracy</p></div><span data-symbol="chevron"></span></a>
+<a class="tile ranks" href="/puzzle-leaderboard.html"><span class="symbol" data-symbol="cup"></span><div><h2>Leaderboard</h2><p>See the rankings</p></div><span data-symbol="chevron"></span></a>
+</div>
+<details id="install-help"><summary>How to install</summary><p>In Chrome, open the menu and choose Install app or Add to Home screen. On iPhone, use Safari → Share → Add to Home Screen.</p></details>
+</main>
 <script src="js/main.js?v=20261215-device"></script><script src="js/lichess-login.js?v=20261215-device"></script>
 </body></html>
