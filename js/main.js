@@ -5,7 +5,7 @@ const LICHESS_SESSION_KEY="caLichessSession",LICHESS_ACCOUNT_KEY="caLichessAccou
 // Only approved same-origin destinations can be used after OAuth.
 function caLoginDestination(value){
  if(typeof value!=='string'||value.length>320)return 'account.html';
- if(['account.html','puzzles.html?mode=practice','puzzles.html?mode=missed','puzzles.html?mode=revision','puzzle-dashboard.html','puzzle-leaderboard.html','study/','admin/studies.html'].includes(value))return value;
+ if(['train.html','account.html','puzzles.html?mode=practice','puzzles.html?mode=missed','puzzles.html?mode=revision','puzzle-dashboard.html','puzzle-leaderboard.html','study/','admin/studies.html'].includes(value))return value;
  if(/^study\/\?/.test(value)){
   const q=new URLSearchParams(value.slice(7)),book=q.get('book'),puzzle=q.get('puzzle'),part=q.get('part');
   if(/^[a-z0-9][a-z0-9_-]{0,79}$/.test(book||'')&&[...q.keys()].every(k=>['book','puzzle','part'].includes(k))&&(!puzzle||/^[1-9]\d{0,4}$/.test(puzzle))&&(!part||/^(all|[1-9]\d{0,4})$/.test(part)))return 'study/?'+q.toString();
@@ -18,6 +18,7 @@ function renderMe(){
  const link=document.createElement('a');link.href=me?'account.html':'login.html';
  const puzzlePage=['puzzles','study'].includes(document.body.dataset.page);
  if (!me && puzzlePage) link.href = document.body.dataset.page==='study'?caStudyLoginHref():'login.html?next='+encodeURIComponent(caLoginDestination('puzzles.html'+(location.search||'?mode=practice')));
+ if(document.body.dataset.page==='training'&&!me)link.href='login.html?next=train.html';
  link.textContent=me?(puzzlePage?me.username:'My games'):'Log in';
  link.setAttribute('aria-label',me?me.username+': view your games':'Log in with Lichess');
  header.replaceChildren(link);
@@ -52,8 +53,39 @@ function renderMe(){
   panel.append(out);menu.append(summary,panel);header.append(menu);
  }
 }
-// Tokens remain in tab session storage. Only a non-secret session generation is
-// shared persistently, so a suspended tab cannot resurrect a logged-out session.
+// Trusted-device login: a non-exportable Web Crypto key and sealed record in IndexedDB.
+// Protects against casual plaintext reads, not malicious scripts running on this origin.
+const caDeviceSession=(()=>{
+ async function access(id,change){
+  const db=await new Promise((resolve,reject)=>{
+   const open=indexedDB.open('ca-device-v1',1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('sessions');
+   open.onsuccess=()=>resolve(open.result);
+   open.onerror=()=>reject(open.error);
+  });
+  try{return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('sessions',change?'readwrite':'readonly');
+   const store=tx.objectStore('sessions');
+   const req=change?change(store,id):store.get(id);
+   tx.oncomplete=()=>resolve(req.result);
+   tx.onabort=()=>reject(tx.error);
+  });}finally{db.close();}
+ }
+ async function save(record){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const bytes=new TextEncoder().encode(JSON.stringify(record));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+  await access(record.session.generation,(s,id)=>s.put({key,iv,data},id));
+ }
+ async function load(id){
+  const v=await access(id);if(!v)return null;
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},v.key,v.data);
+  return JSON.parse(new TextDecoder().decode(bytes));
+ }
+ const remove=id=>access(id,(s,k)=>s.delete(k)).catch(()=>{});
+ return {save,load,remove};
+})();
 const caTabSession=(()=>{
  const MARKER="caLichessSessionGeneration";
  let record=null, fallbackMarker=null, channel=null;
@@ -68,19 +100,40 @@ const caTabSession=(()=>{
  function announce(){me=read()?.account||null;renderMe();document.dispatchEvent(new CustomEvent("ca-shared-session-change"));}
  function send(data){try{channel?.postMessage(data);}catch{}}
  function request(){send({type:"request"});}
- function reconcile(){if(record&&!read()){erase();announce();}if(!read())request();}
- function login(token,account,providerExpiresAt=null){
+ function reconcile(){if(record&&!read()){const m=marker();if(m?.active&&m.generation===record.session.generation&&!valid(record))logout(null);else erase();announce();}if(!read())request();}
+ async function login(token,account,providerExpiresAt=null,remember=false){
+  const previous=marker();
   const generation=crypto.randomUUID();
   const r={session:{token,providerExpiresAt,verifiedAt:Date.now(),generation},account:{id:account.id,username:account.username,perfs:account.perfs}};
-  setMarker({generation,active:true});put(r);send({type:"session",record:r});return r;
+  if(remember){
+   try{localStorage.setItem('caStorageTest','1');localStorage.removeItem('caStorageTest');await caDeviceSession.save(r);}
+   catch{remember=false;alert('Device storage is unavailable. You will stay signed in for this session only.');}
+  }
+  if(previous?.generation!==marker()?.generation){
+   if(remember)await caDeviceSession.remove(generation);
+   throw Error('Sign-in changed in another tab. Please retry.');
+  }
+  setMarker({generation,active:true,remember});put(r);
+  if(previous?.remember)void caDeviceSession.remove(previous.generation);
+  send({type:"session",record:r});return r;
  }
  function refresh(token,account,providerExpiresAt=null){
   const r=read();if(!r||r.session.token!==token)return false;
   put({session:{...r.session,providerExpiresAt,verifiedAt:Date.now()},account:{id:account.id,username:account.username,perfs:account.perfs}});return true;
  }
  function logout(token){
-  const r=read();if(token&&(!r||r.session.token!==token))return false;
+  const r=read();if(token&&r?.session.token!==token&&!(record?.session.token===token&&record.session.generation===marker()?.generation))return false;
+  const previous=marker();if(previous?.remember)void caDeviceSession.remove(previous.generation);
   const generation=crypto.randomUUID();setMarker({generation,active:false});erase();send({type:"logout",generation});return true;
+ }
+ async function restoreDevice(){
+  const m=marker();if(read()||!m?.active||!m.remember)return;
+  try{
+   const saved=await caDeviceSession.load(m.generation);
+   if(read()||marker()?.generation!==m.generation||!marker()?.active)return;
+   if(same(saved,m)){put(saved);me=saved.account;renderMe();}
+   else logout(null);
+  }catch{ /* Transient storage failures must not revoke a valid login. */ }
  }
  const old=stored(),m=marker();
  if(valid(old)&&!m){old.session.generation=old.session.generation||crypto.randomUUID();setMarker({generation:old.session.generation,active:true});put(old);}
@@ -108,7 +161,7 @@ const caTabSession=(()=>{
  me=read()?.account||null;
  renderMe();
  request();
- return {read,login,refresh,logout,request,clearLocal:erase,async waitForPeer(){
+ return {ready:restoreDevice(),read,login,refresh,logout,request,clearLocal:erase,async waitForPeer(){
   if(read()||!marker()?.active||!channel)return;
   request();
   await new Promise(resolve=>{let timeout;const finish=()=>{clearTimeout(timeout);document.removeEventListener('ca-shared-session-change',finish);resolve()};document.addEventListener('ca-shared-session-change',finish);timeout=setTimeout(finish,450)});

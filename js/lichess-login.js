@@ -67,7 +67,7 @@ async function startLichessLogin() {
     const state = lichessBase64Url(crypto.getRandomValues(new Uint8Array(32)));
     const challenge = lichessBase64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
     const redirectUri = lichessRedirectUri();
-    sessionStorage.setItem(LICHESS_PENDING_KEY, JSON.stringify({ verifier, state, redirectUri, next, createdAt: Date.now() }));
+    sessionStorage.setItem(LICHESS_PENDING_KEY, JSON.stringify({ verifier, state, redirectUri, next, remember:document.getElementById("ca-remember")?.checked===true, createdAt: Date.now() }));
     const url = new URL("/oauth", LICHESS_ORIGIN);
     url.search = new URLSearchParams({
       response_type: "code",
@@ -279,9 +279,9 @@ async function finishLichessLogin() {
     if (typeof account.username !== "string" || !account.username || typeof account.id !== "string" || !account.id) {
       throw new Error("Lichess returned an incomplete profile. Please try again.");
     }
-    lichessToken = candidateToken;
-    me = account;
-    caTabSession.login(candidateToken,account,Number.isFinite(authorization.expires_in)&&authorization.expires_in>0?Date.now()+authorization.expires_in*1000:null);
+    await caTabSession.login(candidateToken,account,Number.isFinite(authorization.expires_in)&&authorization.expires_in>0?Date.now()+authorization.expires_in*1000:null,pending.remember===true);
+    lichessToken=candidateToken;
+    me=account;
     if(returnTo!=="account.html"){location.replace(returnTo);return;}
     renderLichessProfile();
     updateLichessView();
@@ -320,6 +320,7 @@ function restoreLichessSession(){
 async function restoreAccount(){
  let savedToken=null;
  try{
+  await caTabSession.ready;
   const record=caTabSession.read();
   const session=record?.session;
   if(!session||typeof session.token!=="string"||!session.token||(Number.isFinite(session.providerExpiresAt)&&session.providerExpiresAt<=Date.now())){

@@ -2,12 +2,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Sign in | Chess AnyTime</title>
-<meta name="description" content="Log in with Lichess. Your password stays with Lichess; account details are not saved here.">
+<meta name="description" content="Log in with Lichess. Your password stays with Lichess; choose whether to stay signed in on this device.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Figtree:wght@400;500;600&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/lichess-login.css">
-<link rel="apple-touch-icon" href="header-logo-favicon.svg"><meta name="theme-color" content="#142238"><link rel="stylesheet" href="css/site-layout.css?v=3">
+<link rel="stylesheet" href="css/site-layout.css?v=3">
 
 <link rel="stylesheet" href="css/rounded-ui.css?v=9">
 <link rel="stylesheet" href="css/site-footer.css?v=1">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="https://chessanytime.in/header-logo-favicon.svg">
 <meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="css/sign-in.css?v=2">
-</head>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/images/train-192.png"><meta name="theme-color" content="#142238"><script defer src="/js/install.js?v=1"></script></head>
 <body id="top" data-page="login">
 <header><div class="w"><nav aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Chess AnyTime home"><img src="images/brand-logo.png" width="44" height="44" alt="" decoding="async"><span>Chess AnyTime<small>Chess community</small></span></a>
@@ -43,6 +43,7 @@
     <img class="ca-signin-brand" src="images/brand-logo.png" alt="" width="52" height="52" decoding="async">
     <h1 id="signin-title">Welcome to Chess AnyTime</h1>
     <p class="ca-signin-description">Sign in to save your training and track your progress.</p>
+    <label style="display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px system-ui;color:#294d77;margin:10px 0"><input id="ca-remember" type="checkbox" style="width:18px;height:18px;accent-color:#294d77">Keep me signed in on this personal device</label>
     <div class="ca-signin-providers">
       <button class="ca-provider-button ca-provider-primary" id="lichess-login" type="button">
         <img src="images/lichess-brand.svg" alt="" width="28" height="28"><span class="ca-provider-text">Continue with Lichess</span><span class="ca-provider-arrow" aria-hidden="true">→</span>
@@ -53,14 +54,14 @@
     </div>
     <p id="lichess-login-message" class="lichess-message" role="status" aria-live="polite"></p>
     <p class="ca-signin-security"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your password is entered only on lichess.org.</p>
-    <details class="ca-signin-details"><summary>How sign-in works</summary><p>Your session is shared across open Chess AnyTime tabs in this browser. The token stays in tab session storage, not permanent storage. Logging out signs out all open tabs. Practice does not affect your Lichess rating.</p></details>
-    <p class="ca-signin-agreement" style="margin:0;font-size:.79rem;line-height:1.45;color:#536579">By continuing, you agree to our <a href="terms.html" style="color:#294d77;text-decoration:underline">Terms &amp; Conditions</a>. See our <a href="privacy.html" style="color:#294d77;text-decoration:underline">Privacy Policy</a>.</p><nav class="ca-signin-links" aria-label="Sign-in help"><a href="index.html">Back to home</a><a href="data-deletion.html">Data deletion</a></nav>
+    <details class="ca-signin-details"><summary>How sign-in works</summary><p>Your session is shared across open Chess AnyTime tabs in this browser. Choose “Keep me signed in” only on a private device. It stores an encrypted Lichess token and basic profile in this browser until logout, expiry, revocation or storage removal. Otherwise the token stays in tab session storage. Logging out signs out all open tabs. Practice does not affect your Lichess rating.</p></details>
+    <p class="ca-signin-agreement" style="margin:0;font-size:.79rem;line-height:1.45;color:#536579">By continuing, you agree to our <a href="terms.html" style="color:#294d77;text-decoration:underline">Terms &amp; Conditions</a>. See our <a href="privacy.html" style="color:#294d77;text-decoration:underline">Privacy Policy</a>.</p><nav class="ca-signin-links" aria-label="Sign-in help"><a href="train.html">Install app</a><a href="data-deletion.html">Data deletion</a></nav>
   </section>
 </div></main>
-<script src="js/main.js?v=20261213-manager"></script>
+<script src="js/main.js?v=20261215-device"></script>
 <script src="js/navigation.js?v=5"></script>
 <script src="js/header.js"></script>
-<script src="js/lichess-login.js?v=9"></script>
+<script src="js/lichess-login.js?v=20261215-device"></script>
 <script src="js/init.js"></script>
 </body></html>
 
