@@ -11,3 +11,48 @@
 .parts-preview p{margin:0}
 .part-ranges{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px 8px;max-height:185px;overflow:auto;margin-top:8px}
 .part-ranges span{padding:5px 7px;border-radius:5px;background:#203147;overflow-wrap:anywhere}
+
+/* Coach workspace */
+.manager{padding:18px clamp(12px,3vw,32px);font-size:14px}
+.manager-header h1{font-size:clamp(23px,3vw,29px);margin:0}
+.back{font-size:13px}
+#message{margin:8px 0;padding:5px 10px;min-height:0}
+#message:empty,#ready:empty,#uploadStatus:empty,#chips:empty{display:none}
+.stats{gap:8px;margin:12px 0}
+.stat{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.stat strong{font-size:20px}
+.tabs{margin-bottom:14px;padding:0;gap:0}
+.tabs button{border-radius:0;border:0;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{background:transparent;border-color:var(--gold);color:var(--gold)}
+.card{padding:clamp(12px,1.5vw,20px)}
+h2{font-size:19px;margin:0}
+label{min-width:0;gap:4px;margin:8px 0}
+input,select,textarea{padding:8px 10px}
+textarea{min-height:60px}
+#quick{padding:4px 12px 12px;background:#101c2b;border-radius:9px;margin-bottom:12px}
+#quick .actions,#chips{gap:6px;margin-top:8px}
+#quick button,#chips button,.selection button{min-height:34px;padding:6px 9px;font-size:13px}
+#chips button{overflow-wrap:anywhere}
+#save{display:block;width:100%;margin-top:12px}
+.study-row{padding:10px;gap:8px}
+.study-row.current{border-color:var(--gold);background:#243349}
+[data-manager-view=upload]{max-width:900px;margin:auto}
+#ready{color:var(--gold)}
+#uploadStatus{color:var(--danger)}
+#uploadStatus[data-error=false]{color:#a9e5bf}
+.scroll{max-height:65vh}
+td,th{padding:10px}
+th{position:sticky;top:0;background:#111c2b}
+td:first-child{font-weight:650}
+td:nth-child(2){color:var(--gold)}
+tbody tr:hover{background:#22354a}
+@media(max-width:600px){
+ .stat{gap:6px;padding:6px 8px}.stat span{font-size:12px}
+ .tabs button{flex:1;padding:8px 4px;font-size:13px}
+ .selection{gap:5px;font-size:12px}.selection button{padding:5px}
+ .study-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ .study-details{grid-column:2;grid-row:1/3}
+ .study-status,.study-row button{grid-column:3}
+ .study-row input{grid-row:1/3}
+ .edit-card{scroll-margin:12px}
+}

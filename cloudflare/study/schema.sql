@@ -14,3 +14,7 @@ CREATE TABLE IF NOT EXISTS study_checkpoints (
  wrong INTEGER NOT NULL DEFAULT 0, assisted INTEGER NOT NULL DEFAULT 0, seconds INTEGER NOT NULL DEFAULT 0,
  PRIMARY KEY(cycle_id,puzzle)
 );
+CREATE TABLE IF NOT EXISTS study_activity (
+ cycle_id TEXT PRIMARY KEY REFERENCES study_cycles(id) ON DELETE CASCADE,
+ last_result_at TEXT NOT NULL
+);

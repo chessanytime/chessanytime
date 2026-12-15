@@ -1,4 +1,9 @@
 // Private study API. No client-provided username is ever trusted.
+// Also initialize existing D1 databases without replacing any training records.
+const activitySchema=`CREATE TABLE IF NOT EXISTS study_activity (
+ cycle_id TEXT PRIMARY KEY REFERENCES study_cycles(id) ON DELETE CASCADE,
+ last_result_at TEXT NOT NULL
+)`;
 const encoder = new TextEncoder();
 // The web frontend is hosted separately on GitHub Pages. Only these production
 // site origins may make browser requests across origins; no cookies are used.
@@ -180,7 +185,7 @@ async function handler(req,env){
  const url=new URL(req.url);
  if(!env.DB||!env.STUDIES||!env.STUDY_SESSION_SECRET||env.STUDY_SESSION_SECRET.length<32)return error('Study backend is not configured.',503);
  const path=url.pathname.replace(/^\/study-api\/?/,'').split('/').filter(Boolean);
- if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'study-manager-parts-1'});
+ if(path.length===1&&path[0]==='health'&&req.method==='GET')return json({service:'chessanytime-study',version:2,revision:'study-manager-coach-2'});
  if(path[0]==='session'&&req.method==='POST'){
   const {token}=await body(req);
   if(typeof token!=='string'||!token||token.length>1024)return error('Lichess login required.',401);
@@ -214,7 +219,15 @@ async function handler(req,env){
    return json({studies,groups:groups?await groups.json():{},features:{upload:true,archive:true,description:true,partGrouping:true}});
   }
   if(path[1]==='progress'&&req.method==='GET'){
-   const q=await env.DB.prepare("SELECT c.username,c.study_id,c.number,c.total,c.started_at,c.completed_at,COUNT(r.puzzle) attempted,SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) correct,SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) unavailable,SUM(r.seconds) seconds FROM study_cycles c LEFT JOIN study_results r ON r.cycle_id=c.id GROUP BY c.id ORDER BY c.started_at DESC LIMIT 2000").all();
+   await env.DB.prepare(activitySchema).run();
+   const q=await env.DB.prepare(`SELECT c.username,c.study_id,c.number,c.total,c.started_at,c.completed_at,
+    a.last_result_at, COUNT(r.puzzle) attempted, SUM(r.seconds) seconds,
+    SUM(CASE WHEN r.status='correct' THEN 1 ELSE 0 END) correct,
+    SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) unavailable
+    FROM study_cycles c LEFT JOIN study_activity a ON a.cycle_id=c.id
+    LEFT JOIN study_results r ON r.cycle_id=c.id GROUP BY c.id
+    ORDER BY COALESCE(a.last_result_at,CASE WHEN COUNT(r.puzzle)>SUM(CASE WHEN r.status='unavailable' THEN 1 ELSE 0 END) THEN c.completed_at END) DESC,
+    attempted DESC,c.started_at DESC,c.id LIMIT 2000`).all();
    return json({rows:q.results});
   }
   const usernames=a=>{if(!Array.isArray(a)||a.length>500||a.some(x=>typeof x!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(x)))fail('Invalid usernames.');return [...new Set(a.map(x=>x.toLowerCase()))];};
@@ -338,6 +351,12 @@ async function handler(req,env){
   }
   await env.DB.batch([
    ...attemptStatements(env,c,puzzle,data),
+   // Same transaction as finalization. Replays, checkpoints and ungraded diagrams do not move a student up.
+   env.DB.prepare(activitySchema),
+   env.DB.prepare(`INSERT INTO study_activity(cycle_id,last_result_at)
+    SELECT ?,strftime('%Y-%m-%d %H:%M:%f','now') WHERE ? <> 'unavailable'
+    AND NOT EXISTS (SELECT 1 FROM study_results WHERE cycle_id=? AND puzzle=?)
+    ON CONFLICT(cycle_id) DO UPDATE SET last_result_at=excluded.last_result_at`).bind(c.id,data.status,c.id,puzzle),
    env.DB.prepare(`INSERT OR IGNORE INTO study_results(cycle_id,puzzle,status,seconds)
     VALUES(?,?,CASE WHEN ?='unavailable' THEN 'unavailable' WHEN ?='incorrect' OR COALESCE((SELECT wrong FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'incorrect' WHEN ?='assisted' OR COALESCE((SELECT assisted FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)=1 THEN 'assisted' ELSE 'correct' END,MAX(?,COALESCE((SELECT seconds FROM study_checkpoints WHERE cycle_id=? AND puzzle=?),0)))`).bind(c.id,puzzle,data.status,data.status,c.id,puzzle,data.status,c.id,puzzle,seconds,c.id,puzzle),
    env.DB.prepare('DELETE FROM study_checkpoints WHERE cycle_id=? AND puzzle=?').bind(c.id,puzzle),
