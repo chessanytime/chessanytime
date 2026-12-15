@@ -1,6 +1,6 @@
 {
   "id": "/train.html",
-  "name": "Chess AnyTime Training",
+  "name": "Chess AnyTime",
   "short_name": "Chess AnyTime",
   "start_url": "/train.html",
   "scope": "/",
