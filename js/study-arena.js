@@ -513,7 +513,7 @@ function diagramPosition(fen){
  }
  return {representable,board:()=>representable?board:Array.from({length:8},()=>Array(8).fill(null)),turn:()=>side==='b'?'b':'w',in_check:()=>false,moves:()=>[],get:s=>representable?board[8-Number(s[1])]?.['abcdefgh'.indexOf(s[0])]:null,fen:()=>fen};
 }
-async function loadPuzzle(n){
+async function loadPuzzle(n,{fresh=false}={}){
  const path=route('puzzle/'+n);
  let data;
  if(revisionPractice){data=await api(study.id+'/cycles/'+revisionPractice.report.cycle.id+'/puzzle/'+n);data={...data,checkpoint:null};}
@@ -529,9 +529,15 @@ async function loadPuzzle(n){
  const chapter=typeof p.chapterName==='string'?p.chapterName.trim():'';text('study-chapter-name',chapter);show('study-chapter-name',!!chapter);
  unavailablePosition=!!p.unavailable||!p.moves?.length;g=unavailablePosition?diagramPosition(initialFen):new Chess(initialFen);cur={side0:g.turn()};
  tree=p.moves||[];studyMoveAttempts=[];played=[];reviewIndex=0;flip=cur.side0==='b';done=unavailablePosition;
- const saved=!revisionPractice?(results.has(n)?readReviewSnapshot(n):readLocalCheckpoint(n)):null;
+ // Explicit retries reset the board while retaining unfinished first-attempt grading.
+ const practice=fresh&&results.has(n);
+ const saved=!revisionPractice&&!practice?(results.has(n)?readReviewSnapshot(n):readLocalCheckpoint(n)):null;
+ if(practice){data.checkpoint=null;try{sessionStorage.removeItem(reviewSnapshotKey(n))}catch{}}
  wrong=!!(data.checkpoint?.wrong||saved?.wrong);assisted=!!(data.checkpoint?.assisted||saved?.assisted);elapsed=Math.max(data.checkpoint?.seconds||0,saved?.seconds||0)*1000;clockStart=0;
- if(saved&&!unavailablePosition){
+ if(fresh&&!unavailablePosition){
+  studyMoveAttempts=Array.isArray(saved?.attempts)?saved.attempts.slice(0,100):[];
+  persistCheckpoint();
+ }else if(saved&&!unavailablePosition){
   if(typeof saved.flip==='boolean')flip=saved.flip;
   studyMoveAttempts=Array.isArray(saved.attempts)?saved.attempts.slice(0,100):[];
   for(const u of Array.isArray(saved.played)?saved.played:[]){const node=tree.find(x=>x.uci===u);if(!node||!moveUci(u))break;played.push(u);tree=node.moves;last=[u.slice(0,2),u.slice(2,4)];}
@@ -555,7 +561,7 @@ function navigate(){
 }
 byId('practice-next').onclick=navigate;byId('study-skip').onclick=()=>{if(!done)markSkipped(number);navigate()};
 byId('study-jump-number').addEventListener('input',()=>{const n=Number(byId('study-jump-number').value);text('study-jump-status',results.get(n)?.status||(skippedSet().has(n)?'Skipped':'Unattempted'))});
-byId('study-jump-go').onclick=()=>{const n=Number(byId('study-jump-number').value);if(!Number.isInteger(n)||n<(activePart?.start||1)||n>(activePart?.end||cycle.total)){status('Choose a puzzle in the current part.');return;}if(n===number)return;run(async()=>{stopClock();try{await checkpoint();if(!done)markSkipped(number);await loadPuzzle(n);}catch(e){startClock();throw e}})};
+byId('study-jump-go').onclick=()=>{const n=Number(byId('study-jump-number').value);if(!Number.isInteger(n)||n<(activePart?.start||1)||n>(activePart?.end||cycle.total)){status('Choose a puzzle in the current part.');return;}run(async()=>{stopClock();try{await checkpoint();if(n!==number&&!done)markSkipped(number);await loadPuzzle(n,{fresh:true});}catch(e){startClock();throw e}})};
 async function backToLibrary(){
  if(revisionPractice){await endRevision();return;}
  stopClock();try{await checkpoint();}catch(e){startClock();throw e;}
@@ -580,7 +586,7 @@ byId('study-parts-back').onclick=()=>run(backToLibrary);
 async function chooseParts(){stopClock();try{await checkpoint();stopBoard();prefetched=null;activePart=null;setStudyRoute({book:study.id},true);renderParts()}catch(e){startClock();throw e}}
 byId('study-choose-part').onclick=()=>run(chooseParts);
 byId('study-part-next').onclick=()=>run(chooseParts);
-byId('study-retry').onclick=()=>run(()=>loadPuzzle(number),true);
+byId('study-retry').onclick=()=>run(()=>loadPuzzle(number,{fresh:true}),true);
 byId('study-new').onclick=()=>{if(revisionPractice||!complete())return;run(async()=>{stopClock();await openCycle(await api(study.id+'/cycles','POST',{}));})};
 // The shared board renderer uses the position after the recorded reply for legal premoves.
 function puzzleCanPremove(){return !!g&&!!cur&&!done&&puzzleWaiting&&studyReplyPending&&!busy&&!saveFailed&&g.turn()!==cur.side0&&!!tree[0]?.moves?.length;}
